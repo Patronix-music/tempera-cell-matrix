@@ -1,6 +1,6 @@
 # Tempera Cell Matrix (TCM)
 
-![version](https://img.shields.io/badge/version-2.15-blue)
+![version](https://img.shields.io/badge/version-2.21-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![platform](https://img.shields.io/badge/platform-Web%20Audio-orange)
 
@@ -10,6 +10,23 @@ exporting clean WAV/ZIP presets without leaving the browser.
 
 👉 **Live app:**  
 https://patronix-music.github.io/tempera-cell-matrix/
+
+---
+
+## 🔥 TCM v2.21 🔥
+
+A quick roundup of the changes from **v2.16 to v2.21**.
+
+### 🆕 New
+
+- 🎛️ **Bars/cell** — Set the matrix length from **¼ to 8 bars per cell**.
+- 🧠 **Project naming** — TCM remembers your export name and restores it through Quick Save & Recovery. The shorter tab title shows `TCM — Project name`, with a leading `•` when you’ve made changes since your last export.
+
+### 🛠️ Bug fixes
+
+- **v2.16** — Fixed Reverse selection, zoom and mini-wave display. Recovery restores audio across all overflow cells.
+- **v2.18** — After Recovery, default mini-wave selections follow Bars/cell again. Manual trims keep their length.
+- **v2.19** — Reset in the Wave Editor makes the default selection follow BPM and Bars/cell again.
 
 ---
 
