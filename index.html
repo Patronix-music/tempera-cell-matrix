@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Tempera Cell Matrix</title>
+  <title>TCM</title>
 
   <link rel="icon" href="favicon-v3-multisize.ico" sizes="any" type="image/x-icon" />
   <link rel="shortcut icon" href="favicon-v3-multisize.ico" sizes="any" type="image/x-icon" />
@@ -256,9 +256,9 @@
     }
     .field label{ display:block; opacity:.95; font-size: 11px; color: var(--muted); letter-spacing: 0.2px; font-weight: 750; }
 
-    /* Center labels for Safari-safe BPM/Beats controls */
-    label[for="bpm"], label[for="beatsPerCell"]{ text-align:center; }
-    #bpm, #beatsPerCell{ text-align:center; }
+    /* Center labels for Safari-safe BPM/Bars controls */
+    label[for="bpm"], label[for="barsPerCell"]{ text-align:center; }
+    #bpm, #barsPerCell{ text-align:center; }
     .numCtl input{ text-align:center; }
 
     .field input, .field select{
@@ -2462,17 +2462,17 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
   min-width: 48px !important;
 }
 .actions .field[title="Beats per minute"],
-.actions .field[title="How many beats in one cell (slice)."]{
+.actions .field.barsField{
   min-width: 42px !important;
 }
-#bpm,
-#beatsPerCell{
+#bpm{
   width: 34px !important;
   min-width: 34px !important;
   max-width: 34px !important;
   padding-left: 3px !important;
   padding-right: 3px !important;
 }
+#barsPerCell{ min-width: 60px; }
 .actions .stepBtn{
   padding-left: 6px !important;
   padding-right: 6px !important;
@@ -2892,7 +2892,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
 
           <span class="sep" aria-hidden="true"></span>
 
-          <label class="tog" title="Tempo mode uses BPM + beats-per-cell to set cell/column lengths. Off = fixed 2^20 points per column.">
+          <label class="tog" title="Tempo mode uses BPM and bars per cell (4/4) to set cell/column lengths. Off = fixed 2^20 points per column.">
             <input type="checkbox" id="tempoMode">
             Tempo (BPM)
           </label>
@@ -2906,13 +2906,16 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
             </div>
           </div>
 
-          <div class="field" title="How many beats in one cell (slice).">
-            <label for="beatsPerCell">Beats/cell</label>
-            <div class="numCtl">
-              <button class="tiny secondary stepBtn" data-for="beatsPerCell" data-dir="-1" aria-label="Beats per cell minus">−</button>
-              <input id="beatsPerCell" type="number" min="0.125" max="16" step="0.125" value="1">
-              <button class="tiny secondary stepBtn" data-for="beatsPerCell" data-dir="1" aria-label="Beats per cell plus">+</button>
-            </div>
+          <div class="field barsField" title="Bars per matrix cell in 4/4.">
+            <label for="barsPerCell">Bars/cell</label>
+            <select id="barsPerCell">
+              <option value="1" selected>¼</option>
+              <option value="2">½</option>
+              <option value="4">1</option>
+              <option value="8">2</option>
+              <option value="16">4</option>
+              <option value="32">8</option>
+            </select>
           </div>
 
           <span class="sep" aria-hidden="true"></span>
@@ -3189,11 +3192,11 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
 </div>
 <!-- /Canvas Name Overlay -->
 
-<!-- Grid Name Overlay (Export grid WAV) -->
+<!-- WAV export name overlay (grid and matrix WT) -->
 <div class="overlay" id="gridNameOverlay" aria-hidden="true">
   <div class="helpPanel folderPanel" role="dialog" aria-modal="true" aria-label="Grid export name">
     <div class="helpHead">
-      <div class="helpTitle">Export grid</div>
+      <div class="helpTitle" id="gridNameTitle">Export grid</div>
       <button class="helpClose" id="gridNameOverlayClose" title="Close">✕</button>
     </div>
     <div class="helpBody">
@@ -3204,7 +3207,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
         <label class="muted" for="gridNameInput" style="display:block;margin-bottom:6px;">Grid WAV name</label>
         <input id="gridNameInput" class="colTitleInput" type="text" autocomplete="off" spellcheck="false" />
       </div>
-      <div class="helpCard" style="margin-top:10px;">
+      <div class="helpCard" id="gridRateCard" style="margin-top:10px;">
         <div class="helpCardTitle">Sample rate</div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
           <label class="chk" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
@@ -3217,7 +3220,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
           </label>
         </div>
       </div>
-      <div class="helpCard" style="margin-top:10px;">
+      <div class="helpCard" id="gridSamplerCard" style="margin-top:10px;">
         <div class="helpCardTitle">Sampler note</div>
         <p class="muted" style="margin:0;line-height:1.35;">
           The WAV uses equal time intervals for Grid/Slice-style samplers. Digitakt II is the main target, but the file is also useful for MPC/Force, SP-404MKII, Octatrack, Polyend Tracker/Play and 1010music Blackbox style workflows.
@@ -3509,7 +3512,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
                           <li><b>Quick save</b> stores a local recovery snapshot without audio, including Matrix slicer work. <b>Autosave</b> does the same about once a minute when something changed and can be paused with the header button.</li>
                           <li>Quick-save recovery keeps Random Sources metadata. Use Choose Sources in the relink window to reattach multiple source folders or add relink-only folders.</li>
                           <li><b>Esc</b> stops playback. In editors: Esc hides the zoom window first, then closes the editor.</li>
-                          <li><b>Tempo mode</b> uses BPM + Beats/cell and distributes rounding across 8 slices (no drift).</li>
+                          <li><b>Tempo mode</b> uses BPM and Bars/cell in 4/4, with options from ¼ to 8 bars. Rounding is distributed across all 8 slices.</li>
                           <li>Drag cell→cell: swap. <b>Alt</b> + drag: copy.</li>
             </ul></div><div class="helpCard"><h3>Editing</h3>
 <p>Use the <b>Cell settings</b> panel to change Gain, Mute, Reverse, Fade In/Out, Cell Pitch, Trim/Fit and Lock state.</p>
@@ -3590,6 +3593,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
                           </li>              
             <li><b>Drag and drop</b> samples in cells and columns</li>             
             </ul></div><div class="helpCard"><h3>Import</h3>
+<p><b>Project name</b>: matrix exports reuse the base name, and Quick Save keeps it for Recovery. A dot before TCM shows matrix edits since the last export. Use a preset ZIP to save your editable setup.</p>
 <p><b>Import preset</b>: load the preset JSON exported by this app (e.g. <span class="kbd">zz_TCM-Preset_MyPreset_20260111.json</span>), or load the exported ZIP directly for automatic embedded-sample relinking. JSON import still asks for your top-level sample folder. Subfolders are included. The folder overlay shows example filenames to help you pick the right folder.</p>
 <ul class="helpList">
 <li><b>Quick save recovery</b>: when <b>Autosave</b> is active, TCM stores local recovery data about once a minute. Use Recover to open relink; choose a folder, a TCM ZIP, or Choose Sources for multiple Random Source folders and relink-only recovery folders.</li>
@@ -3780,7 +3784,7 @@ const MAX_SPLIT_LOAD_SEC = 300; // seconds
 
 
   // Single source of truth for version text
-const APP_VERSION = '2.15';
+const APP_VERSION = '2.21';
 
   // Disable native browser tooltips (title=) because they can appear on top of overlays/modals.
   // We keep the text in data-native-title for potential future custom tooltips.
@@ -3944,21 +3948,24 @@ const APP_VERSION = '2.15';
   }
 
 
-  const APP_BUILD_DATE = '2026-11-17';
+  const APP_BUILD_DATE = '2026-12-24';
   const CHANGELOG = [
+  '2.21 - Recovery keeps the project name and the TCM tab is shorter.',
+  '2.20 - Exports remember the project name and the tab marks edits.',
+  '2.19 - Wave Editor Reset reconnects the selection to Tempo.',
+  '2.18 - Bars/cell resizes default selections after Recovery.',
+  '2.17 - Matrix tempo now uses a Bars/cell menu with six steps.',
+  '2.16 - Fixed Reverse editing, mini-waves and overflow recovery.',
   '2.15 - All bars + padding follows the longest source; gaps stay silent.',
   '2.14 - Megabreak controls and export status layout refined.',
   '2.13.96 - Safari Random loading and legacy-preset Tempo fixes.',
   '2.13.89 - Megabreak gains 16/8-loop layouts and longer phrases.',
-  '2.13.87 - Random fill counts share one dropdown.',
   '2.13.81 - Megabreak exports pitch variants as separate canvases.',
-  '2.13.80 - Megabreak Auto BPM added; Matrix Tempo takes priority.',
   '2.13.66 - Megabreak maps 64 loops onto 8 Tempera tracks.',
   '2.13.63 - Matrix Slicer segment pitch is non-destructive.',
   '2.13.52 - Export WT creates cycle-scan wavetables.',
   '2.13.49 - Quick-save recovery restores slices and source links.',
   '2.13.01 - Matrix Slicer adds point-based matrix slicing.',
-  '2.12.68 - Column Clear joins the matrix Undo actions.',
   '2.12.55 - Both editors offer remembered zero-cross snap.',
   '2.12.19 - Saved Auto fade presets and keyboard shortcuts.',
   '2.12.05 - Cell Pitch and Tuner support fine pitch steps.',
@@ -3966,7 +3973,6 @@ const APP_VERSION = '2.15';
   '2.11.73 - Overflow exports stay seamless without boundary fades.',
   '2.11.17 - Column Load 8 uses live Random Sources.',
   '2.10.90 - Random fills and Load 8 preserve locked cells.',
-  '2.10.86 - Auto preview follows cell selection.',
   '2.10.74 - Template presets save settings without audio.',
   '2.10.70 - Preset ZIPs automatically relink embedded samples.',
   '2.10.36 - Tempera .canvas export added.',
@@ -4420,6 +4426,8 @@ function computeRootHintFromPreset(preset){
       appVersion: APP_VERSION,
       appBuildDate: (typeof APP_BUILD_DATE !== "undefined" ? APP_BUILD_DATE : ""),
       savedAt: now,
+      projectName,
+      projectDirty: hasProjectEdits(),
       sampleRootHint: computeSampleRootHintFromState(),
       topFolders: computeTopFoldersFromState(),
       sampleRate: SR,
@@ -4433,7 +4441,7 @@ function computeRootHintFromPreset(preset){
       tempo: {
         tempoMode: !!(tempoModeEl && tempoModeEl.checked),
         bpm: Number(bpmEl?.value || 120),
-        beatsPerCell: Number(beatsPerCellEl?.value || 1),
+        beatsPerCell: Number(barsPerCellEl?.value || 1),
       },
       options: { nameTemplate },
       randomFilters: filters,
@@ -4557,6 +4565,7 @@ function computeRootHintFromPreset(preset){
 
   function quickSaveMarkDirty(_reason){
     quickSaveAutosaveDirty = true;
+    scheduleProjectTitle();
   }
 
   function quickSaveAutosaveIsPaused(){
@@ -4577,7 +4586,7 @@ function computeRootHintFromPreset(preset){
   function quickSaveSnapshotHasRecoverableContent(snapshot){
     try{
       if (!snapshot || typeof snapshot !== "object") return false;
-      if (quickSaveCountRelinkRefs(snapshot) > 0) return true;
+      if (snapshot.projectName || quickSaveCountRelinkRefs(snapshot) > 0) return true;
       if (quickSaveSnapshotHasMatrixSlicerWork(snapshot)) return true;
       if (Array.isArray(snapshot.random64Sources) && snapshot.random64Sources.length) return true;
       if (snapshot.canvasBaseTemplate && snapshot.canvasBaseTemplate.enabled) return true;
@@ -4686,6 +4695,7 @@ function computeRootHintFromPreset(preset){
           if (e.key === "Control" || e.key === "Meta" || e.key === "Alt" || e.key === "Shift") return;
         }
       }catch(_e){}
+      projectActivity++;
       quickSaveMarkDirty(e && e.type ? e.type : "event");
     };
     ["input", "change", "drop", "paste", "cut", "pointerup"].forEach(type => {
@@ -5403,6 +5413,78 @@ function computeRootHintFromPreset(preset){
     return null;
   }
 
+  async function quickSaveDecodeOverflow(file, sourceKey){
+    const decoded = await decodeFileToStereo48k(file);
+    const maxFrames = MAX_CELL_LOAD_SEC * SR;
+    let left = decoded.left.subarray(0, maxFrames);
+    let right = decoded.right.subarray(0, maxFrames);
+    // Older snapshots record Fit and Tune in the overflow source key.
+    const fit = /::overflowfit@\d+_\d+_(\d+)$/.exec(sourceKey);
+    const tune = /::overflowtune@\d+_\d+_(-?[\d.]+)_(\d+)$/.exec(sourceKey);
+    if (fit || tune){
+      const frames = Number(fit ? fit[1] : tune[2]);
+      // Eight 4/4 bars per cell at the lowest BPM offered by the header.
+      const maxCapacity = Math.max(maxFrames, ROWS * SR * 32 * 60 / 20);
+      if (!Number.isSafeInteger(frames) || frames < 1 || frames > maxCapacity){
+        throw new Error("Invalid saved overflow length");
+      }
+      if (fit){
+        left = resampleToLength(left, frames);
+        right = resampleToLength(right, frames);
+      }else{
+        const tuned = renderSourceAtSpeedToLength(left, right, frames, getPitchRatioFromSemitones(Number(tune[1])));
+        left = tuned.L.subarray(0, tuned.audibleFrames);
+        right = tuned.R.subarray(0, tuned.audibleFrames);
+      }
+    }
+    return { left, right, name:decoded.name || file.name };
+  }
+
+  function quickSaveRestoreOverflowPart(c, r, cellP, ref, file, decoded, embedded){
+    const overflow = ref.overflow;
+    let start = overflow.startFrames;
+    let length = overflow.lenFrames;
+    if (!Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(length) || length < 1) return false;
+
+    // An applied Wave Editor trim is relative to the already separated part.
+    if (embedded){
+      // Preset ZIP sources already contain the cell audio, not the full recording.
+      start = 0;
+      length = cellP.audioFrames || length;
+      if (decoded.left.length !== length) return false;
+    }else if (cellP.trimLenSrcFrames === cellP.audioFrames && cellP.audioFrames > 0 && cellP.audioFrames < length){
+      const trimStart = cellP.trimStartSrcFrames;
+      if (Number.isSafeInteger(trimStart) && trimStart >= 0 && trimStart + cellP.audioFrames <= length){
+        start += trimStart;
+        length = cellP.audioFrames;
+      }
+    }
+    if (start + length > decoded.left.length || start + length > decoded.right.length) return false;
+
+    const cell = state.cells[c][r];
+    resetCellForOverflowLoad(cell);
+    cell.left = new Float32Array(decoded.left.subarray(start, start + length));
+    cell.right = new Float32Array(decoded.right.subarray(start, start + length));
+    cell.name = cellP.name || `${decoded.name} · ${getCellDisplayName(c, r)}`;
+    cell.origin = embedded ? { ...ref }
+      : { ...ref, fileName:file.name, relPath:file.webkitRelativePath || file._relPath || ref.relPath || "" };
+    cell.trimStartSrcFrames = cellP.trimStartSrcFrames ?? overflow.startFrames;
+    cell.trimLenSrcFrames = cellP.trimLenSrcFrames ?? length;
+    cell.selLenFrames = clamp(Math.round(cellP.selLenFrames || length), 1, length);
+    cell.selStartFrames = clamp(Math.round(cellP.selStartFrames || 0), 0, length - cell.selLenFrames);
+    cell.sourceKey = null;
+    if (cell.selLenFrames < length){
+      cell.sourceKey = `__cellbuf__${c}_${r}`;
+      ensureSourceInStore(cell.sourceKey, cell.left, cell.right, cell.name);
+    }
+    cell.sr = SR;
+    cell.peaks = computePeaks(cell.left, cell.right, MINI_PEAKS_POINTS);
+    quickSaveApplyRecoveredCellMeta(c, r, { ...cellP, name:"" });
+    cell._waveBaseline = _waveSnapshotCell(cell);
+    cell._waveApplyUndo = null;
+    return true;
+  }
+
   async function quickSaveRelinkAudioFromFiles(snapshot, files, sourceLabel="source"){
     const refCount = quickSaveCountRelinkRefs(snapshot);
     if (!refCount) return { loaded:0, missing:0, cancelled:false };
@@ -5412,6 +5494,9 @@ function computeRootHintFromPreset(preset){
       return { loaded:0, missing:refCount, cancelled:true };
     }
 
+    const pendingTitle = projectRecoveryTitle?.snapshot === snapshot ? projectRecoveryTitle : null;
+    const canRestoreCleanTitle = pendingTitle && pendingTitle.matrix === matrixExportState();
+    const activityBeforeRelink = projectActivity;
     const idx = quickSaveIndexFiles(files || []);
     try{ if (typeof setGlobalFileCatalog === "function") setGlobalFileCatalog(files, idx); }catch(_e){}
     const attachedSources = quickSaveAttachRecoveredRandomSourceFiles(files, snapshot);
@@ -5458,6 +5543,7 @@ function computeRootHintFromPreset(preset){
       loaded += ROWS;
     }
 
+    let overflowSource = null;
     for (let c=0; c<COLS; c++){
       const col = snapshot.columns?.[c];
       const cells = Array.isArray(col?.cells) ? col.cells : [];
@@ -5471,7 +5557,18 @@ function computeRootHintFromPreset(preset){
           try{ updateCellUI(c,r); }catch(_e){}
           continue;
         }
-        const file = quickSaveResolveFile(ref, idx);
+        const isOverflow = ref.type === "file" && !!ref.overflow;
+        let file = quickSaveResolveFile(ref, idx);
+        let embedded = false;
+        if (!file && isOverflow){
+          let name = sanitizeFilename(String(ref.fileName || "").split(" · ")[0].trim()).toLowerCase();
+          if (name){
+            if (!name.endsWith(".wav")) name += ".wav";
+            const cellFile = `c${c+1}_r${r+1}_${name}`;
+            file = idx.byRel.get(`tcm_sources/${cellFile}`) || idx.byName.get(cellFile);
+            embedded = !!file;
+          }
+        }
         if (!file){
           missing++;
           try{
@@ -5479,6 +5576,29 @@ function computeRootHintFromPreset(preset){
             if (cell) cell.origin = ref;
           }catch(_e){}
           try{ updateCellUI(c,r); }catch(_e){}
+          continue;
+        }
+
+        if (isOverflow){
+          const sourceKey = String(ref.overflow.sourceKey || "");
+          try{
+            // Hold only the most recent overflow source, shared by its saved parts.
+            let decoded;
+            if (embedded){
+              decoded = await decodeFileToStereo48k(file);
+            }else{
+              if (overflowSource?.file !== file || overflowSource.sourceKey !== sourceKey){
+                overflowSource = { file, sourceKey, decoded:quickSaveDecodeOverflow(file, sourceKey) };
+              }
+              decoded = await overflowSource.decoded;
+            }
+            if (quickSaveRestoreOverflowPart(c, r, cellP, ref, file, decoded, embedded)) loaded++;
+            else missing++;
+          }catch(err){
+            console.warn("Could not recover overflow part", file.name, err);
+            missing++;
+          }
+          updateCellUI(c,r);
           continue;
         }
 
@@ -5497,6 +5617,7 @@ function computeRootHintFromPreset(preset){
 
         await loadFileIntoCell(c, r, file, loadOpts);
         quickSaveApplyRecoveredCellMeta(c, r, cellP);
+        restoreTimingAutoSelection(state.cells[c][r], r, cellP);
         try{ updateCellUI(c,r); }catch(_e){}
         loaded++;
       }
@@ -5512,6 +5633,16 @@ function computeRootHintFromPreset(preset){
       toast(`Some quick-save samples could not be found${fromMsg}.`, 4200);
     }else{
       toast(`Quick save recovered and relinked ${loaded} sample${loaded === 1 ? "" : "s"}.${sourceMsg}`, 3000);
+    }
+    if (pendingTitle && projectRecoveryTitle === pendingTitle){
+      // Relink changes audio identities. Only rebase the saved title when there
+      // was no user interaction during relink and all expected files were found.
+      if (canRestoreCleanTitle && projectActivity === activityBeforeRelink){
+        pendingTitle.matrix = matrixExportState();
+        if (!missing) setProjectName(projectName, pendingTitle.matrix);
+      }else{
+        projectRecoveryTitle = null;
+      }
     }
     try{ quickSaveMarkDirty("relink"); }catch(_e){}
     return { loaded, missing, cancelled:false };
@@ -5577,7 +5708,7 @@ function computeRootHintFromPreset(preset){
       const tempo = snapshot.tempo || {};
       if (tempoModeEl && typeof tempo.tempoMode === "boolean") tempoModeEl.checked = tempo.tempoMode;
       if (bpmEl && Number.isFinite(Number(tempo.bpm))) bpmEl.value = String(Number(tempo.bpm));
-      if (beatsPerCellEl && Number.isFinite(Number(tempo.beatsPerCell))) beatsPerCellEl.value = String(Number(tempo.beatsPerCell));
+      if (Number.isFinite(Number(tempo.beatsPerCell))) setMatrixBeatsPerCell(Number(tempo.beatsPerCell));
     }catch(_e){}
 
     for (let c=0;c<COLS;c++){
@@ -5658,6 +5789,12 @@ function computeRootHintFromPreset(preset){
     try{ refreshSelectionUI(); }catch(_e){}
     try{ updateInspector(); }catch(_e){}
     try{ updateColumnLoad8Buttons(); }catch(_e){}
+    const savedName = typeof snapshot.projectName === "string" ? snapshot.projectName : "";
+    const cleanMatrix = savedName && snapshot.projectDirty === false ? matrixExportState() : null;
+    setProjectName(savedName, cleanMatrix);
+    if (cleanMatrix && quickSaveCountRelinkRefs(snapshot)){
+      projectRecoveryTitle = { snapshot, matrix:cleanMatrix };
+    }
     return true;
   }
 
@@ -5679,7 +5816,7 @@ function computeRootHintFromPreset(preset){
           <div class="helpCard" style="margin-top:10px;">
             <div class="helpCardTitle">What will be restored</div>
             <ul class="helpList">
-              <li>Matrix layout, column names and cell names.</li>
+              <li>Project name, matrix layout, column names and cell names.</li>
               <li>Cell settings such as volume, fades, pitch, locks and Trim/Fit.</li>
               <li>Tempo, export name template, filters and Random Sources metadata.</li>
               <li>Matrix slicer source metadata, points, segment names, volume/fades and selection state.</li>
@@ -7015,6 +7152,14 @@ let waveUndoBtnEl = null;
     return (v.vs + Math.round(tt * v.vl))|0;
   }
 
+  function magAnchorWave(total, selStart, selEnd, edge){
+    const rect = waveBigEl.getBoundingClientRect();
+    const sourceEdge = magSourceEdge(edge, waveIsReverse());
+    const frame = sourceEdge === "L" ? selStart : (sourceEdge === "R" ? selEnd : ((selStart + selEnd) >> 1));
+    const x = waveFramesToX(frame, total, rect.width);
+    return { x: rect.left + x, y: rect.top + rect.height * 0.5 };
+  }
+
   function waveDraw(){
     if (!ensureWaveEls()) return;
     if (!waveBigEl || !waveEditor.src) return;
@@ -7048,8 +7193,10 @@ let waveUndoBtnEl = null;
     const b = a + waveEditor.selLen;
 
     let x1 = Math.floor(waveFramesToX(a, total, W));
-    let x2 = Math.max(x1+2, Math.floor(waveFramesToX(b, total, W)));
+    let x2 = Math.floor(waveFramesToX(b, total, W));
     if (x2 < x1){ const t=x1; x1=x2; x2=t; }
+    // Order mirrored edges before enforcing the minimum visible width.
+    x2 = Math.max(x1+2, x2);
 
     ctx.fillStyle = "rgba(255,255,255,0.10)";
     ctx.fillRect(x1, 0, x2-x1, H);
@@ -7348,6 +7495,7 @@ magHide();
 
     // keep mini waveform in sync
     try{ markWaveDirty(waveEditor.col, waveEditor.row); }catch(_){ }
+    scheduleProjectTitle();
   }
 
   
@@ -7444,6 +7592,9 @@ magHide();
   // mode: "L" | "R" | "C" (center/move)
   function waveNudgeActive(framesDelta, mode){
     if (!waveEditor.open || !waveEditor.src) return;
+    const reverse = waveIsReverse();
+    const sourceEdge = magSourceEdge(mode, reverse);
+    const sourceDelta = reverse ? -framesDelta : framesDelta;
     const total = waveEditor.src.L.length|0;
     const minL = 1;
     const cellFrames = getCellFrames(waveEditor.row);
@@ -7454,22 +7605,23 @@ magHide();
     l = clamp(l, 1, Math.min(maxLen, total));
     s = clamp(s, 0, Math.max(0, total - l));
 
-    if (mode === "L"){
-      // Move left edge, keep right edge fixed.
+    if (sourceEdge === "L"){
+      // Move the source start. In Reverse, preserve the opposite screen edge at the limit.
       const e = s + l;
-      const newS = clamp(s + framesDelta, 0, Math.max(0, e - minL));
+      const minStart = reverse ? Math.max(0, e - maxLen) : 0;
+      const newS = clamp(s + sourceDelta, minStart, Math.max(0, e - minL));
       const newL = clamp(e - newS, 1, Math.min(maxLen, total - newS));
       s = newS;
       l = newL;
-    } else if (mode === "R"){
-      // Move right edge, keep left edge fixed.
+    } else if (sourceEdge === "R"){
+      // Move the source end, keeping the source start fixed.
       const e0 = s + l;
-      const newE = clamp(e0 + framesDelta, s + minL, total);
+      const newE = clamp(e0 + sourceDelta, s + minL, total);
       const newL = clamp(newE - s, 1, Math.min(maxLen, total - s));
       l = newL;
     } else {
       // Move whole window.
-      s = clamp(s + framesDelta, 0, Math.max(0, total - l));
+      s = clamp(s + sourceDelta, 0, Math.max(0, total - l));
     }
 
     waveEditor.selStart = s;
@@ -7479,8 +7631,8 @@ magHide();
     scheduleWaveDraw();
     refreshWaveMagnifierAfterSelection();
 
-    if (mode === "L" || mode === "R"){
-      scheduleWaveNudgeSnap(mode);
+    if (sourceEdge === "L" || sourceEdge === "R"){
+      scheduleWaveNudgeSnap(sourceEdge);
     }else{
       clearWaveNudgeSnapTimer();
     }
@@ -9598,6 +9750,8 @@ wavePlayFullBtnEl?.addEventListener("click", async (e)=>{
       waveEditor.selStart = 0;
       waveEditor.selLen = Math.max(1, Math.min(cellFrames|0, total));
       commitWaveSelection();
+      const cell = state.cells[waveEditor.col][waveEditor.row];
+      restoreTimingAutoSelection(cell, waveEditor.row);
       scheduleWaveDraw();
     });
 
@@ -9929,7 +10083,7 @@ waveOverlayEl.addEventListener("click", (e)=>{ if (e.target === waveOverlayEl) c
               selEnd: enn,
               edge,
               centerPos: (edge==="C" ? ((stt + enn) >> 1) : null),
-              x: (magAnchorWave(total, stt, enn, edge, rev)?.x ?? e.clientX),
+              x: magAnchorWave(total, stt, enn, edge).x,
               y: e.clientY,
               reverse: rev,
               label: (edge==="L"?"Resize L":(edge==="R"?"Resize R":"Move")) + "  (Esc: hide zoom)"
@@ -10009,8 +10163,9 @@ waveEditor._px0 = px;
         }
       } else {
         if (waveEditor.mode === "resizeR"){
-          // screen-right handle adjusts START (reverse)
-          start = clamp((waveEditor._edgeL0|0) + (srcAtPx - (waveEditor._grabSrcAtPx|0)), 0, Math.max(0, end0 - 1));
+          // Screen-right adjusts the source start. Keep the opposite edge fixed.
+          const minStart = Math.max(0, end0 - maxLen);
+          start = clamp((waveEditor._edgeL0|0) + (srcAtPx - (waveEditor._grabSrcAtPx|0)), minStart, Math.max(0, end0 - 1));
           len = clamp(end0 - start, 1, Math.min(maxLen, total - start));
         } else { // resizeL: screen-left handle adjusts END (reverse)
           let end = clamp((waveEditor._edgeR0|0) + (srcAtPx - (waveEditor._grabSrcAtPx|0)), start + 1, total);
@@ -10141,13 +10296,13 @@ try{
           const edge = (k==='l' || k==='L') ? 'L' : ((k==='r' || k==='R') ? 'R' : 'C');
           waveEditor.nudgeEdge = edge;
           try{
-            if (typeof _mag !== 'undefined' && _mag && _mag.el && _mag.el.style.display !== 'none'){
+            if (_mag.on && _mag.srcTag === 'wave'){
               _mag.edge = edge;
               _mag.labelBase = (edge === 'L' ? 'Resize L' : (edge === 'R' ? 'Resize R' : 'Move')) + '  (Esc: hide zoom)';
               magSetLabelText(_mag.labelBase);
               // keep the zoom window in sync visually
               magRenderZIndicators();
-              magRequestDraw();
+              refreshWaveMagnifierAfterSelection();
             }
           }catch(_){ }
           e.preventDefault();
@@ -10287,8 +10442,73 @@ const fileInput = document.getElementById("fileInput");
   const enableAudioBtn = document.getElementById("enableAudioBtn");
   const tempoModeEl = document.getElementById("tempoMode");
   const bpmEl = document.getElementById("bpm");
-  const beatsPerCellEl = document.getElementById("beatsPerCell");
+  // Store option values in beats so presets and frame calculations keep their existing units.
+  const barsPerCellEl = document.getElementById("barsPerCell");
+  function setMatrixBeatsPerCell(beats){
+    barsPerCellEl.querySelector("option[data-legacy-timing]")?.remove();
+    const value = String(beats || 1);
+    if (!Array.from(barsPerCellEl.options).some(option => option.value === value)){
+      const option = new Option(String(Number((Number(value) / 4).toPrecision(8))), value);
+      option.dataset.legacyTiming = "true";
+      barsPerCellEl.add(option);
+    }
+    barsPerCellEl.value = value;
+  }
   const nameTemplateEl = document.getElementById("nameTemplate");
+
+  const projectTabTitle = document.title;
+  let projectName = "";
+  let exportedMatrix = null;
+  let projectTitleTimer = null;
+  let projectActivity = 0;
+  let projectRecoveryTitle = null;
+  let projectAudioId = 0;
+  const projectAudioIds = new WeakMap();
+
+  function matrixAudioVersion(buffer){
+    if (!buffer) return 0;
+    if (!projectAudioIds.has(buffer)) projectAudioIds.set(buffer, ++projectAudioId);
+    return projectAudioIds.get(buffer);
+  }
+
+  function matrixExportState(){
+    // Compare exportable edits, independent of navigation, playback and editor zoom.
+    // Buffer identities catch sample replacements without scanning or retaining audio.
+    return JSON.stringify([
+      tempoModeEl.checked, bpmEl.value, barsPerCellEl.value, nameTemplateEl.value,
+      state.colNames, state.cellNames,
+      state.cells.map(col => col.map(cell => [
+        matrixAudioVersion(cell.left), matrixAudioVersion(cell.right),
+        cell.selStartFrames, cell.selLenFrames, cell.selEdited,
+        cell.trimStartSrcFrames, cell.trimLenSrcFrames, cell.locked, cell.settings
+      ]))
+    ]);
+  }
+
+  function hasProjectEdits(){
+    return !!projectName && matrixExportState() !== exportedMatrix;
+  }
+
+  function refreshProjectTitle(){
+    const title = (hasProjectEdits() ? "• " : "") + projectTabTitle + (projectName ? ` — ${projectName}` : "");
+    if (document.title !== title) document.title = title;
+  }
+
+  function scheduleProjectTitle(){
+    if (!projectName || projectTitleTimer !== null) return;
+    projectTitleTimer = setTimeout(() => {
+      projectTitleTimer = null;
+      refreshProjectTitle();
+    }, 60);
+  }
+
+  function setProjectName(name, matrix = exportedMatrix){
+    projectName = name ? sanitizeFilename(name) : "";
+    exportedMatrix = matrix;
+    projectRecoveryTitle = null;
+    quickSaveMarkDirty("project-name");
+    refreshProjectTitle();
+  }
 
   // ====== Name template history (last 5) ======
   const nameTemplateHistoryEl = document.getElementById("nameTemplateDropMenu");
@@ -10555,7 +10775,7 @@ window.addEventListener("resize", () => {
       return;
     }
 
-    // Header BPM / Beats-per-cell steppers (HTML uses .stepBtn with data-for + data-dir)
+    // Header BPM steppers (HTML uses .stepBtn with data-for + data-dir)
     const stepBtn = e.target.closest(".stepBtn");
     if (!stepBtn) return;
 
@@ -11097,7 +11317,7 @@ function stopPlayback(){
     }
 
     const bpm = clamp(Number(bpmEl.value || 120), 1, 10000);
-    const beatsPerCell = clamp(Number(beatsPerCellEl.value || 1), 0.0001, 10000);
+    const beatsPerCell = clamp(Number(barsPerCellEl.value || 1), 0.0001, 10000);
     const secPerCell = (beatsPerCell * 60) / bpm;
 
     const totalFrames = Math.max(1, Math.round(secPerCell * SR * ROWS));
@@ -12023,7 +12243,7 @@ function computePeaks(left, right, points=72){
 
       for (let x = __selPx1; x <= __selPx2; x++){
         const idx = Math.floor((x / w) * peaks.length);
-        const p = peaks[idx] || 0;
+        const p = peaks[reverse ? peaks.length - 1 - idx : idx] || 0;
 
         const tl = (selW <= 1) ? 0 : ((x - __selPx1) / (selW - 1));
         const env = envAtT(tl);
@@ -12645,6 +12865,11 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
     if (!(peak > 0.000001)) return { ok:false, reason:'silent' };
 
     const factor = 1 / peak;
+    if (factor !== 1){
+      // Normalize edits these buffers in place.
+      projectAudioIds.delete(cell.left);
+      projectAudioIds.delete(cell.right);
+    }
     for (let i=region.start; i<region.end; i++){
       cell.left[i] *= factor;
       cell.right[i] *= factor;
@@ -12714,9 +12939,9 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
       ? MAX_CELL_LOAD_SEC : 30;
   }
 
-  // Legacy presets do not store _timingAutoSelLen. Re-arm only an unchanged
-  // canonical load-time window, using the preset timing already restored at import.
-  function restorePresetTimingAutoSelection(cell, saved, row){
+  // Re-arm the canonical window after restoring a preset or Recovery,
+  // or after explicitly resetting the Wave Editor selection.
+  function restoreTimingAutoSelection(cell, row, saved = cell){
     cell._timingAutoSelLen = null;
     if (!cell.left || !cell.right || cell.selEdited === true || cell.scissors === true ||
         saved.selEdited === true || saved.scissors === true ||
@@ -13207,6 +13432,7 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
     try{ hardResetMiniWavesForCol(col); }catch(_e){}
     try{ markAllWavesDirty(); scheduleWaveFlush(); }catch(_e){}
     if (state.selected.has && state.selected.col === col) updateInspector();
+    if (usedParts) quickSaveMarkDirty("overflow-load");
 
     if (!opts.silent){
       const trimmed = cursor < left.length;
@@ -14447,7 +14673,7 @@ const btns = document.createElement("div");
     const colFrames = getColFrames();
     const mode = tempoModeEl.checked ? "Tempo" : "Fixed";
     const bpm = Number(bpmEl.value || 120);
-    const beats = Number(beatsPerCellEl.value || 1);
+    const bars = barsPerCellEl.selectedOptions[0]?.textContent || "¼";
 
     let msg = "";
     msg += `<span class="spec">${mode}</span>`;
@@ -14460,7 +14686,7 @@ const btns = document.createElement("div");
       msg += `<span class="spec">${(FIXED_COL_FRAMES/SR).toFixed(8)}s/col</span>`;
     } else {
       msg += `<span class="spec">${bpm} BPM</span>`;
-      msg += `<span class="spec">${beats} beats/cell</span>`;
+      msg += `<span class="spec">${bars} bars/cell</span>`;
     }
 
     specLine.innerHTML = msg;
@@ -14481,6 +14707,7 @@ const btns = document.createElement("div");
   }
 
   function updateCellUI(col,row){
+    scheduleProjectTitle();
     const cell = state.cells[col][row];
 
     const dom = (__cellDom[col] && __cellDom[col][row]) ? __cellDom[col][row] : null;
@@ -15867,7 +16094,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     const rowFrames = getCellFramesArray();
     const totalFrames = rowFrames.reduce((sum, n) => sum + (n|0), 0);
     const bpm = Number(bpmEl.value || 120);
-    const beatsPerCell = Number(beatsPerCellEl.value || 1);
+    const beatsPerCell = Number(barsPerCellEl.value || 1);
     const relPath = (file && (file.webkitRelativePath || file._relPath)) ? (file.webkitRelativePath || file._relPath) : '';
     const baseKey = getSourceKeyFromFile(file, name);
     const prepKey = `${baseKey}::preploop@${bpm}_${beatsPerCell}_${totalFrames}`;
@@ -17246,18 +17473,26 @@ src.onended = () => {
       const btnOk = document.getElementById("gridNameOkBtn");
       const btnCancel = document.getElementById("gridNameCancelBtn");
       const btnClose = document.getElementById("gridNameOverlayClose");
+      const wavetable = info?.wavetable === true;
+      const title = wavetable ? "Export WT" : "Export grid";
+      const label = wavetable ? "Wavetable name" : "Grid WAV name";
       if (!ov || !input || !btnOk || !btnCancel || !btnClose){
-        const raw = prompt("Grid WAV name:", defaultName || "TCM_Grid");
+        const raw = prompt(label, defaultName || "TCM");
         if (raw == null) return resolve(null);
         const s = sanitizeFilename(raw);
         return resolve({ name: (s || sanitizeFilename(defaultName || "TCM_Grid")), sampleRate: SR });
       }
 
+      ov.querySelector("[role=dialog]").setAttribute("aria-label", title);
+      document.getElementById("gridNameTitle").textContent = title;
+      ov.querySelector('label[for="gridNameInput"]').textContent = label;
+      document.getElementById("gridRateCard").hidden = wavetable;
+      document.getElementById("gridSamplerCard").hidden = wavetable;
       const loadedCount = Number(info && info.loadedCount || 0) || 0;
       const gridCount = Number(info && info.gridCount || 0) || 0;
       const skipped = Math.max(0, loadedCount - gridCount);
       if (note){
-        note.innerHTML = skipped > 0
+        note.innerHTML = wavetable ? "Exports a 64 × 2048 mono wavetable WAV." : skipped > 0
           ? `Builds a <b>${gridCount}</b>-slice grid WAV from the first <b>${gridCount}</b> loaded cells. Last <b>${skipped}</b> loaded sample${skipped === 1 ? "" : "s"} will not be added.`
           : `Builds a <b>${gridCount}</b>-slice grid WAV from the loaded cells.`;
       }
@@ -17352,7 +17587,7 @@ src.onended = () => {
         return;
       }
 
-      const defaultName = getGridExportDefaultName(gridCount);
+      const defaultName = projectName || getGridExportDefaultName(gridCount);
       const res = await openGridNameOverlay(defaultName, { loadedCount, gridCount });
       if (!res){
         toast("Export cancelled.", 1200);
@@ -17375,10 +17610,12 @@ src.onended = () => {
 
       const targetSampleRate = (Number(res.sampleRate) === 44100) ? 44100 : SR;
       const gridAudio = resampleGridSlicesToRate(outL, outR, gridCount, gridSliceFrames, targetSampleRate);
-      const filename = sanitizeFilename(res.name || defaultName).replace(/\.wav$/i, "") + ".wav";
+      const baseName = sanitizeFilename(res.name || defaultName).replace(/\.wav$/i, "");
+      const filename = baseName + ".wav";
       const blob = encodeWav16Blob(gridAudio.L, gridAudio.R, gridAudio.sampleRate);
       const url = URL.createObjectURL(blob);
       clickDownload(url, filename);
+      setProjectName(baseName, matrixExportState());
       setTimeout(() => URL.revokeObjectURL(url), 5000);
 
       const skipped = loadedCount - gridCount;
@@ -17814,7 +18051,7 @@ src.onended = () => {
     if (megabreakLoopCountEl) megabreakLoopCountEl.value = String(initialCount);
     megabreakUpdateLayoutUI(true);
     megabreakSource = "matrix";
-    if (megabreakNameInputEl) megabreakNameInputEl.value = `TCM_Megabreak_${initialCount}x8_${getDateStamp()}`;
+    if (megabreakNameInputEl) megabreakNameInputEl.value = projectName || `TCM_Megabreak_${initialCount}x8_${getDateStamp()}`;
     // Matrix Tempo wins on opening. Otherwise Auto BPM can suggest a clear
     // filename consensus; an explicit edit always takes precedence afterward.
     megabreakBpmManuallySet = false;
@@ -18294,6 +18531,7 @@ src.onended = () => {
     const requested = String(megabreakNameInputEl?.value || `TCM_Megabreak_${loopCount}x8`).replace(/\.zip$/i, "");
     const zipName = sanitizeFilename(requested || `TCM_Megabreak_${loopCount}x8`).replace(/\.zip$/i, "");
 
+    const matrixAtExport = mode === "matrix" ? matrixExportState() : null;
     megabreakBusy = true;
     megabreakRefreshSelection();
     try{
@@ -18491,6 +18729,7 @@ src.onended = () => {
       files.push({name:`${bundleName}_mapping.txt`, data:new TextEncoder().encode(report.join("\n"))});
       const url = URL.createObjectURL(zipStore(files));
       clickDownload(url, `${bundleName}.zip`);
+      if (mode === "matrix") setProjectName(zipName, matrixAtExport);
       setTimeout(() => URL.revokeObjectURL(url), 8000);
       const outputCount = baseCanvas ? trackSets.length * pitchVariants.length : trackSets.length;
       const unit = baseCanvas ? ".canvas file(s)" : "sets of 8 WAV tracks";
@@ -18506,10 +18745,6 @@ src.onended = () => {
     }
   }
   megabreakExportBtnEl?.addEventListener("click", () => { exportMegabreakZip(); });
-
-  function matrixWavetableDefaultFileName(){
-    return sanitizeFilename(`TCM_WT_2048_Matrix_${getDateStamp()}`) + ".wav";
-  }
 
   function matrixWavetableTrimMono(mono){
     const n = mono ? (mono.length|0) : 0;
@@ -18639,13 +18874,17 @@ src.onended = () => {
     };
   }
 
-  function exportMatrixWavetable(){
+  async function exportMatrixWavetable(){
     try{
-      const loaded = getLoadedGridCellRefs();
-      if (!loaded.length){
+      if (!getLoadedGridCellRefs().length){
         toast("Matrix WT export needs at least one loaded cell.", 2600);
         return;
       }
+      const defaultName = projectName || `TCM_${getDateStamp()}`;
+      const res = await openGridNameOverlay(defaultName, { wavetable:true });
+      if (!res) return;
+
+      const loaded = getLoadedGridCellRefs();
       const wtResult = renderMatrixWavetableFromLoadedCells(loaded);
       const wt = wtResult && wtResult.data ? wtResult.data : null;
       if (!wt || !wt.length){
@@ -18655,7 +18894,9 @@ src.onended = () => {
       const wav = encodeWav16MonoBytes(wt);
       const blob = new Blob([wav], { type:"audio/wav" });
       const url = URL.createObjectURL(blob);
-      clickDownload(url, matrixWavetableDefaultFileName());
+      const baseName = sanitizeFilename(res.name || defaultName).replace(/\.wav$/i, "");
+      clickDownload(url, `${baseName}_WT_2048_Matrix.wav`);
+      setProjectName(baseName, matrixExportState());
       setTimeout(() => { try{ URL.revokeObjectURL(url); }catch(_e){} }, 5000);
       const modeTxt = (wtResult && wtResult.mode === "cycle")
         ? `Cycle scan (${wtResult.cycleCount || 0} cycles / ${wtResult.sourceCount || 0} cells)`
@@ -18675,7 +18916,7 @@ src.onended = () => {
       
 // Ask for a preset name (used for ZIP + preset JSON file name)
 // Also offer embedding original samples for portable presets.
-const def = `TCM_Preset_${getDateStamp()}`;
+const def = projectName || `TCM_Preset_${getDateStamp()}`;
 const manualLoaded = (function(){
   for (let c=0;c<COLS;c++){
     for (let r=0;r<ROWS;r++){
@@ -18696,7 +18937,7 @@ if (!presetRes){
   toast("Export cancelled.", 1200);
   return;
 }
-const presetName = presetRes.name;
+const presetName = presetRes.name.replace(/\.zip$/i, "");
 const templateOnly = !!presetRes.templateOnly;
 const includeSources = templateOnly ? false : !!presetRes.embedSamples;
       // Make sure the preset JSON sorts AFTER audio files when extracted to a folder
@@ -18777,7 +19018,7 @@ topFolders: computeTopFoldersFromState(),
         tempo: {
           tempoMode: !!(tempoModeEl && tempoModeEl.checked),
           bpm: Number(bpmEl?.value || 120),
-          beatsPerCell: Number(beatsPerCellEl?.value || 1),
+          beatsPerCell: Number(barsPerCellEl?.value || 1),
         },
         options: {
           nameTemplate: String(nameTemplateEl?.value || ""),
@@ -18897,6 +19138,7 @@ topFolders: computeTopFoldersFromState(),
 
       const zipName = sanitizeFilename(`${presetName}`) + ".zip";
       clickDownload(url, zipName);
+      setProjectName(presetName, templateOnly && state.cells.some(col => col.some(cell => cell.left)) ? exportedMatrix : matrixExportState());
 
       setTimeout(() => URL.revokeObjectURL(url), 8000);
       toast(`Exported ZIP: ${files.length} column(s)`, 2200);
@@ -19993,13 +20235,13 @@ const _flacCrc8Table = (() => {
 
   async function exportCanvasPOC3(){
     try{
-      const def = `TCM_Canvas_${getDateStamp()}`;
+      const def = projectName || `TCM_Canvas_${getDateStamp()}`;
       const res = await window.openCanvasNameOverlay(def);
       if (!res) {
         toast("Export cancelled.", 1200);
         return;
       }
-      const canvasName = res.name || def;
+      const canvasName = (res.name || def).replace(/\.canvas$/i, "");
       const baseCanvasFile = res.baseCanvasFile || null;
       if (res.baseCanvasMeta){
         rememberCanvasBaseTemplate({
@@ -20011,6 +20253,7 @@ const _flacCrc8Table = (() => {
       }
 
       if (baseCanvasFile) toast(`Using base canvas: ${baseCanvasFile.name}`, 1400);
+      const matrixAtExport = matrixExportState();
       const files = await temperaBuildCanvasFiles(baseCanvasFile);
 
       toast(`Building .canvas (${files.length} file(s))...`, 1800);
@@ -20021,6 +20264,7 @@ const _flacCrc8Table = (() => {
 
       const outName = sanitizeFilename(`${canvasName}`) + ".canvas";
       clickDownload(url, outName);
+      setProjectName(canvasName, matrixAtExport);
 
       setTimeout(() => URL.revokeObjectURL(url), 8000);
       toast(`Exported .canvas: ${files.length} file(s)`, 2000);
@@ -21316,7 +21560,7 @@ function indexFiles(files){
     if (preset.tempo && typeof preset.tempo === "object"){
       if (typeof preset.tempo.tempoMode === "boolean") tempoModeEl.checked = preset.tempo.tempoMode;
       if (typeof preset.tempo.bpm === "number") bpmEl.value = String(preset.tempo.bpm);
-      if (typeof preset.tempo.beatsPerCell === "number") beatsPerCellEl.value = String(preset.tempo.beatsPerCell);
+      if (typeof preset.tempo.beatsPerCell === "number") setMatrixBeatsPerCell(preset.tempo.beatsPerCell);
       onTimingChanged();
     }
 
@@ -21411,6 +21655,7 @@ if (Array.isArray(preset.cellNames)){
       if (hasRememberedRandom64Sources){
         await requestRandom64SourceRelink();
       }
+      if (opts.projectName) setProjectName(opts.projectName, matrixExportState());
       return;
     }
 
@@ -21604,7 +21849,7 @@ if (Array.isArray(preset.cellNames)){
         if (_impSettings){
           cell.settings = { ...cell.settings, ..._impSettings };
         }
-        restorePresetTimingAutoSelection(cell, cellP, r);
+        restoreTimingAutoSelection(cell, r, cellP);
         try{ updateCellUI(c,r); }catch(_e){}
         loaded++;
       }
@@ -21618,6 +21863,7 @@ if (Array.isArray(preset.cellNames)){
     requestAnimationFrame(() => { try{ __inspCache = { selKey: null }; updateInspector(); }catch(_e){} });
 
     const usedEmbeddedZip = !!(opts && opts.usedEmbeddedZip);
+    if (opts.projectName) setProjectName(opts.projectName, missing ? null : matrixExportState());
     setStatus(`Preset loaded. ${loaded} relinked, ${missing} missing.`, missing ? "warn" : "good");
     if (missing){
       toast("Some samples could not be found. Keep the same filenames (or restore the same folder structure) to relink.", 4200);
@@ -21632,20 +21878,22 @@ if (Array.isArray(preset.cellNames)){
       const f = presetFileInput.files && presetFileInput.files[0];
       if (!f) return;
       try{
-        const isZip = /\.zip$/i.test(String(f.name || ''));
+        const isZip = /\.zip$/i.test(f.name);
+        const importedName = f.name.replace(/\.(zip|json)$/i, "").replace(/^zz_TCM-Preset_/i, "");
         if (isZip){
           const parsed = await importPresetFromZip(f);
           const autoFiles = Array.isArray(parsed.embeddedFiles) ? parsed.embeddedFiles.filter(isAudioFile) : [];
           await importPresetFlow(parsed.preset, {
             filesOverride: autoFiles.length ? autoFiles : null,
-            usedEmbeddedZip: autoFiles.length > 0
+            usedEmbeddedZip: autoFiles.length > 0,
+            projectName: importedName
           });
           return;
         }
 
         const txt = await f.text();
         const preset = JSON.parse(txt);
-        await importPresetFlow(preset);
+        await importPresetFlow(preset, { projectName: importedName });
       }catch(err){
         // If the user cancels the folder picker, do not treat it as an error.
         if (err && (err.name === "AbortError" || err.code === 20)){
@@ -22259,6 +22507,8 @@ if (e.key === "Escape"){
         if (nextLen !== cell.selLenFrames){
           cell.selLenFrames = nextLen;
           cell._timingAutoSelLen = nextLen;
+          cell.editorSelStart = 0;
+          cell.editorSelLen = nextLen;
           updateCellUI(c, r);
         }
       }
@@ -22277,7 +22527,7 @@ if (e.key === "Escape"){
 
   tempoModeEl.addEventListener("change", onTimingChanged);
   bpmEl.addEventListener("input", () => { if (tempoModeEl.checked) onTimingChanged(); });
-  beatsPerCellEl.addEventListener("input", () => { if (tempoModeEl.checked) onTimingChanged(); });
+  barsPerCellEl.addEventListener("change", () => { if (tempoModeEl.checked) onTimingChanged(); });
 
   // File picker
   fileInput.addEventListener("change", async () => {
@@ -25264,6 +25514,14 @@ function magClampX(x){
 
 function magClamp(v,a,b){ return v<a ? a : (v>b ? b : v); }
 
+// Wave zoom labels refer to screen edges; the selection itself uses source frames.
+function magSourceEdge(edge, reverse){
+  if (!reverse) return edge;
+  if (edge === "L") return "R";
+  if (edge === "R") return "L";
+  return edge;
+}
+
 function magEdgeFromClick(px, W, xSelL, xSelR){
   // px is click position in canvas coords [0..W]
   const pad = Math.max(8, Math.min(24, Math.floor(W*0.03)));
@@ -25412,7 +25670,10 @@ function magDraw(){
   const L = _mag.src.L;
   const R = _mag.src.R || _mag.src.L;
   const total = _mag.total|0;
-  const edgePos = (_mag.edge === "L") ? (_mag.selStart|0) : (_mag.edge === "R" ? (_mag.selEnd|0) : ( (_mag.centerPos!=null) ? (_mag.centerPos|0) : (((_mag.selStart|0)+(_mag.selEnd|0))>>1) ));
+  const reverse = _mag.reverse;
+  const sourceEdge = magSourceEdge(_mag.edge, reverse);
+  const center = _mag.centerPos ?? ((_mag.selStart + _mag.selEnd) >> 1);
+  const edgePos = sourceEdge === "L" ? _mag.selStart : (sourceEdge === "R" ? _mag.selEnd : center);
   const half = _mag.halfWinFrames|0;
 
   // Keep zoom factor consistent even near file start/end by shifting the window instead of shrinking it.
@@ -25443,8 +25704,9 @@ function magDraw(){
 
   const mid = H/2;
   for (let x=0; x<W; x++){
-    const a = winA + Math.floor((x / W) * winLen);
-    const b = winA + Math.floor(((x+1) / W) * winLen);
+    const bin = reverse ? W - 1 - x : x;
+    const a = winA + Math.floor((bin / W) * winLen);
+    const b = winA + Math.floor(((bin+1) / W) * winLen);
     const bb = Math.max(a+1, b);
     const span = Math.max(1, bb - a);
 
@@ -25471,10 +25733,10 @@ function magDraw(){
     ctx.stroke();
   }
 
-  const xSelL = Math.round(((_mag.selStart - winA) / winLen) * W);
-  const xSelR = Math.round(((_mag.selEnd   - winA) / winLen) * W);
-  const xl = magClamp(Math.min(xSelL, xSelR), 0, W);
-  const xr = magClamp(Math.max(xSelL, xSelR), 0, W);
+  const startPx = Math.round(((_mag.selStart - winA) / winLen) * W);
+  const endPx = Math.round(((_mag.selEnd - winA) / winLen) * W);
+  const xl = magClamp(reverse ? W - endPx : startPx, 0, W);
+  const xr = magClamp(reverse ? W - startPx : endPx, 0, W);
 
   ctx.fillStyle = "rgba(255,255,255,0.10)";
   ctx.fillRect(xl, 0, Math.max(0, xr-xl), H);
@@ -25500,16 +25762,6 @@ document.addEventListener("keydown", (ev) => {
   magHide();
 });
 
-function magAnchorWave(total, selStart, selEnd, edge){
-  try{
-    const rect = waveBigEl.getBoundingClientRect();
-    const t = Math.max(1, total|0);
-    const e = edge || "C";
-    const frame = (e === "L") ? (selStart|0) : (e === "R" ? (selEnd|0) : (((selStart|0) + (selEnd|0)) >> 1));
-    const x = (typeof waveFramesToX === "function") ? waveFramesToX(frame, t, rect.width) : ((frame / t) * rect.width);
-    return { x: rect.left + x, y: rect.top + rect.height*0.5 };
-  }catch(_){ return null; }
-}
 function magAnchorSplit(total, bb){
   try{
     const rect = splitBigEl.getBoundingClientRect();
