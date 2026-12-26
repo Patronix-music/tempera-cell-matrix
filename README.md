@@ -9,6 +9,7 @@ TCM is a fast browser-based sample matrix for building **Beetlecrab Tempera-read
 👉 **Live app:**  
 https://patronix-music.github.io/tempera-cell-matrix/
 
+![TCM Wave Editor](./screenshots/matrix-overview.png)
 ---
 
 ## 🎄 TCM v2.42 · Christmas Update 🎄
