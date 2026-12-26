@@ -64,166 +64,63 @@ Cleaner Megabreak controls, safer Safari loading, older-preset Tempo fixes and c
 
 ---
 
-## 🔥 TCM v2.13.81 🔥
-
-This update introduces **Megabreak**, a new way to turn 64 loops into a playable Beetlecrab Tempera canvas, along with workflow improvements and fixes.
-
-### Main new features:
-
-- 🥁 **Megabreak** — Turn 64 loops into eight rearranged slice tracks, ready for rhythmic scanning and playback on Tempera.
-- 🎛️ **Ready-to-play canvas** — Automatically export a `.canvas` with a built-in three-emitter template: **Original Loops**, **Stutter Loops**, and **Bounce Loops**.
-- 🎲 **Random Stutter & Bounce** — The template includes 10 configured modulators, macro assignments, effects, and additional emitters muted by default.
-- ✂️ **Flexible bar selection** — Choose First bar, Random bar, All bars, or Whole file. Set the source BPM manually or detect it from filenames.
-- 🎹 **64-loop keytracking** — Select individual loops with MIDI notes while a synchronized Saw LFO scans through their eight slices.
-- 📦 **Flexible export** — Use the built-in canvas template, load your own `.canvas`, or export eight WAV tracks.
-
-
-### Latest additions & improvements
-
-- 🎹 **Megabreak Multi-Pitch Export** — Export multiple Tempera canvases at once with Original, −5, −7 and −12 semitone variations.
-- 🥁 **One-Shot Support** — Mix short kicks, snares, hi-hats and FX with full loops using optional silence padding.
-- ⏱️ **Smart Auto BPM** — Detect the most common BPM from filenames, with Matrix Tempo priority and manual override.
-- 📂 **Improved Safari Support** — Restored folder selection for Random 64 and Sources, with Finder drag-and-drop support.
-- 🛡️ **Safari Memory Protection** — Skip long WAV, AIFF and FLAC files before decoding to reduce memory usage.
-- ⏱️ **Correct BPM handling** — Megabreak preserves the original loop timing and sound across different source tempos.
-- 🔄 **Tempo-aware selections** — Changing BPM or Beats/cell now updates untouched matrix selections without affecting manual edits.
-- 🏷️ **Clearer filenames** — Exports include the selected bar mode and BPM.
-- 🖥️ **Cleaner interface** — Compact Megabreak dialog, improved Help layout, and a wider export-name field.
-- 🛠️ **Long-loop support** — Megabreak can process longer loops already loaded through Random 64.
-
-**Note:** Full 64-loop selection works with an external MIDI keyboard. Tempera's built-in keyboard overlay may not cover all 64 consecutive notes at once.
-
----
-
-## 🔥 TCM v2.13.65 🔥
-
-This update collects the main changes from **v2.12.82 to v2.13.65**, with a major focus on the new **Matrix Slicer**, better recovery, and experimental wavetable export.
-
-### Main new features:
-
-* 🧩 **Matrix Slicer** — Load one long sample, place custom In/Out points, and spread selected parts across the full 8×8 matrix.
-
-* ✂️ **Point-based slicing** — Use the mouse, playback position, or keyboard shortcuts to create precise segment pairs instead of relying on fixed slicing.
-
-* 🔍 **Segment zoom workflow** — Click segment blocks to zoom in, edit In/Out points, jump between segments, and fine-tune details quickly.
-
-* 🎚️ **Per-segment volume and fades** — Adjust volume directly on the waveform and draw fade-in/fade-out handles per segment.
-
-* 🧼 **Segment Normalize and Auto fade** — Normalize and apply Auto fade inside segment mode, based on what the segment actually sounds like.
-
-* 🎵 **Segment Tuner** — Tune individual Matrix Slicer segments with a compact tuner and non-destructive per-segment pitch.
-
-* 🧭 **Pitch-aware segment placement** — Tuned segments update their effective length, cell span, playhead, preview, Apply and exports.
-
-* 🏷️ **Segment naming** — Name segments for cleaner exports and automatic matrix cell naming after Apply.
-
-* 📦 **Export segments** — Export all Matrix Slicer segments as separate WAV files for reuse outside the matrix layout.
-
-* 🌊 **Export WT from Matrix Slicer** — Create experimental Tonverk-style wavetables from a selected segment.
-
-* 🧬 **Cycle-scan wavetable rendering** — Export WT now scans for usable single-cycle waves, giving fuller and smoother results.
-
-* 🧪 **Matrix Export WT** — Export a 64 × 2048 wavetable directly from loaded matrix cells using the same cycle-scan technique.
-
-* 🛟 **Autosave toggle** — Autosave can be paused from the header, while Enable audio only appears when the browser blocks playback.
-
-* 💾 **Local Quick save** — `Ctrl/Cmd+S` saves a local recovery snapshot, and `S` opens Export all.
-
-* 🕒 **Auto save** — TCM automatically stores a local recovery snapshot about once a minute when something changed, without storing audio.
-
-* 💾 **Better Quick save and Autosave recovery** — Matrix Slicer work is now preserved in recovery, including points, segments, names, fades, volume, pitch, zoom state and source relinking.
-
-* 🔁 **Recovery relink retry** — If the wrong folder is selected during recovery relink, TCM returns to the relink screen instead of losing the recovery.
-
-* ⌨️ **More editor shortcuts** — Matrix Slicer now supports a cleaner shortcut workflow for segment navigation, tuning, normalize, Auto fade and quick saving.
-
-* 🧰 **Improved Sources workflow** — The Sources window can now open Random 64 filters directly.
-
-* 💾 **Local Quick save** — `Ctrl/Cmd+S` saves a local recovery snapshot, and `S` opens Export all.
-
-* 🌊 **Wave Editor shortcut** — Press `E` to open the selected cell directly in the Wave Editor.
-
----
-
 ## What TCM can do
 
-TCM gives you an **8 × 8 sample matrix** for preparing, slicing, tuning,
-editing and exporting samples for Tempera and other sampler workflows.
+TCM gives you an **8 × 8 sample matrix** for preparing individual sounds, building loop sets, and exporting to Tempera or other samplers.
 
 ### Sample matrix workflow
 
-- Load samples into individual cells or full columns.
-- Use **Load 8**, **Random 8** and **Random 64** for fast sample filling.
-- Keep important cells safe with **Cell Lock**, **Lock row** and **Lock col**.
-- Use reusable **Random Sources** folders for fast random sample selection.
-- Duplicate detection helps avoid repeated samples when possible.
-- Auto preview lets you hear cells while navigating the matrix.
+- Load samples into individual cells or fill a column with **Load 8**.
+- Fill 8, 16, 32 or 64 cells with **Random**. Reuse **Random Sources** folders and spot repeated samples with duplicate highlighting.
+- Protect cells, rows or columns with locks. Use **Auto preview** to hear samples as you move through the matrix.
 
-### Editing and performance tools
+### Editing and slicing
 
-- Adjust **Volume**, **Fade in**, **Fade out**, **Reverse**, **Mute** and
-  **Trim/Fit** per cell.
-- Use **Cell Pitch** to tune individual cells.
-- Open the compact **Tuner** to fine-tune stable-pitch samples.
-- Apply **Auto fade** with Click-safe, Soft, Strong or Custom presets.
-- Normalize one cell or multiple selected cells.
-- Use multi-select to edit groups of cells quickly.
-- Undo is available for important destructive actions.
+- Adjust **Volume**, fades, **Reverse**, **Mute**, **Trim/Fit** and **Cell Pitch** per cell. Use the compact **Tuner** for fine pitch adjustments.
+- Apply **Auto fade** or **Normalize**, edit groups with multi-select, and undo common edits.
+- Trim precisely in the **Wave Editor** with zoom and optional zero-crossing **Snap**.
+- Split a sample across eight cells with the **Slice Editor**, or place custom In/Out points across the matrix with **Matrix Slicer**.
+- Keep a long recording in one cell or use **Overflow**, **Overflow + Fit** or **Overflow + Tune** to spread it across cells with seamless export boundaries.
 
-### Wave and Slice editing
+### Timing and Loop mode
 
-- Open the **Wave Editor** from any cell waveform.
-- Trim exact sample regions with zoom and handle control.
-- Use optional **Snap** to place edges on nearby zero crossings.
-- Use the **Slice Editor** to divide one sample into 8 playable cells.
-- Zoom and magnifier tools help with precise edits.
-- Slice and Wave Editor settings are designed for quick keyboard workflow.
+- Use **Tempo** and **Bars/cell** to set the length of untouched cell selections. **Loop prep** fits and slices a loop to the BPM grid, **Fit all** prepares loaded samples for timed playback, and **Remix** rearranges a column.
+- Switch to **Loop mode** to hear loops at a shared **Target BPM** while keeping their pitch. New loops join on beat one of the next bar.
+- Shape the mix with per-cell **Volume** and **Pan**. Dashed borders show queued, playing and paused loops. Press **P** to stop or resume your selection.
 
-### Long sample handling
+### Megabreak for Tempera
 
-- Keep long samples trimmed inside one cell.
-- Overflow long samples into the cells below.
-- Use **Overflow + Fit** to fit a long sample across multiple cells.
-- Use **Overflow + Tune** to tune first, then spread the sample.
-- Overflow exports stay seamless across cell boundaries.
-
-### Creative column tools
-
-- **Loop prep** loads one loop, fits it to the BPM grid and slices it.
-- **Remix** creates quick column variations such as Reverse, Rotate,
-  Odd/Even and Random order.
-- **Fit all** quickly prepares long loaded samples for timing-based playback.
+- Build a Tempera `.canvas` from **8, 16, 32 or 64 loops**, with up to **8 bars per loop** depending on the layout.
+- Use **Target BPM** to bring mixed-tempo loops together with pitch preserved. Start from the first bar, pick random bars, or use **All bars** for up to four canvases.
+- Export your **Volume** and **Pan** mix. The built-in canvas can also save your selected loops as held keys, ready to play when loaded on Tempera.
 
 ### Import and export
 
-- Export individual columns or all loaded material as WAV/ZIP.
-- Export directly to a real **Tempera `.canvas`** file.
-- Optionally use an existing Tempera `.canvas` as a settings template.
-- Export and import **template-only presets** without audio.
-- Export portable ZIP presets with embedded samples.
-- Import presets and relink sample folders when needed.
-- Export filenames can use templates, including cell names.
+- Export columns or the full matrix as WAV or ZIP, or export directly to a Tempera `.canvas`. Use an existing `.canvas` as a settings template if you like.
+- Share **template-only presets** or portable **preset ZIPs** with embedded samples. Relink sample folders when needed and use filename templates to include cell names.
+- **Quick Save**, **Recovery** and **preset ZIPs** remember your Loop settings and selected cells so you can resume where you left off.
 
 ### Sampler grid export
 
-- Export loaded cells as one evenly sliced **Grid WAV**.
-- Supports 4, 8, 16, 32 or 64 slice grids.
-- Empty cells are skipped automatically.
-- Choose **48 kHz** or **44.1 kHz**.
-- Designed for Digitakt II Grid Machine and useful for MPC, Force,
-  SP-404MKII, Octatrack, Polyend Tracker/Play and 1010music Blackbox.
+- Combine loaded cells into one evenly sliced **Grid WAV** with 4, 8, 16, 32 or 64 slices. Empty cells are skipped automatically.
+- Choose **48 kHz** or **44.1 kHz** for Digitakt II Grid Machine, MPC, Force, SP-404MKII, Octatrack, Polyend Tracker/Play or 1010music Blackbox workflows.
 
 ### Interface
 
-- Runs fully in the browser.
-- No installation required.
-- Works as a visual sample-prep tool for desktop and tablet workflows.
-- Matrix palettes can be changed by clicking the app logo.
-- Help, shortcuts and release notes are built into the app.
-
+- Runs in the browser on desktop and tablet, with built-in Help, shortcuts and release notes.
+- Click the **TCM logo** to cycle through ten palettes with matching header gradients and Inspector colors.
 ---
 
 ## 📸 Screenshots
+
+### Main 8x8 Matrix
+![TCM Wave Editor](./screenshots/matrix-overview.png)
+
+### Matrix Slicer
+![TCM Wave Editor](./screenshots/matrix-slicer.png)
+
+### Megabreak Export
+![TCM Wave Editor](./screenshots/matrix-megabreak.png)
 
 ### Slice Editor
 ![TCM Slice Editor](./screenshots/slice-editor.png)
@@ -231,8 +128,6 @@ editing and exporting samples for Tempera and other sampler workflows.
 ### Wave Editor
 ![TCM Wave Editor](./screenshots/wave-editor.png)
 
-### Main 8x8 Matrix
-![TCM Wave Editor](./screenshots/matrix-overview.png)
 ---
 
 ## 📄 License
