@@ -1,15 +1,31 @@
 # Tempera Cell Matrix (TCM)
 
-![version](https://img.shields.io/badge/version-2.21-blue)
+![version](https://img.shields.io/badge/version-2.42-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![platform](https://img.shields.io/badge/platform-Web%20Audio-orange)
 
-TCM is a fast browser-based sample matrix for building **Beetlecrab Tempera-ready**
-`.canvas` files, slicing loops, tuning cells, preparing sampler grids and
-exporting clean WAV/ZIP presets without leaving the browser.
+TCM is a fast browser-based sample matrix for building **Beetlecrab Tempera-ready** `.canvas` files. Slice and tune samples, bring loops with different tempos to one BPM while keeping their pitch, and shape your mix with Volume and Pan. Export WAV files and ZIP presets directly from TCM.
 
 👉 **Live app:**  
 https://patronix-music.github.io/tempera-cell-matrix/
+
+---
+
+## 🎄 TCM v2.42 · Christmas Update 🎄
+
+A festive roundup of the biggest changes from **v2.22 to v2.42**.
+
+- 🔁 **Loop mode** — Preview loops in sync with pitch preserved, mix with Volume and Pan, and press `P` to stop or resume your selection. Dashed borders show which loops are queued, playing or paused.
+
+- 🎹 **Take your mix to Tempera** — Megabreak exports Volume and Pan, and the built-in `.canvas` saves your chosen loops so they start when you load it on Tempera.
+
+- 🎛️ **Megabreak Target BPM** — Bring loops with different source tempos to one BPM while keeping their pitch. Works with 8, 16, 32 or 64 loops and the bar lengths each layout supports.
+
+- 🎄 **Three Christmas palettes** — Click the TCM logo to cycle through Kerstboom, Gingerbread, IJsgrot and the seven classic palettes. All ten now have matching header gradients and Inspector colors.
+
+- 💾 **Pick up where you left off** — Quick Save, Recovery and preset ZIPs remember your Loop settings and selected cells.
+
+🎁 Merry Christmas and happy looping!
 
 ---
 
