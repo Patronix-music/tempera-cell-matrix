@@ -21,6 +21,7 @@
 
     :root{
       --ctrlH: 40px;
+      --header-matrix-gap: 14px;
       --bg0:#05070b;
       --bg1:#081225;
       --panel:rgba(255,255,255,0.05);
@@ -88,15 +89,21 @@
     .wrap{
       max-width: 1500px;
       margin: 0 auto;
-      padding: 14px 16px 12px;
+      padding: 10px 16px var(--header-matrix-gap);
     }
 
     .topline{
       display:flex;
-      align-items:flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      flex-direction:column;
+      gap: 2px;
+    }
+
+    .headerTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap: 6px 14px;
     }
 
     h1{
@@ -154,13 +161,13 @@
     }
 
 
-    /* Mini row under copyright: Autosave + fallback audio + Stop/Clear */
-    .copyrightTop .miniRow{
+    .headerTop .miniRow{
       display:flex;
-      flex-wrap: wrap;
+      flex-wrap:wrap;
       gap: 6px;
       align-items:center;
       justify-content:flex-end;
+      margin-inline-start:auto;
     }
     .actionsRow1{
       display:flex;
@@ -278,7 +285,7 @@
       max-width: 1500px;
       margin: 0 auto;
       padding: 14px 16px 0px;
-      padding-top: calc(var(--hdrH, 72px) + 14px);
+      padding-top: calc(var(--hdrH, 72px) + var(--header-matrix-gap));
       /* Leave room to scroll the last row above the fixed Inspector. */
       padding-bottom: max(140px, calc(var(--inspH, 142px) + 24px + env(safe-area-inset-bottom)));
 }
@@ -417,29 +424,29 @@
       --palette-inspector: #151d33;
     }
     html[data-matrix-palette="blue"]{
-      --palette-header-top: #1e3b58;
-      --palette-header-bottom: #0c1828;
-      --palette-inspector: #12243a;
+      --palette-header-top: #172a39;
+      --palette-header-bottom: #0b1520;
+      --palette-inspector: #101d2a;
     }
     html[data-matrix-palette="pink"]{
-      --palette-header-top: #48243d;
-      --palette-header-bottom: #1b111c;
-      --palette-inspector: #251723;
+      --palette-header-top: #2d1d2b;
+      --palette-header-bottom: #171019;
+      --palette-inspector: #20151e;
     }
     html[data-matrix-palette="yellow"]{
-      --palette-header-top: #473a22;
-      --palette-header-bottom: #1a160e;
-      --palette-inspector: #241e14;
+      --palette-header-top: #302b1c;
+      --palette-header-bottom: #15130c;
+      --palette-inspector: #1d1a12;
     }
     html[data-matrix-palette="green"]{
-      --palette-header-top: #224031;
-      --palette-header-bottom: #0d1a12;
-      --palette-inspector: #14251b;
+      --palette-header-top: #1a2e24;
+      --palette-header-bottom: #0b1510;
+      --palette-inspector: #122119;
     }
     html[data-matrix-palette="logo4"]{
-      --palette-header-top: #342750;
-      --palette-header-bottom: #10232c;
-      --palette-inspector: #182238;
+      --palette-header-top: #272137;
+      --palette-header-bottom: #0d171e;
+      --palette-inspector: #171c2a;
     }
     html[data-holiday-palette] #cols .col:nth-child(4n+1){ --holiday-column: var(--holiday-color-1); }
     html[data-holiday-palette] #cols .col:nth-child(4n+2){ --holiday-column: var(--holiday-color-2); }
@@ -455,12 +462,9 @@
       background: color-mix(in srgb, var(--holiday-base), var(--holiday-column) 18%);
     }
     html[data-holiday-palette] #cols .colName .colTitleInput{
-      background: var(--holiday-column);
-      color: #070b11;
+      background: color-mix(in srgb, var(--holiday-base) 62%, var(--holiday-column));
+      color: rgba(240,248,255,0.95);
       font-weight: 750;
-    }
-    html[data-holiday-palette] #cols .colName .colTitleInput::placeholder{
-      color: #263345;
     }
     html[data-holiday-palette] #cols .cell{
       background-color: color-mix(in srgb, var(--holiday-base), var(--holiday-column) 32%);
@@ -569,8 +573,9 @@
     }
 
     
-    /* Row accents (subtle strip per slice row; avoids full-width bands) */
+    /* Subtle gradient from the current column tint */
     .cell::before{
+      --cell-strip-tint: color-mix(in srgb, var(--holiday-column, transparent) 18%, var(--tcmColTintA, transparent));
       content:"";
       position:absolute;
       left:0;
@@ -578,18 +583,12 @@
       bottom:0;
       width:6px;
       border-radius: 14px 0 0 14px;
-      background: rgba(255,255,255,0.06);
+      background:
+        linear-gradient(180deg, var(--cell-strip-tint), color-mix(in srgb, var(--cell-strip-tint) 28%, transparent)),
+        linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.012));
       opacity: 0.9;
       pointer-events:none;
     }
-    .cells .cell:nth-child(1)::before{ background: linear-gradient(180deg, rgba(125,211,252,0.55), rgba(167,139,250,0.25)); }
-    .cells .cell:nth-child(2)::before{ background: linear-gradient(180deg, rgba(167,139,250,0.50), rgba(125,211,252,0.20)); }
-    .cells .cell:nth-child(3)::before{ background: linear-gradient(180deg, rgba(125,211,252,0.45), rgba(125,211,252,0.18)); }
-    .cells .cell:nth-child(4)::before{ background: linear-gradient(180deg, rgba(52,211,153,0.45), rgba(125,211,252,0.18)); }
-    .cells .cell:nth-child(5)::before{ background: linear-gradient(180deg, rgba(167,139,250,0.42), rgba(52,211,153,0.16)); }
-    .cells .cell:nth-child(6)::before{ background: linear-gradient(180deg, rgba(125,211,252,0.40), rgba(255,255,255,0.12)); }
-    .cells .cell:nth-child(7)::before{ background: linear-gradient(180deg, rgba(167,139,250,0.40), rgba(125,211,252,0.14)); }
-    .cells .cell:nth-child(8)::before{ background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(125,211,252,0.10)); }
 
     .cell.locked{
       border-color: rgba(167,139,250,0.34);
@@ -1352,21 +1351,11 @@
       .helpGrid{ grid-template-columns: 1fr; }
     }
 
-        .copyrightTop{
-      position: absolute;
-      top: 10px;
-      right: max(16px, calc((100vw - 1500px)/2 + 16px));
+    .titleRow #copyrightText{
       font-size: 11px;
       color: var(--muted);
       opacity: 0.95;
-      text-align: right;
-      display:flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      z-index: 50;
-    }
-    .copyrightTop #copyrightText{
+      margin-inline-end: 14px;
       pointer-events: none;
       white-space: nowrap;
     }
@@ -1664,7 +1653,7 @@ input[type="number"]::-webkit-inner-spin-button{
 
   
     /* Compact header so all controls fit */
-    header{ padding: 10px 14px 10px; }
+    header{ padding: 0 14px; }
     .actions{ gap: 8px 10px; }
     button, .btn, .warn, .good, .secondary{
       padding: 0 10px;
@@ -1692,11 +1681,11 @@ input[type="number"]::-webkit-inner-spin-button{
     .actionsWrap{ overflow-x: auto; overflow-y: visible; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
 
   
-    /* Title + spec line on one row */
+    /* Align the title, version and copyright on one baseline. */
     .titleRow{
       display:flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       gap: 6px;
     }
     .titleRow .spec{
@@ -1726,12 +1715,10 @@ input[type="number"]::-webkit-inner-spin-button{
       cursor: pointer;
       user-select: none;
       padding: 0;
-      margin: 0 14px 0 0;
+      margin: 0;
       border: 0;
       background: transparent;
       box-shadow: none;
-      vertical-align: middle;
-      transform: translateY(1px);
     }
     .titleRow .versionText:hover{ color: var(--muted); opacity: 1; }
     .titleRow .versionText:focus,
@@ -1782,6 +1769,7 @@ input[type="number"]::-webkit-inner-spin-button{
       display:flex;
       flex-wrap: wrap;
       gap: 6px 8px;
+      margin-block-start: 4px;
       font-size: 11px;
       color: var(--muted);
       opacity: 0.95;
@@ -3067,12 +3055,21 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
   <header>
     <div class="wrap">
       <div class="topline">
-        <div>
+        <div class="headerTop">
           <div class="titleRow">
             <button class="titleLogoBtn" id="matrixPaletteBtn" type="button" aria-label="Matrix palette"><img class="titleLogo" alt="" aria-hidden="true" src="data:image/png;base64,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" /></button><h1 id="appTitle">Tempera Cell Matrix</h1><span class="versionText" id="aboutBadge" title="">v</span>
-            </div>
-          <div class="specInline" id="specLine"></div>
-</div>
+            <span id="copyrightText"></span>
+          </div>
+          <div class="miniRow">
+            <button class="secondary audioMini" id="stopBtn">Stop</button>
+            <button class="secondary audioMini" id="autoPreviewBtn" title="Automatically preview the selected cell while navigating with arrow keys or by clicking a matrix cell">Auto preview</button>
+            <button class="secondary audioMini" id="scrollbarBtn" title="Toggle matrix scrollbar visibility">Scrollbar</button>
+            <button class="good audioMini" id="autosaveBtn" aria-pressed="true" title="Autosave stores local recovery data about once a minute when something changed. Audio is not stored and can be relinked after recovery.">Autosave</button>
+            <button class="secondary audioMini isHidden" id="enableAudioBtn" title="Audio is blocked by the browser. Click to enable audio playback.">Enable audio</button>
+            <button class="danger audioMini" id="clearAllBtn">Clear all</button>
+          </div>
+        </div>
+        <div class="specInline" id="specLine"></div>
 
         <div class="actionsWrap"><div class="actions">
           <div class="btnGroupInline"><div class="randomFillPair headerDropdown"><button class="secondary" type="button" id="random64Btn" title="Randomly fill the selected count in the first columns (locked cells preserved). Sources, Shift-click filters and Safari Finder-drop remain available.">Random 64</button><button class="secondary headerMenuArrow" type="button" id="randomFillMenuBtn" aria-label="Choose Random fill count" aria-haspopup="menu" aria-expanded="false" aria-controls="randomFillMenu"></button><input type="hidden" id="randomFillCount" value="64"><div id="randomFillMenu" class="headerMenu" role="menu" aria-label="Random fill count" hidden><button type="button" role="menuitemradio" aria-checked="true" data-random-fill-count="64">64 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="32">32 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="16">16 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="8">8 cells</button></div></div><button class="secondary" id="random64SourcesBtn" title="Manage a reusable live folder list for Random 64 / Random 8">Sources</button><button class="secondary" id="matrixSlicerBtn" title="Load one sample and place point pairs to distribute slices across the whole matrix">Matrix slicer</button>
@@ -3141,11 +3138,10 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
           
           
           
-        </div>
-</div>
+        </div></div>
+      </div>
     </div>
-  <div class="copyrightTop"><span id="copyrightText"></span><div class="miniRow"><button class="secondary audioMini" id="stopBtn">Stop</button><button class="secondary audioMini" id="autoPreviewBtn" title="Automatically preview the selected cell while navigating with arrow keys or by clicking a matrix cell">Auto preview</button><button class="secondary audioMini" id="scrollbarBtn" title="Toggle matrix scrollbar visibility">Scrollbar</button><button class="good audioMini" id="autosaveBtn" aria-pressed="true" title="Autosave stores local recovery data about once a minute when something changed. Audio is not stored and can be relinked after recovery.">Autosave</button><button class="secondary audioMini isHidden" id="enableAudioBtn" title="Audio is blocked by the browser. Click to enable audio playback.">Enable audio</button><button class="danger audioMini" id="clearAllBtn">Clear all</button></div></div>
-</header>
+  </header>
 
   <main>
     <div class="layout">
@@ -3193,7 +3189,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
 
           <div class="ctrl loopControl" id="loopSourceControl" hidden>
             <label class="lbl" for="loopSourceBpm"><span>Source BPM</span><b id="loopSourceBpmVal"></b></label>
-            <input id="loopSourceBpm" type="number" min="20" max="400" step="any" placeholder="Set BPM">
+            <input id="loopSourceBpm" type="number" min="20" max="400" step="any" placeholder="Set BPM" enterkeyhint="done">
           </div>
 
           <div class="ctrl">
@@ -3504,7 +3500,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
         </div>
         <p class="muted" id="megabreakAutoBpmStatus" role="status" style="margin-top:3px !important;line-height:1.2;font-size:11px;">Select loops to detect the most common BPM.</p>
         <label class="chk" style="margin-top:7px;display:flex;align-items:center;gap:8px;cursor:pointer;">
-          <input id="megabreakFilenameBpm" type="checkbox" checked /> BPM from filename (e.g. 110bpm or repeated _110); otherwise Source BPM.
+          <input id="megabreakFilenameBpm" type="checkbox" checked /> BPM from filename (e.g. 110bpm or _110_); otherwise Source BPM.
         </label>
         <label class="chk" style="margin-top:7px;display:flex;align-items:center;gap:8px;cursor:pointer;">
           <input id="megabreakPadShortSamples" type="checkbox" /> Pad short samples with silence to fill the bar.
@@ -3814,7 +3810,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
             </ul></div><div class="helpCard"><h3>Loop mode</h3>
 <ul class="helpList">
 <li>Choose <b>Loop</b> in the timing menu. <b>Target BPM</b> and <b>Loop bars</b> set the default mini-wave selections and time labels. More cells join on beat one of the next bar.</li>
-<li>TCM reads <b>Source BPM</b> from filenames such as <b>90bpm.wav</b>. Enter it in the Inspector if the tempo is missing or needs correcting.</li>
+<li>TCM reads <b>Source BPM</b> from filenames such as <b>90bpm.wav</b> or <b>Loop_90_Drums.wav</b>. To set it manually, type it in the Inspector and press <b>Enter</b>.</li>
 <li>Click a cell or use <b>Space</b> to toggle it. Use <b>Alt/Option-click</b> or the arrow keys to edit a cell without toggling it. Press <b>P</b> or use <b>Stop / Resume loops</b> to stop or resume all chosen loops.</li>
 <li>Changing tempo or bars restarts a playing selection in sync. Opening <b>Megabreak</b> stops audio and carries the chosen loops into the built-in canvas as held keys.</li>
 </ul></div><div class="helpCard"><h3>Import</h3>
@@ -4009,7 +4005,7 @@ const MAX_SPLIT_LOAD_SEC = 300; // seconds
 
 
   // Single source of truth for version text
-const APP_VERSION = '2.42';
+const APP_VERSION = '2.45';
 
   // Disable native browser tooltips (title=) because they can appear on top of overlays/modals.
   // We keep the text in data-native-title for potential future custom tooltips.
@@ -4175,6 +4171,9 @@ const APP_VERSION = '2.42';
 
   const APP_BUILD_DATE = '2026-12-26';
   const CHANGELOG = [
+  '2.45 - Aligned the header text and tightened toolbar spacing.',
+  '2.44 - Compact header, darker palettes and subtle cell accents.',
+  '2.43 - Refined BPM entry, filename detection and palette accents.',
   '2.42 - Header gradients and Inspector colors follow all ten palettes.',
   '2.41 - Holiday mini-waves use the same background as Logo 4.',
   '2.40 - Kerstboom, Gingerbread and IJsgrot palettes join the TCM logo.',
@@ -10766,6 +10765,7 @@ const fileInput = document.getElementById("fileInput");
   const tempoModeEl = document.getElementById("tempoMode");
   const timingModeEl = document.getElementById("timingMode");
   const bpmEl = document.getElementById("bpm");
+  const bpmControlsEl = bpmEl.closest(".numCtl");
   let loopPreviewActive = false;
   let loopTargetBpm = null;
   let loopBars = 1;
@@ -11064,19 +11064,21 @@ function positionNameTemplateMenu(){
     // Reposition on resize/scroll
     
   const inspector = document.getElementById('inspector');
+  const layoutHeader = document.querySelector('header');
   // Keep CSS vars for header/inspector heights so main padding matches.
   function updateLayoutCSSVars(){
     try{
-      const hdr = document.querySelector('header');
-      if (hdr) document.documentElement.style.setProperty('--hdrH', hdr.offsetHeight + 'px');
+      if (layoutHeader) document.documentElement.style.setProperty('--hdrH', layoutHeader.offsetHeight + 'px');
     }catch(_e){}
     try{
       if (inspector) document.documentElement.style.setProperty('--inspH', inspector.offsetHeight + 'px');
     }catch(_e){}
   }
   updateLayoutCSSVars();
-  if (inspector && typeof ResizeObserver === "function"){
-    new ResizeObserver(updateLayoutCSSVars).observe(inspector);
+  if (typeof ResizeObserver === "function"){
+    const layoutObserver = new ResizeObserver(updateLayoutCSSVars);
+    if (layoutHeader) layoutObserver.observe(layoutHeader);
+    if (inspector) layoutObserver.observe(inspector);
   }
 
   if (window.visualViewport){
@@ -11105,6 +11107,13 @@ window.addEventListener("resize", () => {
   }
 
 
+  // Keep the draft in the input when a pointer activates a BPM step button.
+  bpmControlsEl.addEventListener("pointerdown", (e) => {
+    if (e.button === 0 && document.activeElement === bpmEl && e.target.closest('.stepBtn[data-for="bpm"]')){
+      e.preventDefault();
+    }
+  });
+
   // +/- steppers for number inputs (supports both .numBtn and legacy .stepBtn)
   document.addEventListener("click", (e) => {
     // Newer overlay steppers
@@ -11131,7 +11140,7 @@ window.addEventListener("resize", () => {
     const stepBtn = e.target.closest('.stepBtn[data-for="bpm"]');
     if (!stepBtn) return;
 
-    bpmEl.value = getAppliedHeaderBpm();
+    if (!validLoopPreviewBpm(bpmEl.valueAsNumber)) bpmEl.value = getAppliedHeaderBpm();
     if (stepBtn.dataset.dir === "1") bpmEl.stepUp();
     else bpmEl.stepDown();
     applyHeaderBpm();
@@ -15820,7 +15829,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     applySettingsToSelectedCells(cell => { cell.settings.pan = pan; });
   });
 
-  loopSourceBpmEl.addEventListener("change", () => {
+  function applyLoopSourceBpm(){
     const cell = getSelectedCell();
     if (!loopPreviewActive || !cell?.left) return;
     const value = loopSourceBpmEl.value;
@@ -15834,7 +15843,16 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     else delete cell.settings.loopSourceBpm;
     commitSettingsUndo();
     updateInspector();
+  }
+
+  loopSourceBpmEl.addEventListener("keydown", (e) => {
+    if (e.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Enter" && !e.repeat) applyLoopSourceBpm();
+    focusMatrixSelection();
   });
+  loopSourceBpmEl.addEventListener("blur", () => updateLoopPreviewInspector(getSelectedCell()));
 
   fadeInEl.addEventListener("input", () => {
     if (loopPreviewActive) return;
@@ -17328,7 +17346,9 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     const sourceOverride = cell?.left ? loopPreviewSourceOverride(cell) : null;
     const detected = cell?.left && !sourceOverride ? detectLoopPreviewBpm(cell) : null;
     const sourceValue = String(sourceOverride ?? "");
-    if (loopSourceBpmEl.value !== sourceValue) loopSourceBpmEl.value = sourceValue;
+    if (loopSourceBpmEl.value !== sourceValue || loopSourceBpmEl.validity.badInput){
+      loopSourceBpmEl.value = sourceValue;
+    }
     loopSourceBpmEl.disabled = !cell?.left;
     loopSourceBpmEl.placeholder = detected ? String(detected) : "Set BPM";
     loopSourceBpmValEl.textContent = detected ? "Auto" : "";
@@ -19107,9 +19127,13 @@ src.onended = () => {
       if (bpm >= 20 && bpm <= 400) return {bpm, source:"filename BPM tag"};
     }
     const candidates = megabreakBareBpmCandidates(name);
+    // A single interior underscore-delimited tempo also works without a filename consensus.
+    if (candidates.length === 1 && String(name || "").includes(`_${candidates[0]}_`)){
+      return {bpm:candidates[0], source:"underscore-delimited filename number"};
+    }
     // A candidate matching the user's Source BPM is harmless even if it is a sample number.
     if (candidates.includes(baseBpm)) return {bpm:baseBpm, source:"filename number (matches Source BPM)"};
-    // Infer an unlabelled BPM only when it recurs in 2+ different selected filenames.
+    // Infer other unlabelled BPMs only when repeated across the selected filenames.
     // Multiple conflicting numeric tokens are ambiguous: use Source BPM instead.
     const repeated = candidates.filter(value => (bareCounts?.get(value) || 0) >= 2);
     if (repeated.length === 1) return {bpm:repeated[0], source:"repeated filename number"};
@@ -19842,7 +19866,7 @@ src.onended = () => {
         `Bar selection: ${barMode}; Source BPM fallback: ${sourceBpm}; read BPM from filename: ${autoFilenameBpm ? "yes" : "no"}`,
         `Source BPM selection: ${sourceBpmOrigin}; most common filename BPM: ${exportMostCommon ? `${exportMostCommon.bpm} BPM (${exportMostCommon.count}/${loopCount})` : "not clearly detected"}.`,
         "TCM Matrix Tempo has priority when enabled; otherwise Auto BPM uses a clear filename consensus. Source BPM remains manually editable.",
-        "Filename priority: explicit BPM tag; unlabelled numbers matching Source BPM or repeated in 2+ selected names; then Source BPM.",
+        "Filename priority: explicit BPM tag, single underscore-delimited BPM, matching or repeated number, then Source BPM.",
         `Pad short samples with silence: ${padShortSamples ? "yes" : "no"}; padded sources: ${paddedOneShotCount}/${loopCount}.`,
         `Original lengths: ${shortestSec.toFixed(3)}-${longestSec.toFixed(3)} s; bars per source: ${minBars}-${maxBars}.`,
         `Exported sets: ${trackSets.length}${barMode === "all" ? (padAllBars ? " (longest source; missing audio is silence, max 4)" : " (common bar positions, max 4)") : ""}.`,
@@ -23765,8 +23789,8 @@ if (e.key === "Escape"){
     if (e.key === "Enter" && !e.repeat) applyHeaderBpm();
     focusMatrixSelection();
   });
-  bpmEl.addEventListener("blur", () => {
-    bpmEl.value = getAppliedHeaderBpm();
+  bpmControlsEl.addEventListener("focusout", (e) => {
+    if (!bpmControlsEl.contains(e.relatedTarget)) bpmEl.value = getAppliedHeaderBpm();
   });
   barsPerCellEl.addEventListener("change", () => {
     if (loopPreviewActive){
@@ -23846,7 +23870,7 @@ if (e.key === "Escape"){
   if (aboutEl){
     aboutEl.textContent = `v${APP_VERSION}`;
     
-    // Minimal support link next to version badge
+    // Minimal support link after the copyright
     try{
       let d = document.getElementById("donateBadge");
       if (!d){
@@ -23858,7 +23882,7 @@ if (e.key === "Escape"){
         d.rel = "noopener noreferrer";
         d.innerHTML = "Buy me a coffee <span class=\"donateCupWrap\" aria-hidden=\"true\"><img class=\"donateCup\" alt=\"\" aria-hidden=\"true\" src=\"data:image/png;base64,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\"></span>";
         d.title = "Support TCM on Buy Me a Coffee";
-        aboutEl.insertAdjacentElement("afterend", d);
+        (cEl || aboutEl).insertAdjacentElement("afterend", d);
       }
     }catch(_e){}
 const bd = (typeof APP_BUILD_DATE !== "undefined" && APP_BUILD_DATE) ? APP_BUILD_DATE : "";
