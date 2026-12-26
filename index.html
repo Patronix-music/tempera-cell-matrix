@@ -78,9 +78,9 @@
       z-index: 10000;
       isolation: isolate;
       transform: translateZ(0);
-      /* Opaquer header so content doesn't "bleed" through while scrolling (Firefox). */
-      background-color: rgba(5,7,11,0.96);
-      background-image: linear-gradient(180deg, rgba(8,18,37,0.96), rgba(5,7,11,0.94));
+      /* Keep the header opaque so the matrix doesn't show through while scrolling. */
+      background-color: var(--palette-header-bottom, #101620);
+      background-image: linear-gradient(180deg, var(--palette-header-top, #243140), var(--palette-header-bottom, #101620));
       border-bottom: 1px solid rgba(255,255,255,0.12);
       box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
@@ -257,8 +257,8 @@
     .field label{ display:block; opacity:.95; font-size: 11px; color: var(--muted); letter-spacing: 0.2px; font-weight: 750; }
 
     /* Center labels for Safari-safe BPM/Bars controls */
-    label[for="bpm"], label[for="barsPerCell"]{ text-align:center; }
-    #bpm, #barsPerCell{ text-align:center; }
+    label[for="bpm"], label[for="barsMenuBtn"]{ text-align:center; }
+    #bpm{ text-align:center; }
     .numCtl input{ text-align:center; }
 
     .field input, .field select{
@@ -279,8 +279,8 @@
       margin: 0 auto;
       padding: 14px 16px 0px;
       padding-top: calc(var(--hdrH, 72px) + 14px);
-      /* tuned: keep last row reachable without a large visible gap */
-      padding-bottom: max(140px, calc(var(--inspH, 240px) - 60px));
+      /* Leave room to scroll the last row above the fixed Inspector. */
+      padding-bottom: max(140px, calc(var(--inspH, 142px) + 24px + env(safe-area-inset-bottom)));
 }
 
     .layout{
@@ -363,6 +363,115 @@
         linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.10)),
         linear-gradient(180deg, var(--tcmColTintA, rgba(255,255,255,0.03)), var(--tcmColTintB, rgba(255,255,255,0.02)));
     }
+
+    html[data-matrix-palette="kerstboom"]{
+      --holiday-base: #101a16;
+      --palette-header-top: #223d30;
+      --palette-header-bottom: #0a1510;
+      --palette-inspector: var(--holiday-base);
+      --holiday-color-1: #3e9564;
+      --holiday-color-2: #c65361;
+      --holiday-color-3: #d6af63;
+      --holiday-color-4: #f4deaa;
+      --holiday-volume: var(--holiday-color-3);
+      --holiday-fade-in: var(--holiday-color-1);
+      --holiday-fade-out: var(--holiday-color-2);
+      --holiday-pitch: var(--holiday-color-4);
+    }
+    html[data-matrix-palette="gingerbread"]{
+      --holiday-base: #1d171a;
+      --palette-header-top: #44303b;
+      --palette-header-bottom: #1a1118;
+      --palette-inspector: var(--holiday-base);
+      --holiday-color-1: #c18451;
+      --holiday-color-2: #f58db1;
+      --holiday-color-3: #72d1b4;
+      --holiday-color-4: #ada0e9;
+      --holiday-volume: var(--holiday-color-3);
+      --holiday-fade-in: var(--holiday-color-2);
+      --holiday-fade-out: var(--holiday-color-1);
+      --holiday-pitch: var(--holiday-color-4);
+    }
+    html[data-matrix-palette="ijsgrot"]{
+      --holiday-base: #111b29;
+      --palette-header-top: #224057;
+      --palette-header-bottom: #0b1524;
+      --palette-inspector: var(--holiday-base);
+      --holiday-color-1: #e9f6ff;
+      --holiday-color-2: #7bd6f2;
+      --holiday-color-3: #4f9ed4;
+      --holiday-color-4: #898ed8;
+      --holiday-volume: var(--holiday-color-2);
+      --holiday-fade-in: var(--holiday-color-1);
+      --holiday-fade-out: var(--holiday-color-3);
+      --holiday-pitch: var(--holiday-color-4);
+    }
+    html[data-matrix-palette="default"]{
+      --palette-header-top: #243140;
+      --palette-header-bottom: #101620;
+      --palette-inspector: #14202b;
+    }
+    html[data-matrix-palette="tempera4"]{
+      --palette-header-top: #242f50;
+      --palette-header-bottom: #111b2e;
+      --palette-inspector: #151d33;
+    }
+    html[data-matrix-palette="blue"]{
+      --palette-header-top: #1e3b58;
+      --palette-header-bottom: #0c1828;
+      --palette-inspector: #12243a;
+    }
+    html[data-matrix-palette="pink"]{
+      --palette-header-top: #48243d;
+      --palette-header-bottom: #1b111c;
+      --palette-inspector: #251723;
+    }
+    html[data-matrix-palette="yellow"]{
+      --palette-header-top: #473a22;
+      --palette-header-bottom: #1a160e;
+      --palette-inspector: #241e14;
+    }
+    html[data-matrix-palette="green"]{
+      --palette-header-top: #224031;
+      --palette-header-bottom: #0d1a12;
+      --palette-inspector: #14251b;
+    }
+    html[data-matrix-palette="logo4"]{
+      --palette-header-top: #342750;
+      --palette-header-bottom: #10232c;
+      --palette-inspector: #182238;
+    }
+    html[data-holiday-palette] #cols .col:nth-child(4n+1){ --holiday-column: var(--holiday-color-1); }
+    html[data-holiday-palette] #cols .col:nth-child(4n+2){ --holiday-column: var(--holiday-color-2); }
+    html[data-holiday-palette] #cols .col:nth-child(4n+3){ --holiday-column: var(--holiday-color-3); }
+    html[data-holiday-palette] #cols .col:nth-child(4n+4){ --holiday-column: var(--holiday-color-4); }
+    html[data-holiday-palette] #cols .col:not(.dragover){
+      background: color-mix(in srgb, var(--holiday-base), var(--holiday-column) 29%);
+    }
+    html[data-holiday-palette] #cols .col:not(.loaded){
+      border-color: color-mix(in srgb, var(--holiday-base), var(--holiday-column) 64%);
+    }
+    html[data-holiday-palette] #cols .col .colHead{
+      background: color-mix(in srgb, var(--holiday-base), var(--holiday-column) 18%);
+    }
+    html[data-holiday-palette] #cols .colName .colTitleInput{
+      background: var(--holiday-column);
+      color: #070b11;
+      font-weight: 750;
+    }
+    html[data-holiday-palette] #cols .colName .colTitleInput::placeholder{
+      color: #263345;
+    }
+    html[data-holiday-palette] #cols .cell{
+      background-color: color-mix(in srgb, var(--holiday-base), var(--holiday-column) 32%);
+    }
+    html[data-holiday-palette] #cols .cell:is(.selected, .multiSelected){
+      background-color: color-mix(in srgb, var(--holiday-base), var(--holiday-column) 39%);
+    }
+    html[data-holiday-palette] #cols .cell.locked{
+      background-color: color-mix(in srgb, var(--holiday-base), var(--holiday-column) 24%);
+    }
+
     #cols .col.dragover{
       background:
         linear-gradient(180deg, rgba(125,211,252,0.10), rgba(125,211,252,0.07)),
@@ -482,17 +591,6 @@
     .cells .cell:nth-child(7)::before{ background: linear-gradient(180deg, rgba(167,139,250,0.40), rgba(125,211,252,0.14)); }
     .cells .cell:nth-child(8)::before{ background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(125,211,252,0.10)); }
 
-.cell.selected{
-      border-color: rgba(167,139,250,0.55);
-      box-shadow: inset 0 0 0 2px rgba(167,139,250,0.55), 0 16px 40px rgba(0,0,0,0.55);
-    }
-    .cell.multiSelected{
-      border-color: rgba(167,139,250,0.55);
-      background: rgba(167,139,250,0.10);
-      box-shadow: inset 0 0 0 2px rgba(167,139,250,0.46), 0 16px 40px rgba(0,0,0,0.55);
-    }
-    .cell.multiSelected::before{ opacity: 0; }
-
     .cell.locked{
       border-color: rgba(167,139,250,0.34);
       background: rgba(255,255,255,0.022);
@@ -518,12 +616,7 @@
     .cell.locked .cellBtns button{
       opacity: 0.72;
     }
-    .cell.locked.selected,
-    .cell.locked.multiSelected{
-      border-color: rgba(167,139,250,0.55);
-      box-shadow: inset 0 0 0 2px rgba(167,139,250,0.55), 0 16px 40px rgba(0,0,0,0.55);
-    }
-    .cell.locked.playing{
+    .cell.locked.playing:not(.loopPlaying){
       border-color: rgba(52,211,153,0.70);
       box-shadow: inset 0 0 0 2px rgba(52,211,153,0.70), 0 16px 40px rgba(0,0,0,0.60);
     }
@@ -533,20 +626,29 @@
       background: rgba(0,0,0,0.10);
     }
 
-    /* Selected cell: hide left color stripe when inner purple highlight is active */
+    /* Keep the color stripe out of selection and Loop outlines. */
     .cell.selected::before,
-    .cell.playing::before{ opacity: 0; }
-.cell.playing{
+    .cell.multiSelected::before,
+    .cell.playing::before,
+    .loopMode .cell.loopChosen::before{ opacity: 0; }
+    .cell.playing:not(.loopPlaying){
       border-color: rgba(52,211,153,0.65);
-      /* match selected (purple) thickness: 2px inset highlight */
       box-shadow: inset 0 0 0 2px rgba(52,211,153,0.65), 0 16px 40px rgba(0,0,0,0.60);
     }
 
-    .cell.duplicateLoaded:not(.selected):not(.playing){
+    .cell.duplicateLoaded:not(:is(.selected, .multiSelected, .playing)){
       border-color: rgba(251,113,133,0.62);
       box-shadow: inset 0 0 0 2px rgba(251,113,133,0.46), 0 16px 40px rgba(0,0,0,0.55);
     }
     .cell.duplicateLoaded::before{ opacity: 0; }
+
+    #cols .cell.selected{
+      box-shadow: inset 0 0 0 2px rgba(52,211,153,0.78), 0 16px 40px rgba(0,0,0,0.55);
+    }
+    #cols .cell.multiSelected{
+      background-color: rgba(255,255,255,0.06);
+      box-shadow: inset 0 0 0 2px rgba(52,211,153,0.55), 0 16px 40px rgba(0,0,0,0.55);
+    }
 
     .cell.dragSrc{
       opacity: .65;
@@ -799,7 +901,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       /* No backdrop-filter here: avoids Firefox "overlay band" artifacts. */
-      background: linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,0,0,0.88));
+      background: var(--palette-inspector, #14202b);
       box-shadow: var(--shadow);
       overflow:hidden;
     }
@@ -817,6 +919,12 @@
     .inspTitle{
       min-width: 280px;
       flex: 1;
+    }
+
+    .inspTitle :is(.t, .d){
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .inspTitle .t{
@@ -870,6 +978,46 @@
 
     .ctrl input[type="range"]{
       width: 100%;
+    }
+
+    .loopControl[hidden]{ display: none; }
+    .loopMode .inspBody{
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    }
+    .loopMode .ctrl:has(#fadeIn, #fadeOut, #pitch){ display: none; }
+    .loopMode .chk:has(#fitMode){ opacity: 0.45; cursor: default; }
+    .cell > .loopBorder{
+      display: none;
+      position: absolute;
+      inset: 3px;
+      width: calc(100% - 6px);
+      height: calc(100% - 6px);
+      z-index: 1;
+      overflow: visible;
+      pointer-events: none;
+      color: rgba(52,211,153,0.65);
+    }
+    .cell > .loopBorder rect{
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2px;
+      stroke-dasharray: 8 4.5;
+    }
+    .loopMode .cell:is(.loopChosen, .loopQueued, .loopPlaying) > .loopBorder{ display: block; }
+    .loopMode .cell.loopQueued > .loopBorder{ color: var(--muted); }
+    .loopMode .cell.loopPlaying > .loopBorder{
+      color: #6ee7b7;
+      stroke-dashoffset: var(--loop-border-offset, 0);
+    }
+    @media (prefers-reduced-motion: no-preference){
+      .loopMode .cell.loopQueued > .loopBorder{
+        animation: loopBorderPulse 1.8s ease-in-out infinite;
+      }
+    }
+    @keyframes loopBorderPulse{
+      50%{ opacity: 0.32; }
     }
 
     .ctrl input[type="number"], .ctrl select{
@@ -2234,11 +2382,11 @@ input[type="range"]::-moz-range-thumb{
   box-shadow: 0 6px 16px rgba(0,0,0,0.35);
 }
 /* Per-slider logo-color thumb tints */
-#vol{ --sliderThumbColor: rgb(45,66,86); --sliderThumbBorderColor: rgb(65,86,106); }
+:is(#vol, #loopPan){ --sliderThumbColor: rgb(45,66,86); --sliderThumbBorderColor: rgb(65,86,106); }
 #fadeIn{ --sliderThumbColor: rgb(64,53,90); --sliderThumbBorderColor: rgb(84,73,110); }
 #fadeOut{ --sliderThumbColor: rgb(60,70,66); --sliderThumbBorderColor: rgb(80,90,86); }
 #pitch{ --sliderThumbColor: rgb(48,74,70); --sliderThumbBorderColor: rgb(68,94,90); }
-#vol::-webkit-slider-thumb,
+:is(#vol, #loopPan)::-webkit-slider-thumb,
 #fadeIn::-webkit-slider-thumb,
 #fadeOut::-webkit-slider-thumb,
 #pitch::-webkit-slider-thumb{
@@ -2246,7 +2394,7 @@ input[type="range"]::-moz-range-thumb{
   border-color: var(--sliderThumbBorderColor);
   box-shadow: none;
 }
-#vol::-moz-range-thumb,
+:is(#vol, #loopPan)::-moz-range-thumb,
 #fadeIn::-moz-range-thumb,
 #fadeOut::-moz-range-thumb,
 #pitch::-moz-range-thumb{
@@ -2259,20 +2407,31 @@ input[type="range"]::-moz-range-thumb{
 input[type="range"]::-webkit-slider-thumb:active{
   box-shadow: 0 0 0 5px rgba(125,211,252,0.12);
 }
-#vol::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(36,53,69,0.24); }
+:is(#vol, #loopPan)::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(36,53,69,0.24); }
 #fadeIn::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(51,42,72,0.24); }
 #fadeOut::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(48,56,53,0.22); }
 #pitch::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(38,59,56,0.24); }
 
 /* Fan / logo palette: bright logo slider thumbs */
-html[data-matrix-palette="logo4"] #vol{ --sliderThumbColor: rgb(0, 229, 255); --sliderThumbBorderColor: rgb(80, 244, 255); }
+html[data-matrix-palette="logo4"] :is(#vol, #loopPan){ --sliderThumbColor: rgb(0, 229, 255); --sliderThumbBorderColor: rgb(80, 244, 255); }
 html[data-matrix-palette="logo4"] #fadeIn{ --sliderThumbColor: rgb(255, 0, 220); --sliderThumbBorderColor: rgb(255, 92, 236); }
 html[data-matrix-palette="logo4"] #fadeOut{ --sliderThumbColor: rgb(255, 245, 0); --sliderThumbBorderColor: rgb(255, 250, 90); }
 html[data-matrix-palette="logo4"] #pitch{ --sliderThumbColor: rgb(0, 255, 55); --sliderThumbBorderColor: rgb(90, 255, 125); }
-html[data-matrix-palette="logo4"] #vol::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(0,229,255,0.24); }
+html[data-matrix-palette="logo4"] :is(#vol, #loopPan)::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(0,229,255,0.24); }
 html[data-matrix-palette="logo4"] #fadeIn::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(255,0,220,0.22); }
 html[data-matrix-palette="logo4"] #fadeOut::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(255,245,0,0.20); }
 html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shadow: 0 0 0 5px rgba(0,255,55,0.22); }
+
+html[data-holiday-palette] :is(#vol, #loopPan){ --sliderThumbColor: var(--holiday-volume); }
+html[data-holiday-palette] #fadeIn{ --sliderThumbColor: var(--holiday-fade-in); }
+html[data-holiday-palette] #fadeOut{ --sliderThumbColor: var(--holiday-fade-out); }
+html[data-holiday-palette] #pitch{ --sliderThumbColor: var(--holiday-pitch); }
+html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch){
+  --sliderThumbBorderColor: var(--sliderThumbColor);
+}
+html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webkit-slider-thumb:active{
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--sliderThumbColor) 24%, transparent);
+}
 
 
     /* --- Touch / iPad: allow scrolling without visible scrollbars --- */
@@ -2472,7 +2631,6 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
   padding-left: 3px !important;
   padding-right: 3px !important;
 }
-#barsPerCell{ min-width: 60px; }
 .actions .stepBtn{
   padding-left: 6px !important;
   padding-right: 6px !important;
@@ -2802,7 +2960,8 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
 /* v2.13.73: compact Megabreak content; keep export controls visible. */
 #megabreakOverlay .helpPanel{ display:flex; flex-direction:column; overflow:hidden; max-height:min(94vh, 900px); }
 #megabreakOverlay .helpHead{ flex:0 0 auto; }
-#megabreakOverlay .helpBody{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:7px 10px; }
+#megabreakOverlay .helpBody{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; padding:7px 10px; }
+#megabreakOverlay .helpBody::-webkit-scrollbar{ width:0; height:0; }
 #megabreakOverlay .helpBody > p{ margin:0 0 4px; line-height:1.25; font-size:12px; }
 #megabreakOverlay .helpCard{ padding:7px 9px; margin-top:6px !important; }
 #megabreakOverlay .helpCardTitle{ margin-bottom:4px; }
@@ -2810,6 +2969,16 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
 #megabreakOverlay .helpBody > .helpCard > .helpCardTitle + *{ margin-top:0; }
 #megabreakOverlay .helpCard p{ font-size:12px; line-height:1.25; margin:5px 0 0 !important; }
 #megabreakOverlay .megabreakActions{ gap:6px; }
+#megabreakOverlay .megabreakBarControls{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+#megabreakOverlay .megabreakBpmLabel{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+#megabreakOverlay .megabreakBpmLabel[hidden]{ display:none; }
+#megabreakOverlay .megabreakBpmLabel input{
+  box-sizing:border-box; width:62px; min-width:62px; height:30px; text-align:center;
+  background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:var(--text);
+}
+#megabreakOverlay #megabreakTargetBpm{ background:rgba(52,103,114,0.26); border-color:rgba(120,176,186,0.30); }
+#megabreakOverlay #megabreakAutoBpmBtn{ height:30px; padding:0 9px; font-size:12px; }
+#megabreakOverlay #megabreakBarMode{ width:176px; max-width:100%; }
 #megabreakOverlay .megabreakStatus{ margin-top:5px; line-height:1.25; }
 #megabreakOverlay #megabreakProgress{ min-height:2.5em; }
 #megabreakOverlay .megabreakFooter{
@@ -2817,8 +2986,8 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
   margin:0; padding:9px 12px; border-top:1px solid rgba(255,255,255,0.12);
   background:rgba(7,12,20,0.98);
 }
-/* v2.13.87: integrated Random count menu. Preserve the existing Random button appearance. */
-.actions .randomFillPair{
+/* Split-button menus in the header. */
+.actions .headerDropdown{
   display:inline-flex; align-items:center; flex:0 0 auto; gap:0; min-width:0; position:relative;
 }
 .actions .randomFillPair #random64Btn{
@@ -2830,35 +2999,60 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
   border-left:1px solid rgba(255,255,255,0.13);
   min-width:24px; padding:0 7px !important;
 }
-.actions .randomFillPair #randomFillMenuBtn::after{
+.actions .headerMenuArrow::after{
   content:""; display:block; width:6px; height:6px;
   border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
   transform:translateY(-2px) rotate(45deg); pointer-events:none;
 }
-.actions .randomFillPair #randomFillMenuBtn:focus-visible{
+.actions [aria-haspopup="menu"]:focus-visible{
   outline:1px solid rgba(255,255,255,0.25); outline-offset:-2px;
 }
-.actions .randomFillPair .randomFillMenu{
-  position:absolute; top:calc(100% + 5px); right:0; z-index:11000;
+.actions .headerMenu{
+  position:fixed; z-index:11000;
   min-width:110px; padding:4px; display:flex; flex-direction:column; gap:2px;
   border:1px solid var(--border); border-radius:10px;
   background:rgba(12,17,28,0.98); box-shadow:0 9px 26px rgba(0,0,0,0.5);
 }
-.actions .randomFillPair .randomFillMenu[hidden]{ display:none; }
-.actions .randomFillPair .randomFillMenu button{
+.actions .headerMenu[hidden]{ display:none; }
+.actions .headerMenu button{
   justify-content:flex-start; width:100%; height:29px;
   padding:0 9px !important; border:1px solid transparent; border-radius:7px;
   background:transparent; box-shadow:none;
 }
-.actions .randomFillPair .randomFillMenu button:hover{
+.actions .headerMenu button:hover, .actions .headerMenu button:focus-visible{
   background:rgba(255,255,255,0.09);
 }
-.actions .randomFillPair .randomFillMenu button[aria-checked="true"]{
+.actions .headerMenu button[aria-checked="true"]{
   color:var(--text); background:rgba(52,211,153,0.14);
   border-color:rgba(52,211,153,0.32);
 }
+.actions, .actions > .btnGroupInline{ flex-wrap:nowrap !important; }
 .actions > .btnGroupInline{ column-gap:5px !important; }
 .actions > .field.nameTpl{ min-width:165px !important; }
+.actions .headerChoiceButton{
+  padding:0 !important;
+  justify-content:space-between;
+}
+.headerChoiceValue{
+  flex:1 1 auto;
+  padding:0 7px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.headerChoiceButton .headerMenuArrow{
+  flex:0 0 24px;
+  align-self:stretch;
+  display:grid;
+  place-items:center;
+  border-left:1px solid rgba(255,255,255,0.13);
+}
+#timingMenuBtn{ width:88px; }
+#barsMenuBtn{ width:60px; }
+#stopBtn{ width:94px; flex:0 0 94px; }
+#stopBtn.secondary{ border-color:rgba(255,255,255,0.64); }
+@media (max-width: 1320px){
+  .actionsWrap{ overflow-x:auto !important; overflow-y:hidden !important; }
+}
 /* The global toast normally sits behind modal overlays (z-index:999).
    Show Megabreak errors above this dialog and away from its export buttons. */
 #megabreakOverlay.show ~ #toast{
@@ -2881,7 +3075,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
 </div>
 
         <div class="actionsWrap"><div class="actions">
-          <div class="btnGroupInline"><div class="randomFillPair"><button class="secondary" type="button" id="random64Btn" title="Randomly fill the selected count in the first columns (locked cells preserved). Sources, Shift-click filters and Safari Finder-drop remain available.">Random 64</button><button class="secondary" type="button" id="randomFillMenuBtn" aria-label="Choose Random fill count" aria-haspopup="menu" aria-expanded="false" aria-controls="randomFillMenu"></button><input type="hidden" id="randomFillCount" value="64"><div id="randomFillMenu" class="randomFillMenu" role="menu" aria-label="Random fill count" hidden><button type="button" role="menuitemradio" aria-checked="true" data-random-fill-count="64">64 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="32">32 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="16">16 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="8">8 cells</button></div></div><button class="secondary" id="random64SourcesBtn" title="Manage a reusable live folder list for Random 64 / Random 8">Sources</button><button class="secondary" id="matrixSlicerBtn" title="Load one sample and place point pairs to distribute slices across the whole matrix">Matrix slicer</button>
+          <div class="btnGroupInline"><div class="randomFillPair headerDropdown"><button class="secondary" type="button" id="random64Btn" title="Randomly fill the selected count in the first columns (locked cells preserved). Sources, Shift-click filters and Safari Finder-drop remain available.">Random 64</button><button class="secondary headerMenuArrow" type="button" id="randomFillMenuBtn" aria-label="Choose Random fill count" aria-haspopup="menu" aria-expanded="false" aria-controls="randomFillMenu"></button><input type="hidden" id="randomFillCount" value="64"><div id="randomFillMenu" class="headerMenu" role="menu" aria-label="Random fill count" hidden><button type="button" role="menuitemradio" aria-checked="true" data-random-fill-count="64">64 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="32">32 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="16">16 cells</button><button type="button" role="menuitemradio" aria-checked="false" data-random-fill-count="8">8 cells</button></div></div><button class="secondary" id="random64SourcesBtn" title="Manage a reusable live folder list for Random 64 / Random 8">Sources</button><button class="secondary" id="matrixSlicerBtn" title="Load one sample and place point pairs to distribute slices across the whole matrix">Matrix slicer</button>
           <button class="secondary" id="exportAllBtn">Export all (ZIP)</button>
           <button class="secondary" id="exportCanvasBtn" title="Export Tempera .canvas">Export .canvas</button>
           <button class="secondary" id="exportGridBtn" title="Export loaded cells as one evenly sliced sampler grid WAV">Export grid</button>
@@ -2892,23 +3086,31 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
 
           <span class="sep" aria-hidden="true"></span>
 
-          <label class="tog" title="Tempo mode uses BPM and bars per cell (4/4) to set cell/column lengths. Off = fixed 2^20 points per column.">
-            <input type="checkbox" id="tempoMode">
-            Tempo (BPM)
-          </label>
+          <input type="checkbox" id="tempoMode" hidden>
+          <select id="timingMode" hidden>
+            <option value="fixed">Fixed</option>
+            <option value="loop">Loop</option>
+            <option value="tempo">Tempo</option>
+          </select>
+          <div class="headerDropdown">
+            <button type="button" class="secondary headerChoiceButton" id="timingMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="timingMenu" aria-label="Timing mode: Fixed">
+              <span class="headerChoiceValue">Fixed</span><span class="headerMenuArrow" aria-hidden="true"></span>
+            </button>
+            <div class="headerMenu" id="timingMenu" role="menu" aria-label="Timing mode" hidden></div>
+          </div>
 
           <div class="field" title="Beats per minute">
             <label for="bpm">BPM</label>
             <div class="numCtl">
               <button class="tiny secondary stepBtn" data-for="bpm" data-dir="-1" aria-label="BPM minus">−</button>
-              <input id="bpm" type="number" min="20" max="400" step="1" value="120">
+              <input id="bpm" type="number" min="20" max="400" step="1" value="120" enterkeyhint="done">
               <button class="tiny secondary stepBtn" data-for="bpm" data-dir="1" aria-label="BPM plus">+</button>
             </div>
           </div>
 
           <div class="field barsField" title="Bars per matrix cell in 4/4.">
-            <label for="barsPerCell">Bars/cell</label>
-            <select id="barsPerCell">
+            <label id="barsMenuLabel" for="barsMenuBtn">Bars/cell</label>
+            <select id="barsPerCell" hidden>
               <option value="1" selected>¼</option>
               <option value="2">½</option>
               <option value="4">1</option>
@@ -2916,6 +3118,12 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
               <option value="16">4</option>
               <option value="32">8</option>
             </select>
+            <div class="headerDropdown">
+              <button type="button" class="secondary headerChoiceButton" id="barsMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="barsMenu" aria-label="Bars/cell: ¼">
+                <span class="headerChoiceValue">¼</span><span class="headerMenuArrow" aria-hidden="true"></span>
+              </button>
+              <div class="headerMenu" id="barsMenu" role="menu" aria-labelledby="barsMenuLabel" hidden></div>
+            </div>
           </div>
 
           <span class="sep" aria-hidden="true"></span>
@@ -2936,12 +3144,12 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
         </div>
 </div>
     </div>
-  <div class="copyrightTop"><span id="copyrightText"></span><div class="miniRow"><button class="secondary audioMini" id="autoPreviewBtn" title="Automatically preview the selected cell while navigating with arrow keys or by clicking a matrix cell">Auto preview</button><button class="secondary audioMini" id="scrollbarBtn" title="Toggle matrix scrollbar visibility">Scrollbar</button><button class="good audioMini" id="autosaveBtn" aria-pressed="true" title="Autosave stores local recovery data about once a minute when something changed. Audio is not stored and can be relinked after recovery.">Autosave</button><button class="secondary audioMini isHidden" id="enableAudioBtn" title="Audio is blocked by the browser. Click to enable audio playback.">Enable audio</button><button class="secondary audioMini" id="stopBtn">Stop</button><button class="danger audioMini" id="clearAllBtn">Clear all</button></div></div>
+  <div class="copyrightTop"><span id="copyrightText"></span><div class="miniRow"><button class="secondary audioMini" id="stopBtn">Stop</button><button class="secondary audioMini" id="autoPreviewBtn" title="Automatically preview the selected cell while navigating with arrow keys or by clicking a matrix cell">Auto preview</button><button class="secondary audioMini" id="scrollbarBtn" title="Toggle matrix scrollbar visibility">Scrollbar</button><button class="good audioMini" id="autosaveBtn" aria-pressed="true" title="Autosave stores local recovery data about once a minute when something changed. Audio is not stored and can be relinked after recovery.">Autosave</button><button class="secondary audioMini isHidden" id="enableAudioBtn" title="Audio is blocked by the browser. Click to enable audio playback.">Enable audio</button><button class="danger audioMini" id="clearAllBtn">Clear all</button></div></div>
 </header>
 
   <main>
     <div class="layout">
-      <div class="cols" id="cols"></div>
+      <div class="cols" id="cols" tabindex="-1"></div>
 
       <div class="inspector" id="inspector">
         <div class="inspHead">
@@ -2976,6 +3184,16 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
           <div class="ctrl">
             <div class="lbl"><span>Volume</span><b id="volVal">1.00×</b></div>
             <input id="vol" type="range" min="0" max="2" step="0.01" value="1">
+          </div>
+
+          <div class="ctrl loopControl" id="loopPanControl" hidden>
+            <label class="lbl" for="loopPan"><span>Pan</span><b id="loopPanVal">C</b></label>
+            <input id="loopPan" type="range" min="-100" max="100" step="1" value="0">
+          </div>
+
+          <div class="ctrl loopControl" id="loopSourceControl" hidden>
+            <label class="lbl" for="loopSourceBpm"><span>Source BPM</span><b id="loopSourceBpmVal"></b></label>
+            <input id="loopSourceBpm" type="number" min="20" max="400" step="any" placeholder="Set BPM">
           </div>
 
           <div class="ctrl">
@@ -3127,7 +3345,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
       <p class="muted">Preset name is used for the ZIP filename and the preset JSON filename. The preset JSON is named so it sorts after all samples when extracted.</p>
       <div class="helpCard" style="margin-top:10px;">
         <label class="muted" for="presetNameInput" style="display:block;margin-bottom:6px;">Preset name</label>
-        <input id="presetNameInput" class="colNameInput" type="text" autocomplete="off" spellcheck="false" />
+        <input id="presetNameInput" class="colTitleInput" type="text" autocomplete="off" spellcheck="false" />
       
       <div class="helpCard" id="presetTemplateCard" style="margin-top:10px;">
         <label class="muted" for="templateOnlyChk" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
@@ -3169,7 +3387,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
       <p class="muted">Exports a .canvas that can be loaded directly in Tempera.</p>
       <div class="helpCard" style="margin-top:10px;">
         <label class="muted" for="canvasNameInput" style="display:block;margin-bottom:6px;">Canvas name</label>
-        <input id="canvasNameInput" type="text" autocomplete="off" spellcheck="false" />
+        <input id="canvasNameInput" class="colTitleInput" type="text" autocomplete="off" spellcheck="false" />
       </div>
       <div class="helpCard" style="margin-top:10px;">
         <label class="muted" for="canvasUseBaseChk" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
@@ -3253,7 +3471,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
           <button class="secondary tcmActiveBtn" id="megabreakUseMatrixBtn" type="button">Use loaded matrix</button>
           <button class="secondary" id="megabreakPickFilesBtn" type="button">Choose 64 loop files...</button>
         </div>
-        <p class="muted">Matrix: first 8/4/2/1 columns for 64/32/16/8, raw buffers; no trims or inspector effects. Files: sorted by name.</p>
+        <p class="muted">Matrix: column/row order, with cell Volume and Pan. Opening from Loop also uses its timing. Files: sorted by name.</p>
         <div class="megabreakStatus" id="megabreakSelectionStatus" role="status">Load 64 matrix cells or choose 64 loop files.</div>
       </div>
       <div class="helpCard" style="margin-top:6px;">
@@ -3269,28 +3487,28 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
       </div>
       <div class="helpCard" style="margin-top:10px;">
         <div class="helpCardTitle">Auto bars</div>
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <label class="muted" for="megabreakSourceBpm" style="display:flex;align-items:center;gap:7px;">Source BPM
-            <input id="megabreakSourceBpm" type="number" title="Starts from TCM Tempo BPM when Tempo is enabled. Editable for this export." min="20" max="400" step="0.01" value="120" style="width:76px;min-width:76px;height:30px;text-align:center;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.12);border-radius:9px;color:var(--text);" />
+        <div class="megabreakBarControls">
+          <label class="muted megabreakBpmLabel" for="megabreakSourceBpm">Source BPM
+            <input id="megabreakSourceBpm" type="number" title="Source BPM for loops without a detected filename tempo." min="20" max="400" step="0.01" value="120">
           </label>
           <button class="secondary" id="megabreakAutoBpmBtn" type="button" title="Set Source BPM to the most common tempo found in the selected loop filenames" disabled>Use most common</button>
-          <label class="muted" for="megabreakBarMode" style="display:flex;align-items:center;gap:7px;">Bar selection
-            <select id="megabreakBarMode" style="height:30px;max-width:230px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.12);border-radius:9px;color:var(--text);">
-              <option value="first" selected>From first bar</option>
-              <option value="random">Random bars</option>
-              <option value="all">All bars (max 4 canvases)</option>
-              <option value="whole">Whole file (legacy)</option>
-            </select>
+          <label id="megabreakTargetBpmRow" class="muted megabreakBpmLabel" for="megabreakTargetBpm" hidden>Target BPM
+            <input id="megabreakTargetBpm" type="number" inputmode="decimal" min="20" max="400" step="0.01" placeholder="Optional" autocomplete="off" title="Optional pitch-preserving time-stretch for the selected bars.">
           </label>
+          <select id="megabreakBarMode" aria-label="Bar selection" style="height:30px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.12);border-radius:9px;color:var(--text);">
+            <option value="first" selected>From first bar</option>
+            <option value="random">Random bars</option>
+            <option value="all">All bars (max 4 canvases)</option>
+            <option value="whole">Whole file (legacy)</option>
+          </select>
         </div>
         <p class="muted" id="megabreakAutoBpmStatus" role="status" style="margin-top:3px !important;line-height:1.2;font-size:11px;">Select loops to detect the most common BPM.</p>
         <label class="chk" style="margin-top:7px;display:flex;align-items:center;gap:8px;cursor:pointer;">
           <input id="megabreakFilenameBpm" type="checkbox" checked /> BPM from filename (e.g. 110bpm or repeated _110); otherwise Source BPM.
         </label>
         <label class="chk" style="margin-top:7px;display:flex;align-items:center;gap:8px;cursor:pointer;">
-          <input id="megabreakPadShortSamples" type="checkbox" /> Pad short samples with silence (one-shots).
+          <input id="megabreakPadShortSamples" type="checkbox" /> Pad short samples with silence to fill the bar.
         </label>
-        <p class="muted">Short hits start at beat 1; the rest of the bar stays silent when padding is enabled. No change to Whole file.</p>
       </div>
       <div class="helpCard" style="margin-top:10px;">
         <div class="helpCardTitle">Tempera .canvas preset</div>
@@ -3513,6 +3731,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
                           <li>Quick-save recovery keeps Random Sources metadata. Use Choose Sources in the relink window to reattach multiple source folders or add relink-only folders.</li>
                           <li><b>Esc</b> stops playback. In editors: Esc hides the zoom window first, then closes the editor.</li>
                           <li><b>Tempo mode</b> uses BPM and Bars/cell in 4/4, with options from ¼ to 8 bars. Rounding is distributed across all 8 slices.</li>
+                          <li>Type BPM or Target BPM and press <b>Enter</b> to apply it. Use <b>+</b> and <b>−</b> to adjust it immediately.</li>
                           <li>Drag cell→cell: swap. <b>Alt</b> + drag: copy.</li>
             </ul></div><div class="helpCard"><h3>Editing</h3>
 <p>Use the <b>Cell settings</b> panel to change Gain, Mute, Reverse, Fade In/Out, Cell Pitch, Trim/Fit and Lock state.</p>
@@ -3581,7 +3800,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
                           <li><b>Slice 8</b>: pick one file → opens Slice Editor where you can drag/resize 8 blocks, then <b>Apply</b> to the column.</li>
                           <li><b>Load 8</b>: select up to 8 files → fills the 8 cells top→bottom. Duplicate selections are skipped. If you select more than 8 unique files, it randomly picks 8 for the current column. When a live <b>Sources</b> list is active, this same button changes to <b>Random 8</b> and fills the unlocked cells in that column from the shared pool instead.</li>
                           <li><b>Remix</b> in the inspector creates a quick column variant in the next empty column to the right: Reverse, Rotate +1, Odd/Even, or Random order. Remix-generated variants refresh their mini-waves and file labels immediately, and are treated as derived helper columns so they do not get duplicate-red warning styling.</li>
-                          <li><b>Prep Loop</b> in the inspector loads one sample into the selected column, fits it to the current <b>Tempo (BPM)</b> grid, and slices it cleanly across the 8 cells. This is a simple BPM loop-prep helper and requires Tempo mode to be enabled.</li>
+                          <li><b>Prep Loop</b> in the inspector loads one sample into the selected column, fits it to the current <b>Tempo</b> grid, and slices it cleanly across the 8 cells. This is a simple BPM loop-prep helper and requires Tempo mode to be enabled.</li>
                           <li><b>Safari Random 16/8</b> (including column Random 8): verified WAV/AIFF/FLAC, mono/stereo, 8–96 kHz, up to 60 seconds and 64 MiB per file. Files with unknown headers or insufficient audio-memory headroom are skipped; existing target cells are kept on safety skips. Small 16/8-loop matrix Megabreak exports also accept up to 60 seconds in Whole file mode.</li>
                           <li><b>Locked cells</b> are retained during <b>Load 8</b>, <b>Random 8</b> and <b>Random 64</b>. If a random fill must reuse a file, duplicate-loaded cells get a red border.</li>
                           <li><b>Random (64/32/16/8)</b>: fills the first 8/4/2/1 columns respectively, preserving locked cells. Uses live <b>Sources</b> when available, or lets you pick a folder (subfolders included). The button turns blue when filters are active.</li>
@@ -3592,7 +3811,13 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
                             </ul>
                           </li>              
             <li><b>Drag and drop</b> samples in cells and columns</li>             
-            </ul></div><div class="helpCard"><h3>Import</h3>
+            </ul></div><div class="helpCard"><h3>Loop mode</h3>
+<ul class="helpList">
+<li>Choose <b>Loop</b> in the timing menu. <b>Target BPM</b> and <b>Loop bars</b> set the default mini-wave selections and time labels. More cells join on beat one of the next bar.</li>
+<li>TCM reads <b>Source BPM</b> from filenames such as <b>90bpm.wav</b>. Enter it in the Inspector if the tempo is missing or needs correcting.</li>
+<li>Click a cell or use <b>Space</b> to toggle it. Use <b>Alt/Option-click</b> or the arrow keys to edit a cell without toggling it. Press <b>P</b> or use <b>Stop / Resume loops</b> to stop or resume all chosen loops.</li>
+<li>Changing tempo or bars restarts a playing selection in sync. Opening <b>Megabreak</b> stops audio and carries the chosen loops into the built-in canvas as held keys.</li>
+</ul></div><div class="helpCard"><h3>Import</h3>
 <p><b>Project name</b>: matrix exports reuse the base name, and Quick Save keeps it for Recovery. A dot before TCM shows matrix edits since the last export. Use a preset ZIP to save your editable setup.</p>
 <p><b>Import preset</b>: load the preset JSON exported by this app (e.g. <span class="kbd">zz_TCM-Preset_MyPreset_20260111.json</span>), or load the exported ZIP directly for automatic embedded-sample relinking. JSON import still asks for your top-level sample folder. Subfolders are included. The folder overlay shows example filenames to help you pick the right folder.</p>
 <ul class="helpList">
@@ -3610,7 +3835,7 @@ html[data-matrix-palette="logo4"] #pitch::-webkit-slider-thumb:active{ box-shado
 <li><b>Export grid</b>: exports loaded cells as one evenly spaced 4/8/16/32/64-slice WAV for Grid/Slice samplers such as Digitakt II, MPC/Force, SP-404MKII, Octatrack, Polyend Tracker/Play and 1010music Blackbox.</li>
 <li><b>Export grid rules</b>: empty cells are skipped. If the loaded count is not exactly 4/8/16/32/64, TCM uses the nearest lower grid size in matrix order, e.g. 10 loaded cells exports the first 8 and skips the last 2.</li>
 <li><b>Export grid sample rate</b>: choose <b>48 kHz</b> for Digitakt II / TCM default, or <b>44.1 kHz</b> for wider sampler compatibility. Grid WAVs are exported as 16-bit PCM.</li>
-<li><b>Megabreak</b>: choose 64 (1 bar), 32 (1/2 bars), experimental 16 (1/2/4 bars) or 8 loops (1/2/4/8 bars), then set Source BPM and First/Random/All bars (up to four sets), or Whole file. Source BPM starts from TCM Tempo when enabled, otherwise from the most common detected filename BPM; you can always edit it. Each set rearranges eight slices per loop into eight fixed-length Tempera tracks. Default export uses the built-in configured Megabreak .canvas (Original, Stutter and Bounce Loops with all ten modulators and macros; Emitters 2 and 3 are muted initially). A custom .canvas or WAV-only export remains selectable. The built-in canvas follows the chosen clock and adapts Track Base tempo to the number of loops and bars; mixed source BPMs cannot all retain their original pitch. Test 16/8-loop Keytrack and longer grain settings on Tempera. The full 64-note range requires external MIDI.</li>
+<li><b>Megabreak</b>: choose 64 (1 bar), 32 (1/2 bars), experimental 16 (1/2/4 bars) or 8 loops (1/2/4/8 bars), then set Source BPM and First/Random/All bars (up to four sets), or Whole file. Source BPM starts from TCM Tempo when enabled, otherwise from the most common detected filename BPM; you can always edit it. Each set rearranges eight slices per loop into eight fixed-length Tempera tracks. Default export uses the built-in configured Megabreak .canvas (Original, Stutter and Bounce Loops with all ten modulators and macros; Emitters 2 and 3 are muted initially). A custom .canvas or WAV-only export remains selectable. The built-in canvas follows the chosen clock and adapts Track Base tempo to the number of loops and bars; mixed source BPMs cannot all retain their original pitch. Test 16/8-loop Keytrack and longer grain settings on Tempera. The full 64-note range requires external MIDI. Enter <b>Target BPM</b> to match the selected phrase to a new tempo with pitch preserved. Choose Original for source pitch.</li>
 <li><b>Export WT</b>: exports loaded matrix cells as one experimental 64 × 2048 sample mono wavetable WAV at 48 kHz using Cycle scan per cell when possible.</li>
 </ul></div><div class="helpCard helpCardRelease" id="releaseNotesCard" tabindex="-1">
             <h3>Release notes</h3>
@@ -3784,7 +4009,7 @@ const MAX_SPLIT_LOAD_SEC = 300; // seconds
 
 
   // Single source of truth for version text
-const APP_VERSION = '2.21';
+const APP_VERSION = '2.42';
 
   // Disable native browser tooltips (title=) because they can appear on top of overlays/modals.
   // We keep the text in data-native-title for potential future custom tooltips.
@@ -3948,33 +4173,36 @@ const APP_VERSION = '2.21';
   }
 
 
-  const APP_BUILD_DATE = '2026-12-24';
+  const APP_BUILD_DATE = '2026-12-26';
   const CHANGELOG = [
+  '2.42 - Header gradients and Inspector colors follow all ten palettes.',
+  '2.41 - Holiday mini-waves use the same background as Logo 4.',
+  '2.40 - Kerstboom, Gingerbread and IJsgrot palettes join the TCM logo.',
+  '2.39 - Enter applies typed BPM and returns focus to the matrix.',
+  '2.38 - P stops or resumes loops and row eight stays in view.',
+  '2.36 - Timing menus return matrix focus and paused loops keep dashes.',
+  '2.34 - Loop borders pulse while queued and move during playback.',
+  '2.33 - Preset ZIPs restore Loop settings and selected cells.',
+  '2.32 - Quick Save restores Loop settings and chosen cells.',
+  '2.29 - Loop choices survive Stop and open as held keys on Tempera.',
+  '2.26 - Shared Tempo/Loop controls and Megabreak stereo mix.',
+  '2.25 - Loop mode adds synced, pitch-preserving preview with Pan.',
+  '2.24 - Megabreak Target BPM supports all loop layouts with pitch preserved.',
   '2.21 - Recovery keeps the project name and the TCM tab is shorter.',
   '2.20 - Exports remember the project name and the tab marks edits.',
   '2.19 - Wave Editor Reset reconnects the selection to Tempo.',
-  '2.18 - Bars/cell resizes default selections after Recovery.',
   '2.17 - Matrix tempo now uses a Bars/cell menu with six steps.',
   '2.16 - Fixed Reverse editing, mini-waves and overflow recovery.',
   '2.15 - All bars + padding follows the longest source; gaps stay silent.',
-  '2.14 - Megabreak controls and export status layout refined.',
   '2.13.96 - Safari Random loading and legacy-preset Tempo fixes.',
-  '2.13.89 - Megabreak gains 16/8-loop layouts and longer phrases.',
-  '2.13.81 - Megabreak exports pitch variants as separate canvases.',
   '2.13.66 - Megabreak maps 64 loops onto 8 Tempera tracks.',
-  '2.13.63 - Matrix Slicer segment pitch is non-destructive.',
   '2.13.52 - Export WT creates cycle-scan wavetables.',
-  '2.13.49 - Quick-save recovery restores slices and source links.',
   '2.13.01 - Matrix Slicer adds point-based matrix slicing.',
   '2.12.55 - Both editors offer remembered zero-cross snap.',
-  '2.12.19 - Saved Auto fade presets and keyboard shortcuts.',
   '2.12.05 - Cell Pitch and Tuner support fine pitch steps.',
   '2.11.78 - Export grid supports 48 kHz and 44.1 kHz WAV.',
   '2.11.73 - Overflow exports stay seamless without boundary fades.',
-  '2.11.17 - Column Load 8 uses live Random Sources.',
-  '2.10.90 - Random fills and Load 8 preserve locked cells.',
   '2.10.74 - Template presets save settings without audio.',
-  '2.10.70 - Preset ZIPs automatically relink embedded samples.',
   '2.10.36 - Tempera .canvas export added.',
 ];
 function renderReleaseNotes(){
@@ -3991,8 +4219,11 @@ function renderReleaseNotes(){
 
   // Matrix background palette selector (logo click)
   const MATRIX_PALETTE_KEY = "tcm_matrix_palette";
-  const DEFAULT_MATRIX_PALETTE_ID = "tempera4";
+  const DEFAULT_MATRIX_PALETTE_ID = "kerstboom";
   const MATRIX_PALETTES = [
+    { id:"kerstboom", label:"Kerstboom", holiday:true },
+    { id:"gingerbread", label:"Gingerbread", holiday:true },
+    { id:"ijsgrot", label:"IJsgrot", holiday:true },
     { id:"default",  label:"Default" },
     { id:"tempera4", label:"Tempera 4" },
     { id:"blue",     label:"Blue" },
@@ -4001,19 +4232,30 @@ function renderReleaseNotes(){
     { id:"green",    label:"Green" },
     { id:"logo4",    label:"Logo 4" },
   ];
+  let matrixMiniWaveColors = null;
 
   function getMatrixPaletteIndexById(id){
     const raw = String(id || "").trim();
     const idx = MATRIX_PALETTES.findIndex(p => p.id === raw);
-    const fallbackIdx = MATRIX_PALETTES.findIndex(p => p.id === DEFAULT_MATRIX_PALETTE_ID);
-    return idx >= 0 ? idx : (fallbackIdx >= 0 ? fallbackIdx : 0); // Tempera 4 is the no-storage/default palette
+    return idx >= 0 ? idx : 0;
   }
 
   function applyMatrixPalette(index, silent){
     const safeIndex = ((Number(index) || 0) + MATRIX_PALETTES.length) % MATRIX_PALETTES.length;
-    const palette = MATRIX_PALETTES[safeIndex] || MATRIX_PALETTES[1];
-    document.documentElement.dataset.matrixPalette = palette.id;
-    document.documentElement.dataset.matrixPaletteIndex = String(safeIndex);
+    const palette = MATRIX_PALETTES[safeIndex];
+    const root = document.documentElement;
+    const repaintWaves = palette.holiday || matrixMiniWaveColors !== null;
+    root.dataset.matrixPalette = palette.id;
+    root.dataset.matrixPaletteIndex = String(safeIndex);
+    root.toggleAttribute("data-holiday-palette", !!palette.holiday);
+    if (palette.holiday){
+      const style = getComputedStyle(root);
+      matrixMiniWaveColors = Array.from({length:4}, (_, i) =>
+        style.getPropertyValue(`--holiday-color-${i + 1}`).trim());
+    }else{
+      matrixMiniWaveColors = null;
+    }
+    if (repaintWaves) markAllWavesDirty();
 
     const btn = document.getElementById("matrixPaletteBtn");
     if (btn){
@@ -4440,9 +4682,10 @@ function computeRootHintFromPreset(preset){
       autoPreview: !!state.autoPreview,
       tempo: {
         tempoMode: !!(tempoModeEl && tempoModeEl.checked),
-        bpm: Number(bpmEl?.value || 120),
-        beatsPerCell: Number(barsPerCellEl?.value || 1),
+        bpm: Number(matrixTempo.bpm || 120),
+        beatsPerCell: Number(matrixTempo.beats || 1),
       },
+      loop: snapshotLoopSettings(),
       options: { nameTemplate },
       randomFilters: filters,
       canvasBaseTemplate: {
@@ -4463,6 +4706,7 @@ function computeRootHintFromPreset(preset){
   }
 
   let quickSaveAutosaveDirty = false;
+  let quickSavePendingLoopChoices = null;
   let quickSaveAutosaveTimer = null;
   let quickSaveAutosaveRunning = false;
   let quickSaveLastFingerprint = "";
@@ -4596,6 +4840,8 @@ function computeRootHintFromPreset(preset){
       if (!!tempo.tempoMode) return true;
       if (Number(tempo.bpm || 120) !== 120) return true;
       if (Number(tempo.beatsPerCell || 1) !== 1) return true;
+      const loop = snapshot.loop;
+      if (loop?.active || loop?.targetBpm || loop?.bars > 1 || loop?.chosenCells?.length) return true;
       const colNames = Array.isArray(snapshot.colNames) ? snapshot.colNames : [];
       for (let c=0;c<COLS;c++){
         if (String(colNames[c] || `Sample ${c+1}`) !== `Sample ${c+1}`) return true;
@@ -5624,6 +5870,7 @@ function computeRootHintFromPreset(preset){
       updateColUI(c);
     }
 
+    quickSaveRestoreRelinkedLoopChoices(snapshot);
     try{ __inspCache = { selKey:null }; updateInspector(); }catch(_e){}
     try{ updateAllUI(); refreshSelectionUI(); }catch(_e){}
     const sourceMsg = attachedSources ? ` ${attachedSources} Random Source${attachedSources === 1 ? "" : "s"} live.` : "";
@@ -5698,6 +5945,31 @@ function computeRootHintFromPreset(preset){
     return { col:c|0, row:r|0 };
   }
 
+  function quickSaveRestoreLoopSettings(snapshot){
+    const cells = new Set();
+    for (const {col, row} of storedLoopChoices(snapshot.loop)){
+      if (quickSaveCellAudioRef(snapshot.columns?.[col]?.cells?.[row])){
+        cells.add(cellKey(col, row));
+      }
+    }
+    quickSavePendingLoopChoices = cells.size ? {snapshot, cells} : null;
+    restoreLoopSettings(snapshot.loop);
+  }
+
+  function quickSaveRestoreRelinkedLoopChoices(snapshot){
+    const pending = quickSavePendingLoopChoices;
+    if (!pending || pending.snapshot !== snapshot) return;
+    for (const key of pending.cells){
+      const {col, row} = parseCellKey(key);
+      const cell = state.cells[col][row];
+      if (!cell.left?.length || !cell.right?.length) continue;
+      loopPreviewChoices.add(key);
+      pending.cells.delete(key);
+    }
+    if (!pending.cells.size) quickSavePendingLoopChoices = null;
+    updateLoopPreviewButton();
+  }
+
   function restoreLocalQuickSaveSnapshot(snapshot){
     if (!snapshot || typeof snapshot !== "object") return false;
     try{ stopPlayback(); }catch(_e){}
@@ -5706,9 +5978,7 @@ function computeRootHintFromPreset(preset){
 
     try{
       const tempo = snapshot.tempo || {};
-      if (tempoModeEl && typeof tempo.tempoMode === "boolean") tempoModeEl.checked = tempo.tempoMode;
-      if (bpmEl && Number.isFinite(Number(tempo.bpm))) bpmEl.value = String(Number(tempo.bpm));
-      if (Number.isFinite(Number(tempo.beatsPerCell))) setMatrixBeatsPerCell(Number(tempo.beatsPerCell));
+      restoreMatrixTempo(tempo);
     }catch(_e){}
 
     for (let c=0;c<COLS;c++){
@@ -5782,6 +6052,7 @@ function computeRootHintFromPreset(preset){
     multi.add(cellKey(sel.col, sel.row));
     state.multiSelected = multi;
 
+    quickSaveRestoreLoopSettings(snapshot);
     try{ onTimingChanged(); }catch(_e){}
     try{ __inspCache = { selKey:null }; }catch(_e){}
     try{ markAllWavesDirty(); scheduleWaveFlush(); }catch(_e){}
@@ -5819,6 +6090,7 @@ function computeRootHintFromPreset(preset){
               <li>Project name, matrix layout, column names and cell names.</li>
               <li>Cell settings such as volume, fades, pitch, locks and Trim/Fit.</li>
               <li>Tempo, export name template, filters and Random Sources metadata.</li>
+              <li>Loop mode, Target BPM, bars and chosen cells. Relinked loops are ready to resume.</li>
               <li>Matrix slicer source metadata, points, segment names, volume/fades and selection state.</li>
               <li>Audio is not stored; Recover opens the relink window. Use Choose Sources there for multiple source folders.</li>
             </ul>
@@ -10360,7 +10632,6 @@ const fileInput = document.getElementById("fileInput");
   const randomFillCountEl = document.getElementById("randomFillCount");
   const randomFillMenuBtn = document.getElementById("randomFillMenuBtn");
   const randomFillMenu = document.getElementById("randomFillMenu");
-  const randomFillPair = random64Btn?.closest(".randomFillPair");
   // Keep the button exactly as wide as its initial "Random 64" label.
   // Other Random counts must not shift the remaining header controls.
   if (random64Btn){
@@ -10381,48 +10652,100 @@ const fileInput = document.getElementById("fileInput");
     });
     try{ updateRandom64FilterIndicator(); }catch(_e){}
   }
-  function closeRandomFillMenu(returnFocus=false){
-    if (!randomFillMenu) return;
-    randomFillMenu.hidden = true;
-    randomFillMenuBtn?.setAttribute("aria-expanded", "false");
-    if (returnFocus) randomFillMenuBtn?.focus();
-  }
-  function openRandomFillMenu(){
-    if (!randomFillMenu) return;
-    randomFillMenu.hidden = false;
-    randomFillMenuBtn?.setAttribute("aria-expanded", "true");
-    randomFillMenu.querySelector('[aria-checked="true"]')?.focus();
-  }
-  randomFillMenuBtn?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (randomFillMenu?.hidden) openRandomFillMenu();
-    else closeRandomFillMenu();
-  });
-  randomFillMenu?.addEventListener("click", (e) => {
-    const choice = e.target.closest("button[data-random-fill-count]");
-    if (!choice) return;
-    const n = Number(choice.dataset.randomFillCount);
-    if (![64,32,16,8].includes(n)) return;
-    randomFillCountEl.value = String(n);
-    updateRandomFillCountUI();
-    closeRandomFillMenu(true);
-  });
-  randomFillMenu?.addEventListener("keydown", (e) => {
-    if (e.key === "Escape"){
-      e.preventDefault(); e.stopPropagation(); closeRandomFillMenu(true); return;
+  function bindHeaderMenu(trigger, menu, choose, render = null, focusAfterChoice = null){
+    const pair = trigger.closest(".headerDropdown");
+    const items = () => Array.from(menu.querySelectorAll('button[role="menuitemradio"]'));
+    function close(returnFocus = false){
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      if (returnFocus) trigger.focus({preventScroll:true});
     }
-    if (e.key === "Tab") { closeRandomFillMenu(); return; }
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-    e.preventDefault(); e.stopPropagation();
-    const items = Array.from(randomFillMenu.querySelectorAll("button[data-random-fill-count]"));
-    const index = Math.max(0, items.indexOf(document.activeElement));
-    const next = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1
-      : (index + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-    items[next]?.focus();
+    function open(){
+      render?.();
+      menu.hidden = false;
+      const anchor = pair.getBoundingClientRect();
+      const bounds = pair.closest("header").getBoundingClientRect();
+      const left = Math.max(8, Math.min(anchor.right - menu.offsetWidth, document.documentElement.clientWidth - menu.offsetWidth - 8));
+      menu.style.left = `${left - bounds.left}px`;
+      menu.style.top = `${anchor.bottom - bounds.top + 5}px`;
+      trigger.setAttribute("aria-expanded", "true");
+      (menu.querySelector('[aria-checked="true"]') || items()[0])?.focus({preventScroll:true});
+    }
+    trigger.addEventListener("click", () => {
+      if (menu.hidden) open();
+      else close(true);
+    });
+    trigger.addEventListener("keydown", (e) => {
+      if (["Enter", " "].includes(e.key)) e.stopPropagation();
+      if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      open();
+    });
+    menu.addEventListener("click", (e) => {
+      const item = e.target.closest('button[role="menuitemradio"]');
+      if (!item) return;
+      choose(item);
+      close(!focusAfterChoice);
+      focusAfterChoice?.();
+    });
+    menu.addEventListener("keydown", (e) => {
+      // Keep matrix playback, Escape and Load shortcuts out of an open menu.
+      e.stopPropagation();
+      if (e.key === "Escape"){
+        e.preventDefault();
+        close(true);
+      }else if (e.key === "Tab"){
+        close(true);
+      }else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)){
+        e.preventDefault();
+        const choices = items();
+        const index = Math.max(0, choices.indexOf(document.activeElement));
+        const next = e.key === "Home" ? 0 : e.key === "End" ? choices.length - 1
+          : (index + (e.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length;
+        choices[next]?.focus({preventScroll:true});
+      }
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!menu.hidden && !pair.contains(e.target)) close();
+    });
+    pair.closest(".actionsWrap").addEventListener("scroll", () => { if (!menu.hidden) close(); }, {passive:true});
+    window.addEventListener("resize", () => { if (!menu.hidden) close(); });
+    return close;
+  }
+
+  const closeRandomFillMenu = bindHeaderMenu(randomFillMenuBtn, randomFillMenu, item => {
+    randomFillCountEl.value = item.dataset.randomFillCount;
+    updateRandomFillCountUI();
   });
-  document.addEventListener("pointerdown", (e) => {
-    if (randomFillMenu && !randomFillMenu.hidden && !randomFillPair?.contains(e.target)) closeRandomFillMenu();
-  });
+
+  function bindHeaderSelect(select, buttonId, menuId, label){
+    const trigger = document.getElementById(buttonId);
+    const menu = document.getElementById(menuId);
+    function refresh(){
+      const value = select.selectedOptions[0]?.text || "";
+      trigger.querySelector(".headerChoiceValue").textContent = value;
+      trigger.setAttribute("aria-label", `${label()}: ${value}`);
+    }
+    bindHeaderMenu(trigger, menu, item => {
+      select.value = item.dataset.value;
+      select.dispatchEvent(new Event("change", {bubbles:true}));
+    }, () => {
+      menu.replaceChildren(...Array.from(select.options, option => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.tabIndex = -1;
+        item.dataset.value = option.value;
+        item.textContent = option.text;
+        item.setAttribute("role", "menuitemradio");
+        item.setAttribute("aria-checked", String(option.selected));
+        return item;
+      }));
+    }, focusMatrixSelection);
+    select.addEventListener("change", refresh);
+    refresh();
+    return refresh;
+  }
   randomFillCountEl?.addEventListener("change", updateRandomFillCountUI);
   updateRandomFillCountUI();
 
@@ -10441,18 +10764,44 @@ const fileInput = document.getElementById("fileInput");
 
   const enableAudioBtn = document.getElementById("enableAudioBtn");
   const tempoModeEl = document.getElementById("tempoMode");
+  const timingModeEl = document.getElementById("timingMode");
   const bpmEl = document.getElementById("bpm");
+  let loopPreviewActive = false;
+  let loopTargetBpm = null;
+  let loopBars = 1;
+  const loopPreviewChoices = new Set();
+  const loopPreviewVoices = new Map();
+  let loopPreviewRunning = false;
+  let loopPreviewRestartTimer = 0;
+  let loopPreviewDownbeat = null;
   // Store option values in beats so presets and frame calculations keep their existing units.
   const barsPerCellEl = document.getElementById("barsPerCell");
-  function setMatrixBeatsPerCell(beats){
-    barsPerCellEl.querySelector("option[data-legacy-timing]")?.remove();
-    const value = String(beats || 1);
+  const matrixBarsOptions = Array.from(barsPerCellEl.options, option => [option.text, option.value]);
+  const matrixTempo = { bpm:bpmEl.value, beats:barsPerCellEl.value };
+  const timingMenuBtn = document.getElementById("timingMenuBtn");
+  const barsMenuLabel = document.getElementById("barsMenuLabel");
+  const refreshTimingMenu = bindHeaderSelect(timingModeEl, "timingMenuBtn", "timingMenu", () => "Timing mode");
+  const refreshBarsMenu = bindHeaderSelect(barsPerCellEl, "barsMenuBtn", "barsMenu", () => barsMenuLabel.textContent);
+
+  function showMatrixTempoControls(){
+    timingModeEl.value = tempoModeEl.checked ? "tempo" : "fixed";
+    timingMenuBtn.classList.toggle("tcmActiveBtn", tempoModeEl.checked);
+    refreshTimingMenu();
+    bpmEl.value = matrixTempo.bpm;
+    barsPerCellEl.replaceChildren(...matrixBarsOptions.map(([label, value]) => new Option(label, value)));
+    const value = matrixTempo.beats;
     if (!Array.from(barsPerCellEl.options).some(option => option.value === value)){
-      const option = new Option(String(Number((Number(value) / 4).toPrecision(8))), value);
-      option.dataset.legacyTiming = "true";
-      barsPerCellEl.add(option);
+      barsPerCellEl.add(new Option(String(Number((Number(value) / 4).toPrecision(8))), value));
     }
     barsPerCellEl.value = value;
+    refreshBarsMenu();
+  }
+
+  function restoreMatrixTempo(tempo){
+    if (typeof tempo.tempoMode === "boolean") tempoModeEl.checked = tempo.tempoMode;
+    if (tempo.bpm != null && Number.isFinite(Number(tempo.bpm))) matrixTempo.bpm = String(Number(tempo.bpm));
+    if (tempo.beatsPerCell != null && Number.isFinite(Number(tempo.beatsPerCell))) matrixTempo.beats = String(Number(tempo.beatsPerCell) || 1);
+    if (!loopPreviewActive) showMatrixTempoControls();
   }
   const nameTemplateEl = document.getElementById("nameTemplate");
 
@@ -10475,7 +10824,7 @@ const fileInput = document.getElementById("fileInput");
     // Compare exportable edits, independent of navigation, playback and editor zoom.
     // Buffer identities catch sample replacements without scanning or retaining audio.
     return JSON.stringify([
-      tempoModeEl.checked, bpmEl.value, barsPerCellEl.value, nameTemplateEl.value,
+      tempoModeEl.checked, matrixTempo.bpm, matrixTempo.beats, nameTemplateEl.value,
       state.colNames, state.cellNames,
       state.cells.map(col => col.map(cell => [
         matrixAudioVersion(cell.left), matrixAudioVersion(cell.right),
@@ -10714,6 +11063,7 @@ function positionNameTemplateMenu(){
 
     // Reposition on resize/scroll
     
+  const inspector = document.getElementById('inspector');
   // Keep CSS vars for header/inspector heights so main padding matches.
   function updateLayoutCSSVars(){
     try{
@@ -10721,11 +11071,13 @@ function positionNameTemplateMenu(){
       if (hdr) document.documentElement.style.setProperty('--hdrH', hdr.offsetHeight + 'px');
     }catch(_e){}
     try{
-      const insp = inspectorEl || document.getElementById('inspector');
-      if (insp) document.documentElement.style.setProperty('--inspH', insp.offsetHeight + 'px');
+      if (inspector) document.documentElement.style.setProperty('--inspH', inspector.offsetHeight + 'px');
     }catch(_e){}
   }
   updateLayoutCSSVars();
+  if (inspector && typeof ResizeObserver === "function"){
+    new ResizeObserver(updateLayoutCSSVars).observe(inspector);
+  }
 
   if (window.visualViewport){
     window.visualViewport.addEventListener("resize", () => {
@@ -10776,24 +11128,14 @@ window.addEventListener("resize", () => {
     }
 
     // Header BPM steppers (HTML uses .stepBtn with data-for + data-dir)
-    const stepBtn = e.target.closest(".stepBtn");
+    const stepBtn = e.target.closest('.stepBtn[data-for="bpm"]');
     if (!stepBtn) return;
 
-    const id = stepBtn.dataset.for;
-    const dir = Number(stepBtn.dataset.dir || 0); // -1 | +1
-    const el = document.getElementById(id);
-    if (!el) return;
-
-    try{
-      if (dir > 0) el.stepUp();
-      else el.stepDown();
-    }catch(_){
-      const step = Number(el.step || 1) || 1;
-      const v = Number(el.value || 0) || 0;
-      el.value = String(dir > 0 ? v + step : v - step);
-    }
-    el.dispatchEvent(new Event("input", {bubbles:true}));
-    el.dispatchEvent(new Event("change", {bubbles:true}));
+    bpmEl.value = getAppliedHeaderBpm();
+    if (stepBtn.dataset.dir === "1") bpmEl.stepUp();
+    else bpmEl.stepDown();
+    applyHeaderBpm();
+    focusMatrixSelection();
   });
 
 
@@ -10890,6 +11232,12 @@ const exportAllBtn = document.getElementById("exportAllBtn");
 
   const volEl = document.getElementById("vol");
   const volValEl = document.getElementById("volVal");
+  const loopPanEl = document.getElementById("loopPan");
+  const loopPanValEl = document.getElementById("loopPanVal");
+  const loopPanControlEl = document.getElementById("loopPanControl");
+  const loopSourceBpmEl = document.getElementById("loopSourceBpm");
+  const loopSourceBpmValEl = document.getElementById("loopSourceBpmVal");
+  const loopSourceControlEl = document.getElementById("loopSourceControl");
   const fadeInEl = document.getElementById("fadeIn");
   const fadeInValEl = document.getElementById("fadeInVal");
   const fadeOutEl = document.getElementById("fadeOut");
@@ -10958,7 +11306,9 @@ const exportAllBtn = document.getElementById("exportAllBtn");
     el.addEventListener("click", ()=>{ setTimeout(()=>_blurIfFocused(el), 0); }, {passive:true});
   }
   try{
-    document.querySelectorAll('header button, .copyrightTop button').forEach(_bindNoFocusPointerButton);
+    document.querySelectorAll("header button").forEach(button => {
+      if (!button.closest(".headerDropdown")) _bindNoFocusPointerButton(button);
+    });
   }catch(_){ }
   _bindInspectorBlurOnUse(volEl);
   _bindInspectorBlurOnUse(fadeInEl);
@@ -11008,7 +11358,7 @@ const exportAllBtn = document.getElementById("exportAllBtn");
   function formatNameForCol(colIdx, colFrames, opts={}){
     const t = String(nameTemplateEl.value || DEFAULT_NAME_TEMPLATE);
     const mode = tempoModeEl.checked ? "tempo" : "fixed";
-    const bpm = Number(bpmEl.value || 120);
+    const bpm = Number(matrixTempo.bpm || 120);
     const colname = sanitizeFilename(state.colNames[colIdx] || `col${colIdx+1}`);
     const rowIdx = (opts && Number.isFinite(opts.rowIdx)) ? (opts.rowIdx|0) : null;
     const hasCellContext = rowIdx !== null && rowIdx >= 0 && rowIdx < ROWS;
@@ -11274,6 +11624,7 @@ function tcmClearAllPlaying(){
 }
 
 function stopPlayback(){
+    stopLoopPreview();
     // Cancel any in-flight async render-to-play jobs
     state.playGen = (state.playGen||0) + 1;
 
@@ -11316,8 +11667,8 @@ function stopPlayback(){
       return new Array(ROWS).fill(FIXED_CELL_FRAMES);
     }
 
-    const bpm = clamp(Number(bpmEl.value || 120), 1, 10000);
-    const beatsPerCell = clamp(Number(barsPerCellEl.value || 1), 0.0001, 10000);
+    const bpm = clamp(Number(matrixTempo.bpm || 120), 1, 10000);
+    const beatsPerCell = clamp(Number(matrixTempo.beats || 1), 0.0001, 10000);
     const secPerCell = (beatsPerCell * 60) / bpm;
 
     const totalFrames = Math.max(1, Math.round(secPerCell * SR * ROWS));
@@ -12219,7 +12570,8 @@ function computePeaks(left, right, points=72){
     }
 
     // waveform peaks, scaled by gain + fades
-    ctx.strokeStyle = "rgba(122,167,255,0.85)";
+    const paletteColor = matrixMiniWaveColors?.[Number(canvas.dataset.col) % 4];
+    ctx.strokeStyle = paletteColor || "rgba(122,167,255,0.85)";
     ctx.lineWidth = 1;
 
     for (let i=0;i<n;i++){
@@ -12236,7 +12588,7 @@ function computePeaks(left, right, points=72){
 
     // === selection result overlay (what the cell actually plays) ===
     if (hasSel){
-      ctx.strokeStyle = "rgba(147,197,253,0.9)";
+      ctx.strokeStyle = paletteColor || "rgba(147,197,253,0.9)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       let first = true;
@@ -12369,6 +12721,7 @@ function computePeaks(left, right, points=72){
     if (_waveRAF) return;
     _waveRAF = requestAnimationFrame(() => {
       _waveRAF = 0;
+      const loopFrames = loopPreviewActive ? loopTargetFrames() : 0;
       _waveQueue.forEach(cv => {
         _waveQueue.delete(cv);
         if (!_waveDirty.get(cv)) return;
@@ -12388,6 +12741,13 @@ function computePeaks(left, right, points=72){
         {
         // If Apply created a trimmed cell buffer, show THAT in the mini-wave (requested UX)
         if (cell.left && cell.left.length){
+          if (loopFrames && isTimingAutoSelection(cell)){
+            const total = Math.min(cell.left.length, cell.right.length);
+            const loopLen = Math.min(total, loopFrames);
+            const {gain, mute, reverse} = cell.settings;
+            drawWave(cv, getCellMiniWavePeaks(cell, cv.width), {gain, mute}, total, !!reverse, 0, loopLen, total);
+            return;
+          }
           if (!cell._forceCellWave && !cell.scissors){
           // Prefer drawing the FULL source waveform (from sourceStore) when available and longer than the cell,
           // so long samples keep their visible selection window after import/load (non-destructive).
@@ -12437,12 +12797,7 @@ function computePeaks(left, right, points=72){
             return;
           }
 
-          if (!cell._trimPeaksByW) cell._trimPeaksByW = new Map();
-          let peaks = cell._trimPeaksByW.get(w);
-          if (!peaks){
-            peaks = computePeaks(cell.left, cell.right, w);
-            cell._trimPeaksByW.set(w, peaks);
-          }
+          const peaks = getCellMiniWavePeaks(cell, w);
           const total = cell.left.length;
           const selStart = (cell.selStartFrames != null) ? Math.round(cell.selStartFrames) : 0;
           const selLen = (cell.selLenFrames != null) ? Math.round(cell.selLenFrames) : total;
@@ -12495,6 +12850,16 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
         }
       });
     });
+  }
+
+  function getCellMiniWavePeaks(cell, width){
+    if (!cell._trimPeaksByW) cell._trimPeaksByW = new Map();
+    let peaks = cell._trimPeaksByW.get(width);
+    if (!peaks){
+      peaks = computePeaks(cell.left, cell.right, width);
+      cell._trimPeaksByW.set(width, peaks);
+    }
+    return peaks;
   }
 
   // Hard reset mini-wave canvases for a column (Safari/Chrome sometimes keep stale pixels after rapid buffer swaps).
@@ -12963,6 +13328,15 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
     cell._timingAutoSelLen = cell.selLenFrames;
   }
 
+  function isTimingAutoSelection(cell){
+    return !!(cell?.left && cell.right &&
+      Number.isFinite(cell._timingAutoSelLen) &&
+      cell.selEdited !== true && cell.scissors !== true &&
+      cell.trimStartSrcFrames == null && cell.trimLenSrcFrames == null &&
+      cell.origin?.type === "file" && !cell.origin.overflow &&
+      cell.selStartFrames === 0 && cell.selLenFrames === cell._timingAutoSelLen);
+  }
+
   async function decodeFileToStereo48k(file){
     const ctx = getAudioCtx();
     const buf = await file.arrayBuffer();
@@ -13021,6 +13395,12 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
     if (!cellEl) return;
     try{ cellEl.focus({ preventScroll:true }); }
     catch(_){ try{ cellEl.focus(); }catch(__){} }
+  }
+
+  function focusMatrixSelection(){
+    const {has, col, row} = state.selected;
+    if (has) focusCellEl(col, row);
+    else colsEl.focus({preventScroll:true});
   }
 
   function restoreCellLoadModeFocus(){
@@ -14475,6 +14855,9 @@ const btns = document.createElement("div");
         cellEl.tabIndex = -1;
 
         cellEl.innerHTML = `
+  <svg class="loopBorder" aria-hidden="true">
+    <rect pathLength="1000" rx="10"></rect>
+  </svg>
   <div class="cellTop">
     <span class="tag cellId">C${r+1}</span>
     <span class="tag mode" id="icMode-${c}-${r}">fit</span>
@@ -14528,6 +14911,13 @@ const btns = document.createElement("div");
           const rangeSel = !!e.shiftKey && !toggleSel;
           const selMode = toggleSel ? "toggle" : (rangeSel ? "range" : "single");
 
+          if (loopPreviewActive && (!actBtn || actBtn.dataset.action === "play")){
+            if (e.detail > 1) return;
+            setSelected(c, r, { mode: selMode });
+            if (!toggleSel && !rangeSel && !e.altKey) toggleLoopPreviewCell(c, r);
+            return;
+          }
+
           if (waveHit && !actBtn){
             if (toggleSel || rangeSel){
               setSelected(c, r, { mode: selMode });
@@ -14562,7 +14952,9 @@ const btns = document.createElement("div");
         });
 
         // double click => play
-        cellEl.addEventListener("dblclick", () => playCell(c,r, cellEl));
+        cellEl.addEventListener("dblclick", () => {
+          if (!loopPreviewActive) playCell(c,r, cellEl);
+        });
 
         // Drag/drop: files or cell swap/copy
         cellEl.addEventListener("dragstart", (e) => {
@@ -14669,11 +15061,18 @@ const btns = document.createElement("div");
 
   // ====== UI updates ======
   function updateSpecLine(){
+    if (loopPreviewActive){
+      const bpm = validLoopPreviewBpm(loopTargetBpm);
+      const duration = bpm ? `${(240 * loopBars / bpm).toFixed(3)}s per loop` : "Set Target BPM";
+      specLine.innerHTML = `<span class="spec">Loop</span><span class="spec">SR ${SR} Hz</span><span class="spec">${duration}</span>`;
+      return;
+    }
     const cellFrames = getCellFrames(state.selected.row);
     const colFrames = getColFrames();
     const mode = tempoModeEl.checked ? "Tempo" : "Fixed";
-    const bpm = Number(bpmEl.value || 120);
-    const bars = barsPerCellEl.selectedOptions[0]?.textContent || "¼";
+    const bpm = Number(matrixTempo.bpm || 120);
+    const bars = matrixBarsOptions.find(([,value]) => value === matrixTempo.beats)?.[0]
+      || String(Number((Number(matrixTempo.beats) / 4).toPrecision(8)));
 
     let msg = "";
     msg += `<span class="spec">${mode}</span>`;
@@ -14693,7 +15092,7 @@ const btns = document.createElement("div");
   }
 
   function updateAllTimeLabels(){
-    const rowFrames = getCellFramesArray();
+    const rowFrames = loopPreviewActive ? new Array(ROWS).fill(loopTargetFrames()) : getCellFramesArray();
     for (let c=0;c<COLS;c++){
       let t = 0;
       for (let r=0;r<ROWS;r++){
@@ -14701,7 +15100,7 @@ const btns = document.createElement("div");
         const s0 = seconds(t);
         t += rowFrames[r];
         const s1 = seconds(t);
-        if (el) el.textContent = `${s0.toFixed(3)}–${s1.toFixed(3)}s`;
+        if (el) el.textContent = rowFrames[r] ? `${s0.toFixed(3)}–${s1.toFixed(3)}s` : "—";
       }
     }
   }
@@ -14709,6 +15108,7 @@ const btns = document.createElement("div");
   function updateCellUI(col,row){
     scheduleProjectTitle();
     const cell = state.cells[col][row];
+    if (loopPreviewChoices.has(cellKey(col, row))) syncLoopPreviewCell(col, row, cell);
 
     const dom = (__cellDom[col] && __cellDom[col][row]) ? __cellDom[col][row] : null;
 
@@ -14820,6 +15220,7 @@ const btns = document.createElement("div");
       cellEl.classList.toggle("selected", isPrimary);
       cellEl.classList.toggle("multiSelected", isMulti);
       cellEl.classList.toggle("locked", !!cell.locked);
+      paintLoopPreviewChoice(col, row, cellEl);
     }
   }
 
@@ -14832,6 +15233,7 @@ const btns = document.createElement("div");
       colEl.classList.toggle("loaded", any);
     }
     updateColumnLoad8Buttons();
+    if (loopPreviewActive) updateLoopPreviewBars();
   }
 
 
@@ -14853,20 +15255,17 @@ const btns = document.createElement("div");
 
     const header = document.querySelector("header");
     const insp = document.getElementById("inspector"); // footer/inspector bar
-    const headerH = header ? header.getBoundingClientRect().height : 0;
-    const inspH = insp ? insp.getBoundingClientRect().height : 0;
-
     const margin = 12;
 
     const rect = el.getBoundingClientRect();
-    const safeTop = headerH + margin;
-    const safeBottom = window.innerHeight - inspH - margin;
+    const safeTop = (header?.getBoundingClientRect().bottom ?? 0) + margin;
+    const safeBottom = (insp?.getBoundingClientRect().top ?? window.innerHeight) - margin;
     const safeLeft = margin;
     const safeRight = window.innerWidth - margin;
 
-    let dy = 0;
-    if (rect.top < safeTop) dy = rect.top - safeTop;
-    else if (rect.bottom > safeBottom) dy = rect.bottom - safeBottom;
+    const maxTop = Math.max(safeTop, safeBottom - rect.height);
+    const verticalOffset = rect.top - clamp(rect.top, safeTop, maxTop);
+    const dy = Math.abs(verticalOffset) >= 1 ? verticalOffset : 0;
 
     let dx = 0;
     if (rect.left < safeLeft) dx = rect.left - safeLeft;
@@ -15098,13 +15497,20 @@ function cellKey(col,row){ return `${col}:${row}`; }
 
 
   function updateInspector(){
+    updateLoopPreviewInspector(getSelectedCell());
     // Diff-only inspector updates: only touch DOM when values changed
     if (!state.selected.has){
       if (__inspCache.selKey !== null){
         __inspCache = { selKey: null };
       }
-      if (inspTitleEl.textContent !== "Cell settings") inspTitleEl.textContent = "Cell settings";
-      if (inspDescEl.textContent !== "Select a cell.") inspDescEl.textContent = "Select a cell.";
+      if (inspTitleEl.textContent !== "Cell settings"){
+        inspTitleEl.textContent = "Cell settings";
+        delete inspTitleEl.dataset.tip;
+      }
+      if (inspDescEl.textContent !== "Select a cell."){
+        inspDescEl.textContent = "Select a cell.";
+        delete inspDescEl.dataset.tip;
+      }
       // disable buttons in empty selection
       if (inspPlayBtn && !inspPlayBtn.disabled) inspPlayBtn.disabled = true;
       if (!inspNormalizeBtn.disabled) inspNormalizeBtn.disabled = true;
@@ -15146,6 +15552,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
       : `${getColDisplayName(col)} — ${getCellDisplayName(col, row)}`;
     if (__inspCache.titleText !== titleText){
       inspTitleEl.textContent = titleText;
+      inspTitleEl.dataset.tip = titleText;
       __inspCache.titleText = titleText;
     }
 
@@ -15171,6 +15578,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
 const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     if (__inspCache.descText !== descOut){
       inspDescEl.textContent = descOut;
+      inspDescEl.dataset.tip = descOut;
       __inspCache.descText = descOut;
     }
 
@@ -15237,13 +15645,13 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     }
 
     // Clamp stored values to the new max so UI + mini-wave stay consistent.
-    if (cell.settings.fadeInMs > maxFadeMs){
+    if (!loopPreviewActive && cell.settings.fadeInMs > maxFadeMs){
       cell.settings.fadeInMs = maxFadeMs;
       fadeInEl.value = String(maxFadeMs);
       fadeInValEl.textContent = String(maxFadeMs);
       markWaveDirty(col, row);
     }
-    if (cell.settings.fadeOutMs > maxFadeMs){
+    if (!loopPreviewActive && cell.settings.fadeOutMs > maxFadeMs){
       cell.settings.fadeOutMs = maxFadeMs;
       fadeOutEl.value = String(maxFadeMs);
       fadeOutValEl.textContent = String(maxFadeMs);
@@ -15291,8 +15699,8 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
       inspNormalizeBtn.disabled = !has;
       __inspCache.has = has;
     }
-    if (inspTunerBtn) inspTunerBtn.disabled = !has;
-    if (inspAutoFadeBtn) inspAutoFadeBtn.disabled = !has;
+    if (inspTunerBtn) inspTunerBtn.disabled = !has || loopPreviewActive;
+    if (inspAutoFadeBtn) inspAutoFadeBtn.disabled = !has || loopPreviewActive;
 
     const colLockedCount = state.cells[col].reduce((n, it) => n + (it && it.locked ? 1 : 0), 0);
     const allColLocked = colLockedCount === ROWS;
@@ -15365,6 +15773,8 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
 
   function copySettings(fromCell, toCell){
     toCell.settings.gain = fromCell.settings.gain;
+    if (fromCell.settings.pan == null) delete toCell.settings.pan;
+    else toCell.settings.pan = fromCell.settings.pan;
     toCell.settings.mute = fromCell.settings.mute;
     toCell.settings.reverse = fromCell.settings.reverse;
     toCell.settings.fadeInMs = fromCell.settings.fadeInMs;
@@ -15389,7 +15799,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   // Inspector events
 
   // Undo capture/commit for inspector controls
-  [volEl, fadeInEl, fadeOutEl, pitchEl, fitModeEl, muteEl, reverseEl].forEach(el => {
+  [volEl, loopPanEl, fadeInEl, fadeOutEl, pitchEl, fitModeEl, muteEl, reverseEl].forEach(el => {
     if (!el) return;
     el.addEventListener("pointerdown", captureSettingsUndo);
     el.addEventListener("focus", captureSettingsUndo);
@@ -15404,7 +15814,30 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     });
   });
 
+  loopPanEl.addEventListener("input", () => {
+    if (!loopPreviewActive) return;
+    const pan = Number(loopPanEl.value) / 100;
+    applySettingsToSelectedCells(cell => { cell.settings.pan = pan; });
+  });
+
+  loopSourceBpmEl.addEventListener("change", () => {
+    const cell = getSelectedCell();
+    if (!loopPreviewActive || !cell?.left) return;
+    const value = loopSourceBpmEl.value;
+    if (!loopSourceBpmEl.validity.valid || (value && !validLoopPreviewBpm(value))){
+      toast("Source BPM must be between 20 and 400.");
+      updateLoopPreviewInspector(cell);
+      return;
+    }
+    captureSettingsUndo();
+    if (value) cell.settings.loopSourceBpm = { name: loopPreviewFileName(cell), bpm: Number(value) };
+    else delete cell.settings.loopSourceBpm;
+    commitSettingsUndo();
+    updateInspector();
+  });
+
   fadeInEl.addEventListener("input", () => {
+    if (loopPreviewActive) return;
     const cell = getSelectedCell(); if (!cell) return;
     const value = Number(fadeInEl.value);
     fadeInValEl.textContent = String(Math.round(value));
@@ -15414,6 +15847,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   });
 
   fadeOutEl.addEventListener("input", () => {
+    if (loopPreviewActive) return;
     const cell = getSelectedCell(); if (!cell) return;
     const value = Number(fadeOutEl.value);
     fadeOutValEl.textContent = String(Math.round(value));
@@ -15467,6 +15901,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   let pitchPreviewLastMs = 0;
   const PITCH_PREVIEW_THROTTLE_MS = 140;
   function previewPitchChangedCell(){
+    if (loopPreviewActive) return;
     try{
       if (!state || !state.selected || !state.selected.has) return;
       const col = state.selected.col|0;
@@ -15476,6 +15911,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
 
       const run = () => {
         pitchPreviewTimer = 0;
+        if (loopPreviewActive) return;
         pitchPreviewLastMs = Date.now();
         try{
           const cellEl = getCellEl(col, row) || colsEl.querySelector(`.cell[data-col="${col}"][data-row="${row}"]`) || null;
@@ -15546,6 +15982,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   }, true);
 
   pitchEl.addEventListener("input", () => {
+    if (loopPreviewActive) return;
     const cell = getSelectedCell(); if (!cell) return;
     focusPitchSlider();
     const step = getPitchSliderStep();
@@ -15563,6 +16000,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     }catch(_){}
   }
   volEl.addEventListener("dblclick", (e) => { e.preventDefault(); resetRange(volEl, 1); });
+  loopPanEl.addEventListener("dblclick", (e) => { e.preventDefault(); resetRange(loopPanEl, 0); });
   fadeInEl.addEventListener("dblclick", (e) => { e.preventDefault(); resetRange(fadeInEl, 0); });
   fadeOutEl.addEventListener("dblclick", (e) => { e.preventDefault(); resetRange(fadeOutEl, 0); });
   pitchEl.addEventListener("dblclick", (e) => { e.preventDefault(); resetRange(pitchEl, 0); });
@@ -15974,6 +16412,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   }
 
   fitModeEl.addEventListener("change", () => {
+    if (loopPreviewActive) return;
     setSelectedFitMode(fitModeEl.checked ? "rate" : "padtrim", { skipUndo:true });
   });
 
@@ -16061,7 +16500,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
 
   async function loadFilePrepLoopIntoColumn(col, file){
     if (!tempoModeEl.checked){
-      toast("Enable Tempo (BPM) mode first for Prep Loop.", 2600);
+      toast("Choose Tempo in the timing menu for Loop prep.", 2600);
       updateInspector();
       return false;
     }
@@ -16093,8 +16532,8 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
 
     const rowFrames = getCellFramesArray();
     const totalFrames = rowFrames.reduce((sum, n) => sum + (n|0), 0);
-    const bpm = Number(bpmEl.value || 120);
-    const beatsPerCell = Number(barsPerCellEl.value || 1);
+    const bpm = Number(matrixTempo.bpm || 120);
+    const beatsPerCell = Number(matrixTempo.beats || 1);
     const relPath = (file && (file.webkitRelativePath || file._relPath)) ? (file.webkitRelativePath || file._relPath) : '';
     const baseKey = getSourceKeyFromFile(file, name);
     const prepKey = `${baseKey}::preploop@${bpm}_${beatsPerCell}_${totalFrames}`;
@@ -16356,7 +16795,8 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
 
   function updateAutoPreviewButton(){
     if (!autoPreviewBtn) return;
-    const on = !!state.autoPreview;
+    const on = !loopPreviewActive && !!state.autoPreview;
+    autoPreviewBtn.disabled = loopPreviewActive;
     autoPreviewBtn.textContent = "Auto preview";
     autoPreviewBtn.classList.toggle("good", on);
     autoPreviewBtn.classList.toggle("secondary", !on);
@@ -16377,7 +16817,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   }
 
   function previewSelectedCellIfEnabled(){
-    if (!state.autoPreview || !state.selected || !state.selected.has) return false;
+    if (loopPreviewActive || !state.autoPreview || !state.selected || !state.selected.has) return false;
     const { col, row } = state.selected;
     const cell = state.cells?.[col]?.[row];
     if (!cell || !cell.left || !cell.right) return false;
@@ -16540,7 +16980,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   inspPrepLoopBtn?.addEventListener("click", () => {
     if (!state.selected.has) return;
     if (!tempoModeEl.checked){
-      toast("Enable Tempo (BPM) mode first for Prep Loop.", 2600);
+      toast("Choose Tempo in the timing menu for Loop prep.", 2600);
       return;
     }
     state.pick = { kind:"prepLoop", col: state.selected.col|0, row:null };
@@ -16549,6 +16989,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   });
 
   inspFitAllBtn?.addEventListener("click", () => {
+    if (loopPreviewActive) return;
     const nextFit = "rate";
     let fitCount = 0;
     for (let c=0; c<COLS; c++){
@@ -16669,6 +17110,8 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
       peaks: src.peaks ? new Float32Array(src.peaks) : null,
       settings: {
         gain: src.settings.gain,
+        pan: src.settings.pan,
+        loopSourceBpm: src.settings.loopSourceBpm ? { ...src.settings.loopSourceBpm } : undefined,
         mute: src.settings.mute,
         reverse: src.settings.reverse,
         fadeInMs: src.settings.fadeInMs,
@@ -16685,7 +17128,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   function clearCellCore(col,row, opts={}){
     const silent = !!(opts && opts.silent);
     const refreshInspector = !opts || opts.refreshInspector !== false;
-    if (!opts || opts.stopPlayback !== false) stopPlayback();
+    if ((!opts || opts.stopPlayback !== false) && !loopPreviewVoices.size) stopPlayback();
     state.cells[col][row] = makeEmptyCell();
     // Reset cell display name back to default (C1..C8)
     if (state.cellNames && state.cellNames[col]) state.cellNames[col][row] = null;
@@ -16704,7 +17147,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   function clearCellsWithUndo(coords, opts={}){
     const list = (Array.isArray(coords) && coords.length) ? coords : getSelectedCoords();
     if (!list.length) return false;
-    stopPlayback();
+    if (!loopPreviewVoices.size) stopPlayback();
     const targets = [];
     for (const {col, row} of list){
       const before = snapshotCellState(col, row);
@@ -16727,7 +17170,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   function clearColumn(col, opts={}){
     const silent = !!(opts && opts.silent);
     const refreshInspector = !!(opts && opts.refreshInspector);
-    stopPlayback();
+    if (!loopPreviewVoices.size) stopPlayback();
     for (let r=0;r<ROWS;r++){
       state.cells[col][r] = makeEmptyCell();
       // Reset cell display name back to default (C1..C8)
@@ -16784,6 +17227,417 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
 
     updateInspector();
     toast("Cleared everything");
+  }
+
+  // ====== Loop mode preview ======
+  // This budget covers the native stereo preview buffers, including queued cells.
+  const LOOP_PREVIEW_MAX_FRAMES = 8 * 1024 * 1024;
+  const LOOP_PREVIEW_LEAD_SEC = 0.035;
+  const loopBorderMotion = matchMedia("(prefers-reduced-motion: no-preference)");
+  let loopBorderTimer = 0;
+
+  function syncLoopBorderMotion(){
+    if (document.hidden || !loopBorderMotion.matches || !colsEl.querySelector(".loopPlaying")){
+      clearInterval(loopBorderTimer);
+      loopBorderTimer = 0;
+      colsEl.style.removeProperty("--loop-border-offset");
+    }else if (!loopBorderTimer){
+      // Share a single phase across the SVG strokes to avoid one animation per cell.
+      let step = 0;
+      loopBorderTimer = setInterval(() => {
+        step = (step + 1) % 8;
+        colsEl.style.setProperty("--loop-border-offset", String(-12.5 * step / 8));
+      }, 120);
+    }
+  }
+  document.addEventListener("visibilitychange", syncLoopBorderMotion);
+  loopBorderMotion.addEventListener("change", syncLoopBorderMotion);
+
+  function validLoopPreviewBpm(value){
+    const bpm = Number(value);
+    return bpm >= 20 && bpm <= 400 ? bpm : null;
+  }
+
+  function loopPreviewFileName(cell){
+    return cell.origin?.fileName || cell.name || "";
+  }
+
+  function loopPreviewSourceOverride(cell){
+    const saved = cell.settings.loopSourceBpm;
+    return saved?.name === loopPreviewFileName(cell) ? validLoopPreviewBpm(saved.bpm) : null;
+  }
+
+  function detectLoopPreviewBpm(cell){
+    const names = new Set(getLoadedGridCellRefs().map(({cell}) => loopPreviewFileName(cell)));
+    const counts = megabreakRepeatedBareBpms(names);
+    return megabreakBpmFromName(loopPreviewFileName(cell), NaN, counts)?.bpm ?? null;
+  }
+
+  function loopTargetFrames(){
+    const bpm = validLoopPreviewBpm(loopTargetBpm);
+    return bpm ? Math.round(240 * loopBars * SR / bpm) : 0;
+  }
+
+  function snapshotLoopSettings(includeChoices = true){
+    return {
+      active: loopPreviewActive,
+      targetBpm: validLoopPreviewBpm(loopTargetBpm),
+      bars: loopBars,
+      chosenCells: includeChoices ? Array.from(loopPreviewChoices, parseCellKey) : [],
+    };
+  }
+
+  function storedLoopChoices(loop){
+    return Array.isArray(loop?.chosenCells) ? loop.chosenCells.map(quickSaveValidCoord).filter(Boolean) : [];
+  }
+
+  function restoreLoopSettings(loop){
+    for (const key of loopPreviewChoices){
+      loopPreviewChoices.delete(key);
+      const {col, row} = parseCellKey(key);
+      paintLoopPreviewChoice(col, row);
+    }
+    const target = validLoopPreviewBpm(loop?.targetBpm);
+    loopTargetBpm = target === null ? null : String(target);
+    loopBars = [1,2,4,8].includes(loop?.bars) ? loop.bars : 1;
+    setMatrixTimingMode(loop?.active === true ? "loop" : (tempoModeEl.checked ? "tempo" : "fixed"));
+  }
+
+  function updateLoopTimingDisplay(){
+    updateSpecLine();
+    updateAllTimeLabels();
+    markAllWavesDirty();
+  }
+
+  function loopPreviewPan(cell){
+    return clamp(Number(cell.settings.pan) || 0, -1, 1);
+  }
+
+  function updateLoopPreviewInspector(cell){
+    fadeInEl.disabled = loopPreviewActive;
+    fadeOutEl.disabled = loopPreviewActive;
+    pitchEl.disabled = loopPreviewActive;
+    fitModeEl.disabled = loopPreviewActive;
+    inspFitAllBtn.disabled = loopPreviewActive;
+    if (!loopPreviewActive) return;
+
+    const pan = cell ? Math.round(loopPreviewPan(cell) * 100) : 0;
+    loopPanEl.value = String(pan);
+    loopPanEl.disabled = !cell;
+    loopPanValEl.textContent = pan === 0 ? "C" : `${pan < 0 ? "L" : "R"}${Math.abs(pan)}`;
+    const sourceOverride = cell?.left ? loopPreviewSourceOverride(cell) : null;
+    const detected = cell?.left && !sourceOverride ? detectLoopPreviewBpm(cell) : null;
+    const sourceValue = String(sourceOverride ?? "");
+    if (loopSourceBpmEl.value !== sourceValue) loopSourceBpmEl.value = sourceValue;
+    loopSourceBpmEl.disabled = !cell?.left;
+    loopSourceBpmEl.placeholder = detected ? String(detected) : "Set BPM";
+    loopSourceBpmValEl.textContent = detected ? "Auto" : "";
+  }
+
+  function loopMatrixLayoutCount(){
+    const loaded = getLoadedGridCellRefs().length;
+    return [8, 16, 32, 64].find(count => count >= loaded) || 64;
+  }
+
+  function updateLoopPreviewBars(force = false){
+    const maxBars = 64 / loopMatrixLayoutCount();
+    const choices = [1, 2, 4, 8].filter(bars => bars <= maxBars);
+    if (!force && barsPerCellEl.options.length === choices.length) return;
+    if (loopBars > maxBars){
+      loopBars = maxBars;
+      retimeLoopPreview();
+    }
+    barsPerCellEl.replaceChildren(...choices.map(bars => new Option(String(bars), String(bars * 4))));
+    barsPerCellEl.value = String(loopBars * 4);
+    refreshBarsMenu();
+    updateLoopTimingDisplay();
+  }
+
+  function setMatrixTimingMode(mode){
+    timingModeEl.value = mode;
+    const wasLoop = loopPreviewActive;
+    const wasTempo = tempoModeEl.checked;
+    loopPreviewActive = mode === "loop";
+    if (wasLoop || loopPreviewActive) stopPlayback();
+    document.body.classList.toggle("loopMode", loopPreviewActive);
+    loopPanControlEl.hidden = !loopPreviewActive;
+    loopSourceControlEl.hidden = !loopPreviewActive;
+    bpmEl.labels[0].textContent = loopPreviewActive ? "Target BPM" : "BPM";
+    barsMenuLabel.textContent = loopPreviewActive ? "Loop bars" : "Bars/cell";
+    if (loopPreviewActive){
+      refreshTimingMenu();
+      timingMenuBtn.classList.add("tcmActiveBtn");
+      if (loopTargetBpm === null) loopTargetBpm = matrixTempo.bpm;
+      bpmEl.value = loopTargetBpm;
+      updateLoopPreviewBars(true);
+    }else{
+      tempoModeEl.checked = mode === "tempo";
+      showMatrixTempoControls();
+      if (tempoModeEl.checked !== wasTempo) onTimingChanged();
+      else if (wasLoop) updateLoopTimingDisplay();
+    }
+    updateAutoPreviewButton();
+    updateLoopPreviewButton();
+    updateSpecLine();
+    updateInspector();
+  }
+  timingModeEl.addEventListener("change", () => setMatrixTimingMode(timingModeEl.value));
+
+  function stopLoopPreviewVoice(key){
+    const voice = loopPreviewVoices.get(key);
+    if (!voice) return;
+    loopPreviewVoices.delete(key);
+    clearTimeout(voice.indicator);
+    if (voice.source){
+      voice.source.onended = null;
+      try{ voice.source.stop(); }catch(_){}
+      voice.source.disconnect();
+      voice.gainNode.disconnect();
+      voice.panNode.disconnect();
+    }
+    voice.cellEl?.classList.remove("loopQueued", "loopPlaying", "playing");
+    syncLoopBorderMotion();
+    if (!loopPreviewVoices.size) loopPreviewDownbeat = null;
+  }
+
+  function releaseLoopPreviewAudio(){
+    clearTimeout(loopPreviewRestartTimer);
+    loopPreviewRestartTimer = 0;
+    for (const key of loopPreviewVoices.keys()) stopLoopPreviewVoice(key);
+  }
+
+  function updateLoopPreviewButton(){
+    const resume = loopPreviewActive && loopPreviewChoices.size > 0 && !loopPreviewRunning;
+    stopBtn.textContent = resume ? "Resume loops" : "Stop";
+    stopBtn.classList.toggle("good", resume);
+    stopBtn.classList.toggle("secondary", !resume);
+  }
+
+  function paintLoopPreviewChoice(col, row, cellEl = getCellEl(col, row)){
+    if (!cellEl) return;
+    cellEl.classList.toggle("loopChosen", loopPreviewChoices.has(cellKey(col, row)));
+  }
+
+  function stopLoopPreview(){
+    loopPreviewRunning = false;
+    releaseLoopPreviewAudio();
+    updateLoopPreviewButton();
+  }
+
+  function retimeLoopPreview(delayMs = 0){
+    if (!loopPreviewRunning) return;
+    releaseLoopPreviewAudio();
+    if (!loopTargetFrames()) return;
+    loopPreviewRestartTimer = setTimeout(() => {
+      loopPreviewRestartTimer = 0;
+      startLoopPreviewVoices(loopPreviewChoices);
+    }, delayMs);
+  }
+
+  function loopPreviewRegion(cell){
+    const frames = Math.min(cell.left.length, cell.right.length);
+    if (!(cell.selEdited || cell.scissors) || !(cell.selLenFrames > 0)){
+      return { start: 0, length: frames };
+    }
+    const length = Math.min(frames, cell.selLenFrames);
+    return { start: clamp(cell.selStartFrames || 0, 0, frames - length), length };
+  }
+
+  function loopPreviewGain(cell){
+    return cell.settings.mute ? 0 : cell.settings.gain;
+  }
+
+  function syncLoopPreviewCell(col, row, cell){
+    const key = cellKey(col, row);
+    if ((!cell.left?.length || !cell.right?.length) && loopPreviewChoices.delete(key)){
+      stopLoopPreviewVoice(key);
+      if (!loopPreviewChoices.size) stopLoopPreview();
+      return;
+    }
+    const voice = loopPreviewVoices.get(key);
+    if (!voice) return;
+    if (cell.left !== voice.left || cell.right !== voice.right ||
+        loopPreviewSourceOverride(cell) !== voice.override || !!cell.settings.reverse !== voice.reverse){
+      stopLoopPreviewVoice(key);
+      if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
+      return;
+    }
+    const region = loopPreviewRegion(cell);
+    if (region.start !== voice.region.start || region.length !== voice.region.length){
+      stopLoopPreviewVoice(key);
+      if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
+      return;
+    }
+    if (!voice.source) return;
+    const now = state.audioCtx.currentTime;
+    const gain = loopPreviewGain(cell);
+    const pan = loopPreviewPan(cell);
+    if (gain !== voice.gain){
+      voice.gain = gain;
+      voice.gainNode.gain.setTargetAtTime(gain, now, 0.01);
+    }
+    if (pan !== voice.pan){
+      voice.pan = pan;
+      voice.panNode.pan.setTargetAtTime(pan, now, 0.01);
+    }
+  }
+
+  function makeLoopPreviewBuffer(ctx, voice, sourceFrames){
+    const { left, right, frames, region, reverse } = voice;
+    const available = Math.min(sourceFrames, region.length);
+    const buffer = ctx.createBuffer(2, frames, SR);
+    const inputL = left.subarray(region.start, region.start + region.length);
+    const inputR = right.subarray(region.start, region.start + region.length);
+    const phrase = sourceFrames === frames
+      ? { L: inputL.subarray(0, available), R: inputR.subarray(0, available) }
+      : megabreakStretchPhrase(inputL, inputR, 0, available, sourceFrames, frames);
+    if (reverse){
+      const audible = Math.min(frames, Math.round(available * frames / sourceFrames));
+      const outL = buffer.getChannelData(0);
+      const outR = buffer.getChannelData(1);
+      for (let i = 0; i < audible; i++){
+        outL[i] = phrase.L[audible - 1 - i];
+        outR[i] = phrase.R[audible - 1 - i];
+      }
+    }else{
+      buffer.copyToChannel(phrase.L, 0);
+      buffer.copyToChannel(phrase.R, 1);
+    }
+    return buffer;
+  }
+
+  function toggleLoopPreviewCell(col, row){
+    const key = cellKey(col, row);
+    if (loopPreviewChoices.delete(key)){
+      stopLoopPreviewVoice(key);
+      if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
+      paintLoopPreviewChoice(col, row);
+      return;
+    }
+    const cell = state.cells[col][row];
+    if (!cell.left?.length || !cell.right?.length) return;
+    if (!(loopPreviewSourceOverride(cell) ?? detectLoopPreviewBpm(cell))){
+      toast(`Set Source BPM for ${getCellDisplayName(col, row)} or add a BPM tag to its filename.`);
+      loopSourceBpmEl.focus();
+      return;
+    }
+
+    const first = loopPreviewChoices.size === 0;
+    loopPreviewChoices.add(key);
+    paintLoopPreviewChoice(col, row);
+    if (first){
+      resumeLoopPreview();
+    }else if (loopPreviewRunning && !loopPreviewRestartTimer){
+      startLoopPreviewVoices([key]);
+    }
+  }
+
+  function resumeLoopPreview(){
+    if (!loopTargetFrames()){
+      toast("Set Target BPM between 20 and 400.");
+      updateLoopPreviewButton();
+      return;
+    }
+    stopPlayback();
+    loopPreviewRunning = true;
+    updateLoopPreviewButton();
+    startLoopPreviewVoices(loopPreviewChoices);
+  }
+
+  async function startLoopPreviewVoices(keys){
+    const frames = loopTargetFrames();
+    if (!loopPreviewRunning || !frames) return;
+    const bars = loopBars;
+    let activeFrames = 0;
+    for (const voice of loopPreviewVoices.values()) activeFrames += voice.frames;
+
+    const pending = [];
+    let missingBpm = 0;
+    for (const key of keys){
+      if (loopPreviewVoices.has(key)) continue;
+      const {col, row} = parseCellKey(key);
+      const cell = state.cells[col][row];
+      if (!cell.left?.length || !cell.right?.length) continue;
+      const override = loopPreviewSourceOverride(cell);
+      const sourceBpm = override ?? detectLoopPreviewBpm(cell);
+      if (!sourceBpm){
+        missingBpm++;
+        continue;
+      }
+      if (activeFrames + frames > LOOP_PREVIEW_MAX_FRAMES){
+        toast("Loop preview memory limit reached. Choose fewer loops or bars.");
+        break;
+      }
+      const voice = {
+        left: cell.left, right: cell.right, frames, region: loopPreviewRegion(cell),
+        override, reverse: !!cell.settings.reverse, cellEl: getCellEl(col, row)
+      };
+      activeFrames += frames;
+      loopPreviewVoices.set(key, voice);
+      voice.cellEl?.classList.add("loopQueued");
+      pending.push({key, cell, voice, sourceBpm});
+    }
+    if (missingBpm) toast("Set Source BPM for the chosen loops that have no tempo.");
+    if (!pending.length){
+      if (!loopPreviewVoices.size) stopLoopPreview();
+      return;
+    }
+
+    try{
+      await ensureAudio();
+      const ctx = state.audioCtx;
+      const ready = pending.filter(({key, voice}) => loopPreviewVoices.get(key) === voice);
+      if (!ready.length) return;
+      for (const {cell, voice, sourceBpm} of ready){
+        const sourceFrames = Math.round(240 * bars * SR / sourceBpm);
+        const buffer = makeLoopPreviewBuffer(ctx, voice, sourceFrames);
+        const source = ctx.createBufferSource();
+        const gainNode = ctx.createGain();
+        const panNode = ctx.createStereoPanner();
+        voice.gain = loopPreviewGain(cell);
+        voice.pan = loopPreviewPan(cell);
+        gainNode.gain.value = voice.gain;
+        panNode.pan.value = voice.pan;
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(gainNode).connect(panNode).connect(ctx.destination);
+        Object.assign(voice, { source, gainNode, panNode });
+      }
+
+      // Prepare the whole group before picking its common start time.
+      const barSec = frames / (SR * bars);
+      const readyAt = ctx.currentTime + LOOP_PREVIEW_LEAD_SEC;
+      if (loopPreviewDownbeat == null) loopPreviewDownbeat = readyAt;
+      const barsElapsed = Math.max(0, Math.ceil((readyAt - loopPreviewDownbeat) / barSec));
+      const startAt = loopPreviewDownbeat + barsElapsed * barSec;
+      for (const {key, voice} of ready){
+        voice.source.onended = () => {
+          if (loopPreviewVoices.get(key) !== voice) return;
+          stopLoopPreviewVoice(key);
+          if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
+        };
+        voice.source.start(startAt);
+        const showPlaying = () => {
+          if (loopPreviewVoices.get(key) !== voice) return;
+          const remaining = startAt - ctx.currentTime;
+          if (remaining > 0){
+            voice.indicator = setTimeout(showPlaying, Math.max(20, remaining * 1000));
+            return;
+          }
+          voice.cellEl?.classList.remove("loopQueued");
+          voice.cellEl?.classList.add("loopPlaying", "playing");
+          syncLoopBorderMotion();
+        };
+        showPlaying();
+      }
+    }catch(error){
+      const failed = pending.filter(({key, voice}) => loopPreviewVoices.get(key) === voice);
+      if (!failed.length) return;
+      for (const {key} of failed) stopLoopPreviewVoice(key);
+      if (!loopPreviewVoices.size) stopLoopPreview();
+      console.error(error);
+      toast("Could not start the chosen loop preview.");
+    }
   }
 
   // ====== Playback ======
@@ -17902,6 +18756,8 @@ src.onended = () => {
   const megabreakCancelBtnEl = document.getElementById("megabreakCancelBtn");
   const megabreakCloseBtnEl = document.getElementById("megabreakCloseBtn");
   const megabreakSourceBpmEl = document.getElementById("megabreakSourceBpm");
+  const megabreakTargetBpmEl = document.getElementById("megabreakTargetBpm");
+  const megabreakTargetBpmRowEl = document.getElementById("megabreakTargetBpmRow");
   const megabreakAutoBpmBtnEl = document.getElementById("megabreakAutoBpmBtn");
   const megabreakAutoBpmStatusEl = document.getElementById("megabreakAutoBpmStatus");
   const megabreakBarModeEl = document.getElementById("megabreakBarMode");
@@ -17918,6 +18774,9 @@ src.onended = () => {
   // on Tempera). All eight built-in tracks share this value before pitch scaling.
   // A user-selected custom .canvas is never modified by this setting.
   const MEGABREAK_ORIGINAL_TRACK_TUNING = 644.53125;
+  const MEGABREAK_FIRST_LOOP_NOTE = 36;
+  const MEGABREAK_HELD_NOTE_CHANNEL = 14; // Channel recorded by the reference Tempera canvas.
+  const MEGABREAK_BOTTOM_OCTAVE_PADS = [56, 49, 57, 50, 58, 59, 52, 60, 53, 61, 54, 62];
   const MEGABREAK_PITCH_VARIANTS = [
     {semitones:0, name:"Original", suffix:"Original"},
     {semitones:-5, name:"-5 st", suffix:"Minus05st"},
@@ -17938,6 +18797,7 @@ src.onended = () => {
   let megabreakBpmManuallySet = false;
   let megabreakMatrixTempoPriority = false;
   let megabreakBpmOrigin = "Source BPM";
+  let megabreakBeforeLoop = null;
 
   function megabreakSetSelectionStatus(text){
     if (megabreakSelectionStatusEl) megabreakSelectionStatusEl.textContent = String(text || "");
@@ -17960,7 +18820,7 @@ src.onended = () => {
   function megabreakLoadedMatrixRefs(){
     const count = megabreakLoopCount();
     const refs = getLoadedGridCellRefs(); // Column-major, like Export grid.
-    if (count === 64) return refs;
+    if (megabreakBeforeLoop || count === 64) return refs;
     const firstColumns = refs.filter(ref => ref.col < count / ROWS);
     // Prefer Random 32/16/8's first columns even if older cells remain elsewhere.
     // Exactly N manually filled cells elsewhere in the grid are also supported.
@@ -17998,6 +18858,9 @@ src.onended = () => {
       megabreakNameInputEl.value = megabreakNameInputEl.value.replace(/^TCM_Megabreak_(?:64|32|16|8)x8/, `TCM_Megabreak_${count}x8`);
     }
   }
+  function megabreakHasTargetBpm(barMode){
+    return barMode !== "whole";
+  }
   function megabreakRefreshSelection(){
     const count = megabreakLoopCount();
     const loadedCount = megabreakLoadedMatrixRefs().length;
@@ -18018,6 +18881,9 @@ src.onended = () => {
     if (megabreakBarsPerLoopEl) megabreakBarsPerLoopEl.disabled = megabreakBusy || count === 64;
     if (megabreakBarModeEl) megabreakBarModeEl.disabled = megabreakBusy;
     if (megabreakSourceBpmEl) megabreakSourceBpmEl.disabled = megabreakBusy;
+    const showTarget = megabreakHasTargetBpm(megabreakBarModeEl?.value);
+    if (megabreakTargetBpmRowEl) megabreakTargetBpmRowEl.hidden = !showTarget;
+    if (megabreakTargetBpmEl) megabreakTargetBpmEl.disabled = megabreakBusy || !showTarget;
     if (megabreakAutoBpmBtnEl) megabreakAutoBpmBtnEl.disabled = megabreakBusy || !megabreakMostCommonBpm;
     if (megabreakFilenameBpmEl) megabreakFilenameBpmEl.disabled = megabreakBusy;
     if (megabreakPadShortSamplesEl) megabreakPadShortSamplesEl.disabled = megabreakBusy;
@@ -18036,6 +18902,12 @@ src.onended = () => {
     megabreakSource = "";
     megabreakCanvasFile = null;
     megabreakTemplateMode = "builtin";
+    if (megabreakBeforeLoop){
+      megabreakBarModeEl.value = megabreakBeforeLoop.barMode;
+      megabreakPadShortSamplesEl.checked = megabreakBeforeLoop.padShort;
+      megabreakFilenameBpmEl.checked = megabreakBeforeLoop.filenameBpm;
+      megabreakBeforeLoop = null;
+    }
     if (megabreakFileInputEl) megabreakFileInputEl.value = "";
     if (megabreakCanvasInputEl) megabreakCanvasInputEl.value = "";
   }
@@ -18044,30 +18916,42 @@ src.onended = () => {
     megabreakFiles = [];
     megabreakCanvasFile = null;
     megabreakTemplateMode = "builtin";
+    if (loopPreviewActive){
+      stopPlayback();
+      megabreakBeforeLoop = {
+        barMode:megabreakBarModeEl.value,
+        padShort:megabreakPadShortSamplesEl.checked,
+        filenameBpm:megabreakFilenameBpmEl.checked,
+        chosenCells:new Set(loopPreviewChoices),
+      };
+      megabreakBarModeEl.value = "first";
+      megabreakPadShortSamplesEl.checked = true;
+      megabreakFilenameBpmEl.checked = true;
+    }
     // Default pitch stays Original. Prefer an exact matrix count or the selected
     // Random fill count (32/16/8); otherwise retain the validated 64-loop mode.
     for (const el of megabreakPitchInputs) el.checked = el.value === "0";
-    const initialCount = megabreakPreferredLoopCount();
+    const initialCount = loopPreviewActive ? loopMatrixLayoutCount() : megabreakPreferredLoopCount();
     if (megabreakLoopCountEl) megabreakLoopCountEl.value = String(initialCount);
     megabreakUpdateLayoutUI(true);
+    if (loopPreviewActive) megabreakBarsPerLoopEl.value = String(loopBars);
     megabreakSource = "matrix";
     if (megabreakNameInputEl) megabreakNameInputEl.value = projectName || `TCM_Megabreak_${initialCount}x8_${getDateStamp()}`;
+    if (megabreakTargetBpmEl) megabreakTargetBpmEl.value = loopPreviewActive ? String(validLoopPreviewBpm(loopTargetBpm) ?? "") : "";
     // Matrix Tempo wins on opening. Otherwise Auto BPM can suggest a clear
     // filename consensus; an explicit edit always takes precedence afterward.
     megabreakBpmManuallySet = false;
     megabreakMatrixTempoPriority = false;
     megabreakBpmOrigin = "Source BPM";
-    const matrixTempoBpm = Number(bpmEl?.value);
-    if (tempoModeEl?.checked && Number.isFinite(matrixTempoBpm) && matrixTempoBpm >= 20 && matrixTempoBpm <= 400 && megabreakSourceBpmEl){
+    const matrixTempoBpm = Number(matrixTempo.bpm);
+    if (!loopPreviewActive && tempoModeEl?.checked && Number.isFinite(matrixTempoBpm) && matrixTempoBpm >= 20 && matrixTempoBpm <= 400 && megabreakSourceBpmEl){
       megabreakSourceBpmEl.value = String(matrixTempoBpm);
       megabreakMatrixTempoPriority = true;
       megabreakBpmOrigin = "TCM Matrix Tempo";
     }
     megabreakUpdateAutoBpm();
     megabreakSetProgress("");
-    megabreakSetSelectionStatus(megabreakLoadedMatrixRefs().length === initialCount
-      ? `${initialCount} matrix cells selected (raw buffers, column/row order).`
-      : `Load ${initialCount} matrix cells or choose ${initialCount} loop files.`);
+    megabreakSetSelectionStatus(megabreakMatrixStatus());
     megabreakUpdateCanvasStatus();
     megabreakRefreshSelection();
     try{ disableNativeTooltips(); }catch(_e){ try{ disableNativeTitleTooltips(); }catch(__){} }
@@ -18076,15 +18960,22 @@ src.onended = () => {
     try{ megabreakNameInputEl?.focus({preventScroll:true}); }catch(_e){}
   }
 
+  function megabreakMatrixStatus(){
+    const count = megabreakLoopCount();
+    const loaded = megabreakLoadedMatrixRefs().length;
+    if (loaded !== count) return `${loaded}/${count} matrix cells loaded. Use exactly ${count} cells or choose loop files.`;
+    const chosen = megabreakBeforeLoop?.chosenCells.size;
+    if (chosen) return `${count} matrix cells selected. ${chosen} chosen loops will be held in the built-in canvas.`;
+    return `${count} matrix cells selected. ${megabreakBeforeLoop ? "Loop settings and stereo mix applied." : "Cell Volume and Pan applied."}`;
+  }
+
   megabreakLoopCountEl?.addEventListener("change", () => {
     if (megabreakBusy) return;
     const count = megabreakLoopCount();
     megabreakUpdateLayoutUI(true);
     megabreakSource = megabreakLoadedMatrixRefs().length === count ? "matrix"
       : (megabreakFiles.length === count ? "files" : "matrix");
-    megabreakSetSelectionStatus(megabreakSource === "matrix" && megabreakLoadedMatrixRefs().length === count
-      ? `${count} matrix cells selected (column/row order).`
-      : megabreakSource === "files" ? `${count} loop files selected.` : `Load ${count} matrix cells or choose ${count} loop files.`);
+    megabreakSetSelectionStatus(megabreakSource === "files" ? `${count} loop files selected.` : megabreakMatrixStatus());
     megabreakUpdateAutoBpm();
     megabreakRefreshSelection();
   });
@@ -18129,7 +19020,7 @@ src.onended = () => {
       const count = megabreakLoopCount();
       if (megabreakBusy || megabreakLoadedMatrixRefs().length !== count) return;
       megabreakSource = "matrix";
-      megabreakSetSelectionStatus(`${count} matrix cells selected in columns 1-${count / ROWS}. Inspector effects are not rendered.`);
+      megabreakSetSelectionStatus(megabreakMatrixStatus());
       megabreakSetProgress("");
       megabreakUpdateAutoBpm();
       megabreakRefreshSelection();
@@ -18247,10 +19138,14 @@ src.onended = () => {
     if (megabreakSource === "matrix"){
       const refs = megabreakLoadedMatrixRefs();
       if (refs.length === megabreakLoopCount()){
-        return refs.map(ref => String(ref.cell.fileName || ref.cell.name || `Cell_${ref.col+1}_${ref.row+1}`));
+        return megabreakMatrixNames(refs, !!megabreakBeforeLoop);
       }
     }
     return [];
+  }
+  function megabreakMatrixNames(refs, useLoopSettings){
+    return refs.map(({cell, col, row}) => String(
+      (useLoopSettings ? loopPreviewFileName(cell) : cell.fileName || cell.name) || `Cell_${col+1}_${row+1}`));
   }
   function megabreakUpdateAutoBpm(){
     const filenameEnabled = !!megabreakFilenameBpmEl?.checked;
@@ -18266,7 +19161,7 @@ src.onended = () => {
     if (wholeFile) megabreakAutoBpmStatusEl.textContent = "Whole file does not need bar BPM detection.";
     else if (!filenameEnabled) megabreakAutoBpmStatusEl.textContent = "Enable BPM from filename to use Auto BPM.";
     else if (names.length !== megabreakLoopCount()) megabreakAutoBpmStatusEl.textContent = `Select ${megabreakLoopCount()} loops to detect the most common BPM.`;
-    else if (!megabreakMostCommonBpm) megabreakAutoBpmStatusEl.textContent = "No clear common BPM in filenames; use Source BPM.";
+    else if (!megabreakMostCommonBpm) megabreakAutoBpmStatusEl.textContent = "No common BPM. Each loop uses its detected BPM or Source BPM.";
     else {
       const suggestion = `Most common: ${megabreakMostCommonBpm.bpm} BPM (${megabreakMostCommonBpm.count}/${megabreakLoopCount()} filenames).`;
       megabreakAutoBpmStatusEl.textContent = suggestion + (megabreakBpmManuallySet
@@ -18289,10 +19184,14 @@ src.onended = () => {
     megabreakUpdateAutoBpm();
   });
   megabreakFilenameBpmEl?.addEventListener("change", megabreakUpdateAutoBpm);
-  megabreakBarModeEl?.addEventListener("change", megabreakUpdateAutoBpm);
+  megabreakBarModeEl?.addEventListener("change", () => {
+    megabreakUpdateAutoBpm();
+    megabreakRefreshSelection();
+  });
 
-  function megabreakBarSourceInfo(name, len, baseBpm, autoFilenameBpm, barMode, padShortSamples, bareCounts){
-    const detected = autoFilenameBpm && barMode !== "whole" ? megabreakBpmFromName(name, baseBpm, bareCounts) : null;
+  function megabreakBarSourceInfo(name, len, baseBpm, autoFilenameBpm, barMode, padShortSamples, bareCounts, sourceOverride = null){
+    const detected = sourceOverride !== null ? {bpm:sourceOverride, source:"cell Source BPM"}
+      : (autoFilenameBpm && barMode !== "whole" ? megabreakBpmFromName(name, baseBpm, bareCounts) : null);
     const bpm = detected?.bpm || baseBpm;
     const bpmSource = detected?.source || "Source BPM";
     const framesPerBar = barMode === "whole" ? len : Math.round((60 / bpm) * 4 * SR);
@@ -18343,10 +19242,176 @@ src.onended = () => {
       R: resampleToLength(right.subarray(start, end), FIXED_CELL_FRAMES)
     };
   }
-  function megabreakExtractPreparedPhrase(left, right, len, info, phraseIndex, barsPerLoop, targetFrames, padShortSamples, barMode){
+  // WSOLA: move overlapping stereo windows to change duration, while each
+  // window plays at its original sample spacing. Choose one offset for both
+  // channels so their phase relationship survives the stretch.
+  function megabreakStretchStereo(left, right, start, inputFrames, audioFrames, outputFrames, completePhrase){
+    const hop = 960;       // 20 ms at 48 kHz
+    const radius = 576;    // search up to 12 ms from the tempo grid
+    const window = 2 * hop;
+    const end = start + inputFrames;
+    const inputL = left.subarray(start, end);
+    const inputR = right.subarray(start, end);
+    // Only copy the end of the phrase to make room for the overlap context.
+    // The following bar supplies context, or the start of this phrase at EOF.
+    const tailStart = Math.max(0, inputFrames - window - 2 * radius);
+    const tailFrames = inputFrames - tailStart;
+    const tailL = new Float32Array(tailFrames + window);
+    const tailR = new Float32Array(tailFrames + window);
+    tailL.set(inputL.subarray(tailStart));
+    tailR.set(inputR.subarray(tailStart));
+    if (completePhrase){
+      const contextEnd = Math.min(end + window, left.length, right.length);
+      const following = contextEnd - end;
+      tailL.set(left.subarray(end, contextEnd), tailFrames);
+      tailR.set(right.subarray(end, contextEnd), tailFrames);
+      tailL.set(left.subarray(start, start + window - following), tailFrames + following);
+      tailR.set(right.subarray(start, start + window - following), tailFrames + following);
+    }
+    const outL = new Float32Array(outputFrames);
+    const outR = new Float32Array(outputFrames);
+    const initialFrames = Math.min(window, audioFrames);
+    outL.set((inputFrames < window ? tailL : inputL).subarray(0, initialFrames));
+    outR.set((inputFrames < window ? tailR : inputR).subarray(0, initialFrames));
+
+    for (let dest = hop; dest < audioFrames; dest += hop){
+      const overlap = Math.min(hop, audioFrames - dest);
+      const expected = Math.min(inputFrames - 1, Math.round(dest * inputFrames / audioFrames));
+      const first = Math.max(0, expected - radius);
+      const last = Math.min(inputFrames - 1, expected + radius);
+      const useTail = last + window > inputFrames;
+      const grainL = useTail ? tailL : inputL;
+      const grainR = useTail ? tailR : inputR;
+      const origin = useTail ? tailStart : 0;
+      let refEnergy = 0;
+      for (let j = 0; j < overlap; j += 8){
+        const l = outL[dest+j], r = outR[dest+j];
+        refEnergy += l*l + r*r;
+      }
+
+      let offset = expected;
+      if (refEnergy > 1e-10){
+        const scoreAt = pos => {
+          let dot = 0, energy = 0;
+          for (let j = 0; j < overlap; j += 8){
+            const l = grainL[pos-origin+j], r = grainR[pos-origin+j];
+            dot += l*outL[dest+j] + r*outR[dest+j];
+            energy += l*l + r*r;
+          }
+          // Prefer the tempo grid when several offsets align equally well.
+          return (energy > 1e-10 ? dot / Math.sqrt(energy * refEnergy) : -1)
+            - 0.08 * Math.abs(pos - expected) / radius;
+        };
+        let best = scoreAt(expected);
+        for (let pos = first; pos <= last; pos += 8){
+          const score = scoreAt(pos);
+          if (score > best){ best = score; offset = pos; }
+        }
+        const coarse = offset;
+        for (let pos = Math.max(first, coarse - 7); pos <= Math.min(last, coarse + 7); pos++){
+          const score = scoreAt(pos);
+          if (score > best){ best = score; offset = pos; }
+        }
+      }
+
+      const grainStart = offset - origin;
+      for (let j = 0; j < overlap; j++){
+        const mix = j / hop;
+        outL[dest+j] = lerp(outL[dest+j], grainL[grainStart+j], mix);
+        outR[dest+j] = lerp(outR[dest+j], grainR[grainStart+j], mix);
+      }
+      const tail = Math.min(window, audioFrames - dest);
+      outL.set(grainL.subarray(grainStart+hop, grainStart+tail), dest+overlap);
+      outR.set(grainR.subarray(grainStart+hop, grainStart+tail), dest+overlap);
+    }
+    return { L:outL, R:outR };
+  }
+
+  function megabreakStretchPhrase(left, right, start, available, sourceFrames, stretchFrames){
+    const completePhrase = available >= sourceFrames;
+    const audioFrames = completePhrase ? stretchFrames : Math.min(stretchFrames, Math.round(available * stretchFrames / sourceFrames));
+    const phrase = megabreakStretchStereo(left, right, start, available, audioFrames, stretchFrames, completePhrase);
+    if (!completePhrase) return phrase;
+
+    // Smooth only a pronounced end-to-start step, over the final 2 ms of the
+    // whole loop. There are no fades at the eight internal slice boundaries.
+    let peak = 0;
+    for (let i = 0; i < stretchFrames; i++) peak = Math.max(peak, Math.abs(phrase.L[i]), Math.abs(phrase.R[i]));
+    const stepL = phrase.L[0] - phrase.L[stretchFrames-1];
+    const stepR = phrase.R[0] - phrase.R[stretchFrames-1];
+    if (Math.max(Math.abs(stepL), Math.abs(stepR)) > peak * 0.02){
+      const length = 96;
+      for (let i = 0; i < length; i++){
+        const mix = 0.5 - 0.5 * Math.cos(Math.PI * i / (length - 1));
+        const frame = stretchFrames - length + i;
+        phrase.L[frame] += stepL * mix;
+        phrase.R[frame] += stepR * mix;
+      }
+    }
+    return phrase;
+  }
+
+  // Shorter slots need band-limited packing so high percussion frequencies
+  // don't fold into the audible range. Reuse the filter for the whole export.
+  function megabreakPackingFilter(inputFrames, outputFrames){
+    if (inputFrames <= outputFrames) return null;
+    const ratio = (inputFrames - 1) / (outputFrames - 1);
+    const cutoff = 0.94 / ratio;
+    const radius = Math.ceil(12 * ratio);
+    const phases = 128;
+    const taps = 2 * radius + 1;
+    const weights = new Float32Array(phases * taps);
+    for (let phase = 0; phase < phases; phase++){
+      let total = 0;
+      const base = phase * taps;
+      const fraction = phase / phases;
+      for (let tap = 0; tap < taps; tap++){
+        const distance = tap - radius - fraction;
+        if (Math.abs(distance) >= radius) continue;
+        const x = Math.PI * cutoff * distance;
+        const sinc = x === 0 ? 1 : Math.sin(x) / x;
+        const window = 0.5 + 0.5 * Math.cos(Math.PI * distance / radius);
+        const weight = cutoff * sinc * window;
+        weights[base+tap] = weight;
+        total += weight;
+      }
+      for (let tap = 0; tap < taps; tap++) weights[base+tap] /= total;
+    }
+    return { ratio, radius, phases, taps, weights, inputFrames };
+  }
+
+  function megabreakPackTargetPhrase(phrase, frames, filter){
+    if (!filter) return {
+      L:resampleToLength(phrase.L, frames),
+      R:resampleToLength(phrase.R, frames)
+    };
+
+    const { ratio, radius, phases, taps, weights, inputFrames } = filter;
+    const last = inputFrames - 1;
+    const L = new Float32Array(frames), R = new Float32Array(frames);
+    for (let frame = 0; frame < frames; frame++){
+      const position = frame * ratio;
+      const center = Math.floor(position);
+      const phase = ((position - center) * phases) | 0;
+      const base = phase * taps;
+      const start = center - radius;
+      let l = 0, r = 0;
+      for (let tap = 0; tap < taps; tap++){
+        const source = Math.max(0, Math.min(last, start + tap));
+        const weight = weights[base+tap];
+        l += (phrase.L[source] ?? 0) * weight;
+        r += (phrase.R[source] ?? 0) * weight;
+      }
+      L[frame] = l;
+      R[frame] = r;
+    }
+    return { L, R };
+  }
+
+  function megabreakExtractPreparedPhrase(left, right, len, info, phraseIndex, barsPerLoop, targetFrames, padShortSamples, barMode, stretchFrames = 0, packingFilter = null){
     // Retain the legacy 64/1 path outside the opt-in All bars + padding mode.
     const padAllBars = barMode === "all" && padShortSamples;
-    if (targetFrames === FIXED_CELL_FRAMES && barsPerLoop === 1 && !padAllBars) return megabreakExtractPreparedBar(left, right, len, info, phraseIndex);
+    if (!stretchFrames && targetFrames === FIXED_CELL_FRAMES && barsPerLoop === 1 && !padAllBars) return megabreakExtractPreparedBar(left, right, len, info, phraseIndex);
     const phraseFrames = barMode === "whole" ? len : info.framesPerBar * barsPerLoop;
     const start = barMode === "whole" ? 0 : phraseIndex * phraseFrames;
     const end = Math.min(len, start + phraseFrames);
@@ -18358,7 +19423,13 @@ src.onended = () => {
     if ((!padAllBars && available < 16) || (short && !padShortSamples)){
       throw new Error(`Source loop has no complete ${barsPerLoop}-bar phrase ${phraseIndex+1}; enable Pad short samples to add silence.`);
     }
+    // Per-bar rounding can differ from whole-phrase rounding at the same BPM.
+    if (stretchFrames && Math.abs(stretchFrames - phraseFrames) > Math.floor(barsPerLoop / 2)){
+      const stretched = megabreakStretchPhrase(left, right, start, available, phraseFrames, stretchFrames);
+      return megabreakPackTargetPhrase(stretched, targetFrames, packingFilter);
+    }
     const srcL = left.subarray(start, end), srcR = right.subarray(start, end);
+    if (packingFilter) return megabreakPackTargetPhrase({ L:srcL, R:srcR }, targetFrames, packingFilter);
     return (short && padShortSamples)
       ? { L:megabreakResamplePaddedOneShot(srcL, phraseFrames, targetFrames), R:megabreakResamplePaddedOneShot(srcR, phraseFrames, targetFrames) }
       : { L:resampleToLength(srcL, targetFrames), R:resampleToLength(srcR, targetFrames) };
@@ -18376,9 +19447,58 @@ src.onended = () => {
       tracks[t].R.set(preparedBar.R.subarray(srcStart, srcStart + slotFrames), dstStart);
     }
   }
-  // Use a known working Tempera canvas to provide modulation setup. No enum guessing.
-  // This function changes only track audio and track names; every other parameter survives.
-  async function megabreakBuildConfiguredCanvasFiles(tracks, baseCanvas, barIndex, canvasBpm, builtIn, loopCount=64, barsPerLoop=1){
+
+  function megabreakMixMatrixPhrase(phrase, pan, gain, reverseFrames){
+    const {L, R} = phrase;
+    if (reverseFrames > 1){
+      L.subarray(0, reverseFrames).reverse();
+      R.subarray(0, reverseFrames).reverse();
+    }
+    if (pan === 0 && gain === 1) return;
+
+    // Match StereoPannerNode for stereo input. Preserve headroom when
+    // both source channels are steered towards the same output channel.
+    const angle = (pan < 0 ? 1 + pan : pan) * Math.PI / 2;
+    const cosine = Math.cos(angle), sine = Math.sin(angle);
+    const leftGain = pan > 0 ? cosine : 1;
+    const rightGain = pan < 0 ? sine : 1;
+    const leftFromRight = pan < 0 ? cosine : 0;
+    const rightFromLeft = pan > 0 ? sine : 0;
+    let peak = 1;
+    for (let i=0; i<L.length; i++){
+      const left = L[i], right = R[i];
+      L[i] = gain * (left * leftGain + right * leftFromRight);
+      R[i] = gain * (right * rightGain + left * rightFromLeft);
+      peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+    }
+    if (peak > 1){
+      for (let i=0; i<L.length; i++){
+        L[i] /= peak;
+        R[i] /= peak;
+      }
+    }
+  }
+  function megabreakWriteHeldNotes(params, loopIndexes){
+    if (!loopIndexes.length) return params;
+    const padOrder = Array.from({length:48}, (_, note) =>
+      MEGABREAK_BOTTOM_OCTAVE_PADS[note % 12] - Math.floor(note / 12) * 16);
+    padOrder.push(15); // High C at the end of the top white-key row.
+    const keyboardPads = new Set(padOrder);
+    // The full 64-loop layout also addresses notes above the on-device keyboard.
+    // Store these in slots without a dedicated overlay note.
+    for (let pad=0; pad<64; pad++){
+      if (!keyboardPads.has(pad)) padOrder.push(pad);
+    }
+    const heldNotes = new Map(loopIndexes.map(index => [padOrder[index], MEGABREAK_FIRST_LOOP_NOTE + index]));
+    return params.replace(/^heldNote(Number|Channel)(\d+):.*$/gm, (line, field, slot) => {
+      const note = heldNotes.get(Number(slot));
+      const value = note == null ? -1 : (field === "Number" ? note : MEGABREAK_HELD_NOTE_CHANNEL);
+      return `heldNote${field}${slot}:${value}`;
+    });
+  }
+
+  // Use the built-in canvas for known modulation and keyboard settings.
+  async function megabreakBuildConfiguredCanvasFiles(tracks, baseCanvas, barIndex, canvasBpm, builtIn, loopCount=64, barsPerLoop=1, heldLoopIndexes=[]){
     const dec = new TextDecoder();
     const enc = new TextEncoder();
     const raw = dec.decode(baseCanvas.paramsEntry.data);
@@ -18396,6 +19516,9 @@ src.onended = () => {
       // This changes only the built-in keyboard layout, not external MIDI Keytrack.
       if (!/^touchgridTranspose:.*$/m.test(params)) throw new Error("Built-in Megabreak preset is missing the keyboard Base note.");
       params = params.replace(/^touchgridTranspose:.*$/m, "touchgridTranspose:-12");
+      // Overlay Keyboard > Canvas: persist notes the player holds when saving.
+      params = params.replace(/^saveHeldNotes:[01]$/m, "saveHeldNotes:1");
+      params = megabreakWriteHeldNotes(params, heldLoopIndexes);
       // Normalize all eight tracks from one exact nominal tuning. The source
       // preset carries tiny per-track differences which become 0.01 BPM after
       // semitone scaling. Preserve all other canvas and emitter parameters.
@@ -18511,17 +19634,34 @@ src.onended = () => {
       megabreakSetProgress("Enter a valid Source BPM between 20 and 400.");
       return;
     }
+    const useTargetField = megabreakHasTargetBpm(barMode);
+    const targetValue = useTargetField ? megabreakTargetBpmEl.value.trim() : "";
+    const targetBpm = targetValue ? Number(targetValue) : null;
+    if (useTargetField && (megabreakTargetBpmEl.validity.badInput ||
+        (targetBpm !== null && (!Number.isFinite(targetBpm) || targetBpm < 20 || targetBpm > 400)))){
+      megabreakSetProgress("Enter a Target BPM between 20 and 400, or leave it blank.");
+      return;
+    }
+    const stretchFrames = targetBpm === null ? 0 : Math.round(240 * SR * barsPerLoop / targetBpm);
+    const packingFilter = megabreakPackingFilter(stretchFrames, preparedFrames);
     const autoFilenameBpm = !!megabreakFilenameBpmEl?.checked;
+    const useLoopSettings = mode === "matrix" && !!megabreakBeforeLoop;
     // Name-only consensus; no file reads and no additional audio decoding.
     const sourceNames = mode === "files"
       ? inputFiles.map((file, i) => String(file?.name || `Loop_${i+1}`))
-      : refs.map(ref => String(ref.cell.fileName || ref.cell.name || `Cell_${ref.col+1}_${ref.row+1}`));
+      : megabreakMatrixNames(refs, useLoopSettings);
     const bareBpmCounts = autoFilenameBpm && barMode !== "whole" ? megabreakRepeatedBareBpms(sourceNames) : null;
     const exportMostCommon = autoFilenameBpm && barMode !== "whole" ? megabreakMostCommonFilenameBpm(sourceNames) : null;
     const sourceBpmOrigin = megabreakBpmOrigin;
     const padShortSamples = !!megabreakPadShortSamplesEl?.checked && barMode !== "whole";
     const padAllBars = barMode === "all" && padShortSamples;
     const templateMode = megabreakTemplateMode;
+    const heldLoopIndexes = [];
+    if (useLoopSettings && templateMode === "builtin"){
+      refs.forEach(({col, row}, index) => {
+        if (megabreakBeforeLoop.chosenCells.has(cellKey(col, row))) heldLoopIndexes.push(index);
+      });
+    }
     const pitchVariants = templateMode === "builtin" ? megabreakSelectedPitchVariants() : [MEGABREAK_PITCH_VARIANTS[0]];
     if (!pitchVariants.length){
       megabreakSetProgress("Select at least one pitch variant.");
@@ -18549,6 +19689,7 @@ src.onended = () => {
 
       for (let i=0;i<loopCount;i++){
         let left, right, name;
+        let pan = 0, gain = 1, reverse = false, sourceOverride = null;
         if (mode === "files"){
           const file = inputFiles[i];
           name = String(file?.name || `Loop_${i+1}`);
@@ -18561,10 +19702,20 @@ src.onended = () => {
             throw new Error(`Cannot decode loop ${i+1} (${name}): ${e?.message || e}`);
           }
         }else{
-          const ref = refs[i];
-          left = ref.cell.left;
-          right = ref.cell.right;
-          name = String(ref.cell.fileName || ref.cell.name || `Cell_${ref.col+1}_${ref.row+1}`);
+          const cell = refs[i].cell;
+          left = cell.left;
+          right = cell.right;
+          name = sourceNames[i];
+          pan = loopPreviewPan(cell);
+          gain = clamp(cell.settings.gain, 0, 2);
+          if (useLoopSettings){
+            const {start, length} = loopPreviewRegion(cell);
+            left = left.subarray(start, start + length);
+            right = right.subarray(start, start + length);
+            if (cell.settings.mute) gain = 0;
+            reverse = !!cell.settings.reverse;
+            if (barMode !== "whole") sourceOverride = loopPreviewSourceOverride(cell);
+          }
         }
         const len = Math.min(left?.length || 0, right?.length || 0);
         if (len < 16) throw new Error(`Loop ${i+1} (${name}) has too little audio.`);
@@ -18572,7 +19723,7 @@ src.onended = () => {
         // Direct-file, 64/32-loop and other-browser limits retain their original path.
         const wholeFileLimit = megabreakMatrixSourceLimitSec(mode, loopCount);
         if (len > SR * wholeFileLimit && (mode !== "matrix" || barMode === "whole")) throw new Error(`Loop ${i+1} (${name}) exceeds the ${wholeFileLimit}-second source limit.`);
-        const info = megabreakBarSourceInfo(name, len, sourceBpm, autoFilenameBpm, barMode, padShortSamples, bareBpmCounts);
+        const info = megabreakBarSourceInfo(name, len, sourceBpm, autoFilenameBpm, barMode, padShortSamples, bareBpmCounts, sourceOverride);
         const phraseFrames = barMode === "whole" ? len : info.framesPerBar * barsPerLoop;
         const phrasePadded = loopCount < 64 && barMode !== "whole"
           ? padShortSamples && len < phraseFrames * 0.98 : info.padded;
@@ -18618,7 +19769,16 @@ src.onended = () => {
         for (let set=0;set<trackSets.length;set++){
           const barIndex = barMode === "all" ? set
             : (barMode === "random" ? Math.floor(Math.random() * availablePhrases) : 0);
-          const prepared = megabreakExtractPreparedPhrase(left, right, len, info, barIndex, barsPerLoop, preparedFrames, padShortSamples, barMode);
+          if (stretchFrames){
+            megabreakSetProgress(`Preparing loop ${i+1}/${loopCount} at ${targetBpm} BPM (set ${set+1}/${trackSets.length})...`);
+            await new Promise(resolve => setTimeout(resolve, 0));
+          }
+          const prepared = megabreakExtractPreparedPhrase(left, right, len, info, barIndex, barsPerLoop, preparedFrames, padShortSamples, barMode, stretchFrames, packingFilter);
+          if (mode === "matrix"){
+            const audible = Math.max(0, Math.min(phraseFrames, len - barIndex * phraseFrames));
+            const reverseFrames = reverse ? Math.round(preparedFrames * audible / phraseFrames) : 0;
+            megabreakMixMatrixPhrase(prepared, pan, gain, reverseFrames);
+          }
           megabreakAssignBarToTracks(trackSets[set], prepared, i, slotFrames);
           const segmentLabel = loopCount === 64
             ? `bar ${barIndex+1}/${info.fullBars}`
@@ -18650,7 +19810,8 @@ src.onended = () => {
       }
       // One global clock cannot simultaneously restore the original speed/pitch of mixed-BPM loops.
       const validFallbackBpm = Number.isFinite(sourceBpm) && sourceBpm >= 20 && sourceBpm <= 400 ? sourceBpm : 120;
-      const canvasBpm = !mixedSourceBpm && commonSourceBpm != null ? commonSourceBpm : validFallbackBpm;
+      const canvasBpm = targetBpm ?? (!mixedSourceBpm && commonSourceBpm != null ? commonSourceBpm : validFallbackBpm);
+      const trackBaseBpm = 240 * SR * barsPerLoop / preparedFrames;
       const templateDescription = templateMode === "builtin" ? "the built-in Tempera Megabreak preset"
         : (preparedCanvasFile ? preparedCanvasFile.name : "none");
       const files = [];
@@ -18661,13 +19822,23 @@ src.onended = () => {
         "Every output track: 524288 frames (10.922667 s), 48000 Hz, stereo.",
         `Every keyed loop position: ${slotFrames} frames (${(slotFrames/SR).toFixed(6)} s).`,
         `Each selected phrase: ${preparedFrames} frames (${(preparedFrames/SR).toFixed(6)} s); ${barsPerLoop} bar(s), 8 equal slices.`,
-        `Effective track Base tempo for Original: ${(175.78125 * (loopCount / 64) * barsPerLoop).toFixed(5)} BPM. Configured canvas clock: ${baseCanvas ? canvasBpm : "not exported"} BPM.`,
-        templateMode === "builtin" ? "Built-in canvas clock follows Source BPM; Base tempo follows loop count / bars. Pitch variants modify only track tuning." : "",
-        "Speed resampling changes pitch; no pitch-preserving timestretch is applied.",
+        `Effective track Base tempo for Original: ${trackBaseBpm.toFixed(5)} BPM. Configured canvas clock: ${baseCanvas ? canvasBpm : "not exported"} BPM.`,
+        templateMode === "builtin" ? `Built-in canvas clock follows ${stretchFrames ? "Target BPM" : "Source BPM"}; Base tempo follows loop count / bars. Pitch variants modify only track tuning.` : "",
+        stretchFrames
+          ? `Pitch-preserving time-stretch: each selected ${barsPerLoop}-bar phrase is prepared at ${targetBpm} BPM (${stretchFrames} frames) before packing.`
+          : "Speed resampling changes pitch; no pitch-preserving timestretch is applied.",
         "No micro-fades between slices (for continuous grain/loop scanning).",
+        ...(stretchFrames && templateMode !== "builtin"
+          ? [`For playback, set the Tempera clock to ${targetBpm} BPM and Base tempo to about ${trackBaseBpm.toFixed(2)} BPM on all eight tracks.`]
+          : []),
         "Auto bar assumes loops start precisely at a bar boundary; it does not detect transients.",
         "One-shots (when enabled) play from the start of the bar, once; remaining time is silence, never repeated audio.",
-        `Source: ${mode === "files" ? "selected audio files in natural order" : "raw buffers of loaded matrix cells in column-major order"}`,
+        `Source: ${mode === "files" ? "selected audio files in natural order" : "loaded matrix cells in column-major order"}`,
+        ...(mode === "matrix" ? ["Cell Volume and Pan are rendered into the stereo tracks.",
+          ...(useLoopSettings ? ["Loop mode also applies cell Source BPM, selection, Mute and Reverse."] : [])] : []),
+        ...(heldLoopIndexes.length ? [
+          `Held loops on canvas load: ${heldLoopIndexes.map(index => index+1).join(", ")}.`
+        ] : []),
         `Bar selection: ${barMode}; Source BPM fallback: ${sourceBpm}; read BPM from filename: ${autoFilenameBpm ? "yes" : "no"}`,
         `Source BPM selection: ${sourceBpmOrigin}; most common filename BPM: ${exportMostCommon ? `${exportMostCommon.bpm} BPM (${exportMostCommon.count}/${loopCount})` : "not clearly detected"}.`,
         "TCM Matrix Tempo has priority when enabled; otherwise Auto BPM uses a clear filename consensus. Source BPM remains manually editable.",
@@ -18677,7 +19848,8 @@ src.onended = () => {
         `Exported sets: ${trackSets.length}${barMode === "all" ? (padAllBars ? " (longest source; missing audio is silence, max 4)" : " (common bar positions, max 4)") : ""}.`,
         padAllBars ? "Partial final phrases are silence-padded; tiny rounding tails (up to 2%) do not add sets. Audio beyond the four-set limit is not exported."
           : partialTailCount ? `WARNING: ${partialTailCount} source(s) have more than 5% leftover audio after complete bar(s); their tails are not used.` : "Source durations align to bar boundaries within 5%.",
-        mixedSourceBpm ? `WARNING: Mixed source BPMs found; canvas uses ${canvasBpm} BPM. A single track tempo cannot restore every source's original pitch.` : "All loops use a common source BPM.",
+        stretchFrames ? `All selected phrases are prepared at Target BPM ${targetBpm}; see the mapping for individual source tempos.`
+          : (mixedSourceBpm ? `WARNING: Mixed source BPMs found; canvas uses ${canvasBpm} BPM. A single track tempo cannot restore every source's original pitch.` : "All loops use a common source BPM."),
         "", baseCanvas
           ? (templateMode === "builtin" ? `Built-in Megabreak preset: Original, Stutter and Bounce emitters, 10 modulators, macros, effects and mute states retained. Canvas BPM: ${canvasBpm}; Original Base tempo ~${(175.78125*(loopCount/64)*barsPerLoop).toFixed(2)} BPM.`
               : `Canvas settings reused unchanged from ${templateDescription}; only audio and track names are replaced.`)
@@ -18694,7 +19866,7 @@ src.onended = () => {
       const barModeName = ({first:"FirstBar", random:"RandomBar", all:"AllBars", whole:"WholeFile"})[barMode] || "FirstBar";
       const bpmName = Number(canvasBpm.toFixed(2)).toString().replace(".", "p");
       const phraseSuffix = loopCount < 64 ? `${new RegExp(`(?:^|_)${loopCount}x8(?:_|$)`).test(zipName) ? "" : `_${loopCount}Loops`}_${barsPerLoop}Bar${barsPerLoop === 1 ? "" : "s"}` : "";
-      const exportName = `${zipName}${phraseSuffix}_${barModeName}_${mixedSourceBpm ? "MixedBPM_" : ""}${bpmName}BPM`;
+      const exportName = `${zipName}${phraseSuffix}_${barModeName}_${stretchFrames ? "Target_" : (mixedSourceBpm ? "MixedBPM_" : "")}${bpmName}BPM`;
       const pitchFileSuffix = v => templateMode === "builtin" && (pitchVariants.length > 1 || v.semitones !== 0) ? `_${v.suffix}` : "";
       const bundleSuffix = templateMode === "builtin" ? (pitchVariants.length > 1 ? "_PitchVariants" : pitchFileSuffix(pitchVariants[0])) : "";
       const bundleName = `${exportName}${bundleSuffix}`;
@@ -18703,7 +19875,7 @@ src.onended = () => {
         if (baseCanvas){
           // Build FLAC mipmaps once per bar set; each variant reuses exactly the
           // same encoded audio and changes only eight BPM-mode tuning values.
-          const canvasFiles = await megabreakBuildConfiguredCanvasFiles(trackSets[set], baseCanvas, set, canvasBpm, templateMode === "builtin", loopCount, barsPerLoop);
+          const canvasFiles = await megabreakBuildConfiguredCanvasFiles(trackSets[set], baseCanvas, set, canvasBpm, templateMode === "builtin", loopCount, barsPerLoop, heldLoopIndexes);
           for (const variant of pitchVariants){
             megabreakSetProgress(`Packaging ${variant.name} canvas for bar set ${set+1}/${trackSets.length}...`);
             const pitched = templateMode === "builtin" ? megabreakCanvasFilesWithPitch(canvasFiles, variant.semitones) : canvasFiles;
@@ -19017,9 +20189,10 @@ topFolders: computeTopFoldersFromState(),
         cellNames: Array.from({length: COLS}, (_, c) => Array.from({length: ROWS}, (_, r) => (state.cellNames?.[c]?.[r] || `C${r+1}`))),
         tempo: {
           tempoMode: !!(tempoModeEl && tempoModeEl.checked),
-          bpm: Number(bpmEl?.value || 120),
-          beatsPerCell: Number(barsPerCellEl?.value || 1),
+          bpm: Number(matrixTempo.bpm || 120),
+          beatsPerCell: Number(matrixTempo.beats || 1),
         },
+        loop: snapshotLoopSettings(!templateOnly),
         options: {
           nameTemplate: String(nameTemplateEl?.value || ""),
         },
@@ -19111,6 +20284,10 @@ topFolders: computeTopFoldersFromState(),
             const r = Number(cellP.row || 0);
             const emb = (embeddedCellMap[c] && embeddedCellMap[c][r]) ? embeddedCellMap[c][r] : null;
             if (!emb) continue;
+            const sourceBpm = loopPreviewSourceOverride(state.cells[c][r]);
+            if (sourceBpm !== null){
+              cellP.settings.loopSourceBpm = { name:emb.fileName, bpm:sourceBpm };
+            }
             cellP.fileName = emb.fileName;
             cellP.relPath = emb.zipPath; // already includes folder
             cellP.origin = { type: "embedded", fileName: emb.fileName, relPath: emb.zipPath };
@@ -20279,7 +21456,14 @@ const _flacCrc8Table = (() => {
   exportGridBtn && exportGridBtn.addEventListener("click", () => { exportGridWav(); });
   exportMegabreakBtn && exportMegabreakBtn.addEventListener("click", () => { openMegabreakOverlay(); });
   exportWTBtn && exportWTBtn.addEventListener("click", () => { exportMatrixWavetable(); });
-stopBtn.addEventListener("click", () => stopPlayback());
+  function togglePlayback(){
+    if (loopPreviewActive && loopPreviewChoices.size && !loopPreviewRunning){
+      resumeLoopPreview();
+    }else{
+      stopPlayback();
+    }
+  }
+  stopBtn.addEventListener("click", togglePlayback);
 
 
   function openHelp(opts){
@@ -21558,9 +22742,7 @@ function indexFiles(files){
 
     // Apply global timing controls if present
     if (preset.tempo && typeof preset.tempo === "object"){
-      if (typeof preset.tempo.tempoMode === "boolean") tempoModeEl.checked = preset.tempo.tempoMode;
-      if (typeof preset.tempo.bpm === "number") bpmEl.value = String(preset.tempo.bpm);
-      if (typeof preset.tempo.beatsPerCell === "number") setMatrixBeatsPerCell(preset.tempo.beatsPerCell);
+      restoreMatrixTempo(preset.tempo);
       onTimingChanged();
     }
 
@@ -21647,6 +22829,7 @@ if (Array.isArray(preset.cellNames)){
           updateColUI(c);
         }
       }
+      restoreLoopSettings(preset.loop);
       __inspCache = { selKey: null };
       updateInspector();
       requestAnimationFrame(() => { try{ __inspCache = { selKey: null }; updateInspector(); }catch(_e){} });
@@ -21699,7 +22882,9 @@ if (Array.isArray(preset.cellNames)){
     }
     try{ setGlobalFileCatalog(files, idx); }catch(_e){}
 
+    stopPlayback();
     let loaded = 0, missing = 0;
+    const relinkedCells = new Set();
 
     // Two-pass: handle full-column splits if detected
     const splitPlan = new Array(COLS).fill(null); // {ref, cells} when a column was Load+Slice-sourced
@@ -21742,6 +22927,7 @@ if (Array.isArray(preset.cellNames)){
         continue;
       }
       await loadFileSliceIntoColumnFromPreset(c, file, plan.cells);
+      for (let r=0; r<ROWS; r++) relinkedCells.add(cellKey(c,r));
       loaded += ROWS;
     }
 
@@ -21843,6 +23029,7 @@ if (Array.isArray(preset.cellNames)){
         }
         if (_impScissors != null) cell.scissors = _impScissors;
         await loadFileIntoCell(c, r, file, _loadOpts);
+        relinkedCells.add(cellKey(c,r));
         if (_impTrimIsAuto != null) cell.trimIsAuto = _impTrimIsAuto;
         if (_impScissors != null) cell.scissors = _impScissors;
         // Re-apply preset settings after load (load resets gain/fades to defaults)
@@ -21855,6 +23042,16 @@ if (Array.isArray(preset.cellNames)){
       }
       updateColUI(c);
     }
+
+    restoreLoopSettings(preset.loop);
+    for (const {col, row} of storedLoopChoices(preset.loop)){
+      const key = cellKey(col, row);
+      const cell = state.cells[col][row];
+      if (!relinkedCells.has(key) || !cell.left?.length || !cell.right?.length) continue;
+      loopPreviewChoices.add(key);
+      paintLoopPreviewChoice(col, row);
+    }
+    updateLoopPreviewButton();
 
     // Force inspector sliders to refresh (diff-only caching can miss DOM range positions after import).
     __inspCache = { selKey: null };
@@ -22364,7 +23561,7 @@ if (Array.isArray(preset.cellNames)){
       const waveOpen = !!(window.waveEditor && window.waveEditor.open);
       const plusKey = (e.key === "+" || e.key === "=" || e.code === "Equal" || e.code === "NumpadAdd");
       const minusKey = (e.key === "-" || e.key === "_" || e.code === "Minus" || e.code === "NumpadSubtract");
-      if (!mod && !typing && !overlayOpen && !waveOpen && !splitOpen && state && state.selected && state.selected.has && (plusKey || minusKey)){
+      if (!loopPreviewActive && !mod && !typing && !overlayOpen && !waveOpen && !splitOpen && state && state.selected && state.selected.has && (plusKey || minusKey)){
         e.preventDefault();
         e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -22380,6 +23577,12 @@ if (Array.isArray(preset.cellNames)){
       const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (ae && ae.isContentEditable);
       const overlayOpen = !!Array.from(document.querySelectorAll('.overlay.show')).find(el => el.style.display !== 'none' && el.getAttribute('aria-hidden') !== 'true');
       const waveOpen = !!(window.waveEditor && window.waveEditor.open);
+      if (loopPreviewActive && !typing && !overlayOpen && !waveOpen && !splitOpen
+          && !e.ctrlKey && !e.metaKey && (e.key === "p" || e.key === "P")){
+        e.preventDefault();
+        if (!e.repeat) togglePlayback();
+        return;
+      }
       // Space in Split Editor: play/stop focused slice
       if (e.code==="Space" && splitOverlayEl && splitOverlayEl.style.display!=="none"){
         e.preventDefault();
@@ -22394,7 +23597,7 @@ if (Array.isArray(preset.cellNames)){
       if (!typing && !overlayOpen && !waveOpen && !splitOpen && state && state.selected && state.selected.has){
         if (e.key === 'Enter'){
           e.preventDefault();
-          openSelectedCellLoadPicker();
+          if (!e.repeat) openSelectedCellLoadPicker();
           return;
         }
         if (e.key === 'n' || e.key === 'N'){
@@ -22402,7 +23605,7 @@ if (Array.isArray(preset.cellNames)){
           normalizeSelectedCellAudio();
           return;
         }
-        if (e.key === 'a' || e.key === 'A'){
+        if (!loopPreviewActive && (e.key === 'a' || e.key === 'A')){
           e.preventDefault();
           if (e.shiftKey) openAutoFadeOverlay();
           else applySavedAutoFadeToSelectedCells();
@@ -22414,12 +23617,12 @@ if (Array.isArray(preset.cellNames)){
           openWaveEditor(col, row);
           return;
         }
-        if (e.key === 'f' || e.key === 'F'){
+        if (!loopPreviewActive && (e.key === 'f' || e.key === 'F')){
           e.preventDefault();
           toggleSelectedFitMode();
           return;
         }
-        if (e.key === 't' || e.key === 'T'){
+        if (!loopPreviewActive && (e.key === 't' || e.key === 'T')){
           e.preventDefault();
           openTunerOverlay();
           return;
@@ -22458,8 +23661,9 @@ if (Array.isArray(preset.cellNames)){
           let r = state.selected.has ? state.selected.row : 0;
           c = (c + dc + COLS) % COLS;
           r = (r + dr + ROWS) % ROWS;
-          try{ stopPlayback(); }catch(_){ }
+          if (!loopPreviewActive) try{ stopPlayback(); }catch(_){ }
           setSelected(c, r);
+          focusCellEl(c, r);
           previewSelectedCellIfEnabled();
           return;
         }
@@ -22472,6 +23676,15 @@ if (e.key === "Escape"){
       stopPlayback();
     }
     if (e.code === "Space" || e.key === " "){
+      if (loopPreviewActive){
+        const active = document.activeElement;
+        if (active?.closest("input, textarea, select, button, [contenteditable=true]")) return;
+        if (state.selected.has){
+          e.preventDefault();
+          if (!e.repeat) toggleLoopPreviewCell(state.selected.col, state.selected.row);
+        }
+        return;
+      }
       // space: always (re)play selected cell (never toggle-stop)
       // If a button (e.g. Load) still has focus, drop it so Space doesn't show focus ring
       try{ const ae=document.activeElement; if (ae && ae.tagName==="BUTTON") ae.blur(); }catch(_e){}
@@ -22495,13 +23708,7 @@ if (e.key === "Escape"){
     for (let c=0;c<COLS;c++){
       for (let r=0;r<ROWS;r++){
         const cell = state.cells[c][r];
-        if (!cell || !cell.left || !cell.right ||
-            !Number.isFinite(cell._timingAutoSelLen) ||
-            cell.selEdited === true || cell.scissors === true ||
-            cell.trimStartSrcFrames != null || cell.trimLenSrcFrames != null ||
-            !cell.origin || cell.origin.type !== 'file' || cell.origin.overflow ||
-            cell.selStartFrames !== 0 ||
-            cell.selLenFrames !== cell._timingAutoSelLen) continue;
+        if (!isTimingAutoSelection(cell)) continue;
 
         const nextLen = Math.max(1, Math.min(getCellFrames(r), cell.left.length, cell.right.length));
         if (nextLen !== cell.selLenFrames){
@@ -22525,9 +23732,52 @@ if (e.key === "Escape"){
     markAllWavesDirty();
   }
 
-  tempoModeEl.addEventListener("change", onTimingChanged);
-  bpmEl.addEventListener("input", () => { if (tempoModeEl.checked) onTimingChanged(); });
-  barsPerCellEl.addEventListener("change", () => { if (tempoModeEl.checked) onTimingChanged(); });
+  function getAppliedHeaderBpm(){
+    return loopPreviewActive ? loopTargetBpm ?? matrixTempo.bpm : matrixTempo.bpm;
+  }
+
+  function applyHeaderBpm(){
+    const previous = getAppliedHeaderBpm();
+    const bpm = bpmEl.valueAsNumber;
+    if (!Number.isFinite(bpm) || bpmEl.validity.rangeUnderflow || bpmEl.validity.rangeOverflow){
+      bpmEl.value = previous;
+      toast("Enter a BPM between 20 and 400.");
+      return;
+    }
+
+    bpmEl.value = String(bpm);
+    if (bpm === Number(previous)) return;
+    if (loopPreviewActive){
+      loopTargetBpm = bpmEl.value;
+      retimeLoopPreview(120);
+      updateLoopTimingDisplay();
+    }else{
+      matrixTempo.bpm = bpmEl.value;
+      if (tempoModeEl.checked) onTimingChanged();
+    }
+    quickSaveMarkDirty("bpm");
+  }
+
+  bpmEl.addEventListener("keydown", (e) => {
+    if (e.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Enter" && !e.repeat) applyHeaderBpm();
+    focusMatrixSelection();
+  });
+  bpmEl.addEventListener("blur", () => {
+    bpmEl.value = getAppliedHeaderBpm();
+  });
+  barsPerCellEl.addEventListener("change", () => {
+    if (loopPreviewActive){
+      loopBars = Number(barsPerCellEl.value) / 4;
+      retimeLoopPreview();
+      updateLoopTimingDisplay();
+    }else{
+      matrixTempo.beats = barsPerCellEl.value;
+      if (tempoModeEl.checked) onTimingChanged();
+    }
+  });
 
   // File picker
   fileInput.addEventListener("change", async () => {
@@ -24187,7 +25437,7 @@ const bd = (typeof APP_BUILD_DATE !== "undefined" && APP_BUILD_DATE) ? APP_BUILD
     try{
       const num = String((Number(displayIndex)||0) + 1).padStart(2, "0");
       const mode = tempoModeEl && tempoModeEl.checked ? "tempo" : "fixed";
-      const bpm = Number(bpmEl?.value || 120);
+      const bpm = Number(matrixTempo.bpm || 120);
       const tmpl = String(nameTemplateEl?.value || DEFAULT_NAME_TEMPLATE || "");
       const out = (tmpl || `${base}_seg${num}`)
         .replaceAll("{col}", String((Number(displayIndex)||0) + 1))
