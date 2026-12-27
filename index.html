@@ -733,12 +733,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cellFile .cellCname{
-  flex: 0 0 24px;
-  min-width: 24px;
+.cellFile .cellDuration{
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   opacity: .95;
-  text-align: center;
 }
 .cellTime{
   font-size: 10px;
@@ -831,7 +830,8 @@
       color: var(--muted);
       opacity: .95;
     }
-    .icon.on{
+    .icon.on,
+    .cell.loopSolo .cellTop .soloTag{
       border-color: rgba(52,211,153,0.35);
       color: rgba(233,240,251,0.95);
       background: rgba(52,211,153,0.12);
@@ -933,10 +933,24 @@
       margin:0;
     }
     .inspTitle .d{
+      display: flex;
+      align-items: baseline;
+      gap: .35em;
       font-size: 11px;
       color: var(--muted);
       margin-top: 6px;
       line-height: 1.25;
+    }
+    .inspDescName{
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inspDescSuffix{
+      flex: 0 0 auto;
+    }
+    .inspDescSuffix:empty{
+      display: none;
     }
 
     .inspBody{
@@ -979,12 +993,17 @@
       width: 100%;
     }
 
-    .loopControl[hidden]{ display: none; }
-    .loopMode .inspBody{
-      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    }
+    .loopControl[hidden], .loopMode .loopHiddenAction{ display: none; }
+    .inspHead .ctrlRow > .loopArrangeBtn{ width: auto; min-width: 100px; }
+    #loopSourceBpm, #loopSwitchTimingBtn{ width: 100%; height: calc(var(--ctrlH) - 8px); }
+    #loopSourceBpm[data-detected-bpm]::placeholder{ color: var(--text); opacity: 1; }
     .loopMode .ctrl:has(#fadeIn, #fadeOut, #pitch){ display: none; }
-    .loopMode .chk:has(#fitMode){ opacity: 0.45; cursor: default; }
+    .chk:has(#loopSolo),
+    .loopMode .chk:has(#fitMode),
+    .cellTop .tag.soloTag,
+    .loopMode .cellTop .tag.fitTag{ display: none; }
+    .loopMode .chk:has(#loopSolo){ display: flex; }
+    .loopMode .cellTop .tag.soloTag{ display: inline-flex; }
     .cell > .loopBorder{
       display: none;
       position: absolute;
@@ -1010,8 +1029,13 @@
       color: #6ee7b7;
       stroke-dashoffset: var(--loop-border-offset, 0);
     }
+    .loopMode .cell.loopStopping > .loopBorder{
+      color: var(--muted);
+      stroke-dashoffset: 0;
+    }
     @media (prefers-reduced-motion: no-preference){
-      .loopMode .cell.loopQueued > .loopBorder{
+      .loopMode .cell.loopQueued > .loopBorder,
+      .loopMode .cell.loopStopping > .loopBorder{
         animation: loopBorderPulse 1.8s ease-in-out infinite;
       }
     }
@@ -2974,7 +2998,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
   margin:0; padding:9px 12px; border-top:1px solid rgba(255,255,255,0.12);
   background:rgba(7,12,20,0.98);
 }
-/* Split-button menus in the header. */
+/* Split-button menus in the header and Inspector. */
 .actions .headerDropdown{
   display:inline-flex; align-items:center; flex:0 0 auto; gap:0; min-width:0; position:relative;
 }
@@ -2987,37 +3011,45 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
   border-left:1px solid rgba(255,255,255,0.13);
   min-width:24px; padding:0 7px !important;
 }
-.actions .headerMenuArrow::after{
+.actions .headerMenuArrow::after,
+.loopSwitchTimingField .headerMenuArrow::after{
   content:""; display:block; width:6px; height:6px;
   border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
   transform:translateY(-2px) rotate(45deg); pointer-events:none;
 }
-.actions [aria-haspopup="menu"]:focus-visible{
+.actions [aria-haspopup="menu"]:focus-visible,
+#loopSwitchTimingBtn:focus-visible{
   outline:1px solid rgba(255,255,255,0.25); outline-offset:-2px;
 }
-.actions .headerMenu{
+.actions .headerMenu,
+.inspectorTimingMenu{
   position:fixed; z-index:11000;
   min-width:110px; padding:4px; display:flex; flex-direction:column; gap:2px;
   border:1px solid var(--border); border-radius:10px;
   background:rgba(12,17,28,0.98); box-shadow:0 9px 26px rgba(0,0,0,0.5);
 }
-.actions .headerMenu[hidden]{ display:none; }
-.actions .headerMenu button{
+.inspectorTimingMenu{ z-index: 16; }
+.actions .headerMenu[hidden], .inspectorTimingMenu[hidden]{ display:none; }
+.actions .headerMenu button,
+.inspectorTimingMenu button{
   justify-content:flex-start; width:100%; height:29px;
   padding:0 9px !important; border:1px solid transparent; border-radius:7px;
   background:transparent; box-shadow:none;
 }
-.actions .headerMenu button:hover, .actions .headerMenu button:focus-visible{
+.actions .headerMenu button:hover, .actions .headerMenu button:focus-visible,
+.inspectorTimingMenu button:hover, .inspectorTimingMenu button:focus-visible{
   background:rgba(255,255,255,0.09);
 }
-.actions .headerMenu button[aria-checked="true"]{
+.actions .headerMenu button[aria-checked="true"],
+.inspectorTimingMenu button[aria-checked="true"]{
   color:var(--text); background:rgba(52,211,153,0.14);
   border-color:rgba(52,211,153,0.32);
 }
 .actions, .actions > .btnGroupInline{ flex-wrap:nowrap !important; }
 .actions > .btnGroupInline{ column-gap:5px !important; }
 .actions > .field.nameTpl{ min-width:165px !important; }
-.actions .headerChoiceButton{
+.actions .headerChoiceButton,
+#loopSwitchTimingBtn{
   padding:0 !important;
   justify-content:space-between;
 }
@@ -3151,15 +3183,18 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
         <div class="inspHead">
           <div class="inspTitle">
             <div class="t" id="inspTitle">Cell settings</div>
-            <div class="d" id="inspDesc">Select a cell.</div>
+            <div class="d" id="inspDesc"><span class="inspDescName">Select a cell.</span><span class="inspDescSuffix"></span></div>
           </div>
           <div class="ctrlRow">
-            <button class="tiny secondary" id="inspTunerBtn" title="Open a compact tuner for the selected cell and loop it while fine-tuning Cell Pitch">Tuner</button>
-            <button class="tiny secondary" id="inspAutoFadeBtn" title="Set Fade In and Fade Out automatically from the saved Auto fade scale. Shift-click or Shift+A opens presets and custom Start/End percentages.">Auto fade</button>
+            <button class="tiny secondary loopHiddenAction" id="inspTunerBtn" title="Open a compact tuner for the selected cell and loop it while fine-tuning Cell Pitch">Tuner</button>
+            <button class="tiny secondary loopHiddenAction" id="inspAutoFadeBtn" title="Set Fade In and Fade Out automatically from the saved Auto fade scale. Shift-click or Shift+A opens presets and custom Start/End percentages.">Auto fade</button>
+            <button type="button" class="tiny secondary loopControl loopArrangeBtn" id="removeLoopsSelectionBtn" title="Stop and deselect all chosen loops, keeping their samples in the matrix" hidden disabled>Remove Loops Sel</button>
+            <button type="button" class="tiny secondary loopControl loopArrangeBtn" id="keepLoopsSelectionBtn" title="Keep chosen loops and clear all other samples from the matrix" hidden disabled>Keep Loops Sel</button>
+            <button type="button" class="tiny secondary loopControl loopArrangeBtn" id="reorderLoopsBtn" title="Close gaps from R1C1 in column and row order. Locked cells and linked slices or overflow cannot be moved" hidden disabled>Reorder Loops</button>
             <button class="tiny secondary" id="inspNormalizeBtn">Normalize</button>
-            <button class="tiny secondary" id="inspFitAllBtn" title="Set all 64 cells to fit (rate/pitch) mode">Fit all</button>
-            <button class="tiny secondary" id="inspPrepLoopBtn" title="Load one loop into the selected column, fit it to the current BPM/beats grid, and slice it across 8 cells">Loop prep</button>
-            <button class="tiny secondary" id="inspRemixBtn" title="Create a simple remix variant of the current column in the next empty column to the right">Remix</button>
+            <button class="tiny secondary loopHiddenAction" id="inspFitAllBtn" title="Set all 64 cells to fit (rate/pitch) mode">Fit all</button>
+            <button class="tiny secondary loopHiddenAction" id="inspPrepLoopBtn" title="Load one loop into the selected column, fit it to the current BPM/beats grid, and slice it across 8 cells">Loop prep</button>
+            <button class="tiny secondary loopHiddenAction" id="inspRemixBtn" title="Create a simple remix variant of the current column in the next empty column to the right">Remix</button>
             <button class="tiny secondary lockBulkBtn" id="inspLockColBtn" title="Lock or unlock all 8 cells in this column">Lock col</button>
             <button class="tiny secondary lockBulkBtn" id="inspLockRowBtn" title="Lock or unlock this row across all 8 columns">Lock row</button>
             <button class="tiny secondary selBulkBtn" id="inspSelectColBtn" title="Select all 8 cells in this column">Sel col</button>
@@ -3192,6 +3227,20 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
             <input id="loopSourceBpm" type="number" min="20" max="400" step="any" placeholder="Set BPM" enterkeyhint="done">
           </div>
 
+          <div class="ctrl loopControl loopSwitchTimingField" id="loopSwitchTimingControl" hidden>
+            <label class="lbl" id="loopSwitchTimingLabel" for="loopSwitchTimingBtn">Timing (solo/mute/stop)</label>
+            <select id="loopSwitchTiming" hidden>
+              <option value="1" selected>1 bar</option>
+              <option value="4">1 beat</option>
+              <option value="16">1/16</option>
+            </select>
+            <div class="headerDropdown">
+              <button type="button" class="secondary headerChoiceButton" id="loopSwitchTimingBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="loopSwitchTimingMenu" aria-label="Solo, Mute and stop timing: 1 bar" title="Solo, Mute and stop timing">
+                <span class="headerChoiceValue">1 bar</span><span class="headerMenuArrow" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
           <div class="ctrl">
             <div class="lbl"><span>Fade In (ms)</span><b id="fadeInVal">0</b></div>
             <input id="fadeIn" type="range" min="0" max="1500" step="5" value="0">
@@ -3214,12 +3263,14 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
               <label class="chk"><input id="reverse" type="checkbox"> Reverse</label>
               <label class="chk"><input id="lockCell" type="checkbox"> Lock</label>
               <label class="chk"><input id="fitMode" type="checkbox"> Trim/Fit</label>
+              <label class="chk"><input id="loopSolo" type="checkbox" disabled> Solo</label>
 </div>
           </div>
         </div>
       </div>
     </div>
   </main>
+  <div class="headerMenu inspectorTimingMenu" id="loopSwitchTimingMenu" role="menu" aria-label="Solo, Mute and stop timing" hidden></div>
 
   
   
@@ -3722,7 +3773,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
                           <li>Click a cell to select it, use the settings panel for name/volume/fades/fit/reverse/mute/lock.</li>
                           <li><b>Double‑click</b> a cell, press <b>space</b> or <b>▶</b> to play.</li>
                           <li><b>Arrow keys</b> move through the matrix. With <b>Auto preview</b> on, the newly selected cell also plays automatically when you click a matrix cell with the mouse.</li>
-                          <li><b>Matrix shortcuts</b>: <b>N</b>=Normalize, <b>A</b>=Auto fade, <b>Shift+A</b>=Auto fade settings, <b>E</b>=Wave Editor, <b>F</b>=Trim/Fit toggle, <b>T</b>=Tuner, <b>S</b>=Export all ZIP, <b>Ctrl/Cmd+S</b>=local quick save/recovery, <b>R</b>=Reverse, <b>M</b>=Mute, <b>L</b>=Lock, <b>Enter</b>=Load, <b>Delete/Backspace</b>=Clear.</li>
+                          <li><b>Matrix shortcuts</b>: <b>N</b>=Normalize, <b>A</b>=Auto fade, <b>Shift+A</b>=Auto fade settings, <b>E</b>=Wave Editor, <b>F</b>=Trim/Fit toggle, <b>T</b>=Tuner, <b>Shift+S</b>=Export all ZIP, <b>Ctrl/Cmd+S</b>=local quick save/recovery, <b>R</b>=Reverse, <b>M</b>=Mute, <b>L</b>=Lock, <b>Enter</b>=Load, <b>Delete/Backspace</b>=Clear.</li>
                           <li><b>Quick save</b> stores a local recovery snapshot without audio, including Matrix slicer work. <b>Autosave</b> does the same about once a minute when something changed and can be paused with the header button.</li>
                           <li>Quick-save recovery keeps Random Sources metadata. Use Choose Sources in the relink window to reattach multiple source folders or add relink-only folders.</li>
                           <li><b>Esc</b> stops playback. In editors: Esc hides the zoom window first, then closes the editor.</li>
@@ -3810,8 +3861,10 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
             </ul></div><div class="helpCard"><h3>Loop mode</h3>
 <ul class="helpList">
 <li>Choose <b>Loop</b> in the timing menu. <b>Target BPM</b> and <b>Loop bars</b> set the default mini-wave selections and time labels. More cells join on beat one of the next bar.</li>
-<li>TCM reads <b>Source BPM</b> from filenames such as <b>90bpm.wav</b> or <b>Loop_90_Drums.wav</b>. To set it manually, type it in the Inspector and press <b>Enter</b>.</li>
+<li>TCM reads <b>Source BPM</b> from filenames such as <b>90bpm.wav</b>, <b>Loop_90_Drums.wav</b> or <b>Perc Loop 128 5.wav</b>. To set it manually, type it in the Inspector and press <b>Enter</b>.</li>
 <li>Click a cell or use <b>Space</b> to toggle it. Use <b>Alt/Option-click</b> or the arrow keys to edit a cell without toggling it. Press <b>P</b> or use <b>Stop / Resume loops</b> to stop or resume all chosen loops.</li>
+<li>Press <b>S</b> or use <b>Solo</b> to hear one chosen loop. Use <b>Timing (solo/mute/stop)</b> for the next bar, beat or 1/16 note. It applies to Solo, Mute and stopping a chosen cell. Toggle twice before the boundary to cancel. Mute takes priority, and Stop / Resume uses the current switch settings.</li>
+<li><b>Remove Loops Sel</b> clears loop choices. <b>Keep Loops Sel</b> removes samples outside those choices. <b>Reorder Loops</b> closes gaps from R1C1 when the affected cells can move safely. All three support Undo.</li>
 <li>Changing tempo or bars restarts a playing selection in sync. Opening <b>Megabreak</b> stops audio and carries the chosen loops into the built-in canvas as held keys.</li>
 </ul></div><div class="helpCard"><h3>Import</h3>
 <p><b>Project name</b>: matrix exports reuse the base name, and Quick Save keeps it for Recovery. A dot before TCM shows matrix edits since the last export. Use a preset ZIP to save your editable setup.</p>
@@ -4005,7 +4058,7 @@ const MAX_SPLIT_LOAD_SEC = 300; // seconds
 
 
   // Single source of truth for version text
-const APP_VERSION = '2.45';
+const APP_VERSION = '2.53';
 
   // Disable native browser tooltips (title=) because they can appear on top of overlays/modals.
   // We keep the text in data-native-title for potential future custom tooltips.
@@ -4169,8 +4222,16 @@ const APP_VERSION = '2.45';
   }
 
 
-  const APP_BUILD_DATE = '2026-12-26';
+  const APP_BUILD_DATE = '2026-12-27';
   const CHANGELOG = [
+  '2.53 - The Loop mode Inspector has a simpler button layout.',
+  '2.52 - Loops stop on the timing grid and gain Undoable selection tools.',
+  '2.51 - Clearer Loop controls and automatic cell names on sample load.',
+  '2.50 - Timing has its own Inspector block and muted waves stay visible.',
+  '2.49 - Loop Solo and Mute timing can use a sixteenth, beat or bar.',
+  '2.48 - Loop Solo and Mute switch on the next sixteenth note.',
+  '2.47 - Solo in Loop mode stays set through Stop and Resume.',
+  '2.46 - Better loop BPM detection, sample durations and cell naming.',
   '2.45 - Aligned the header text and tightened toolbar spacing.',
   '2.44 - Compact header, darker palettes and subtle cell accents.',
   '2.43 - Refined BPM entry, filename detection and palette accents.',
@@ -5238,7 +5299,9 @@ function computeRootHintFromPreset(preset){
       if (typeof cellP.scissors === "boolean") cell.scissors = cellP.scissors;
       if (typeof cellP.selEdited === "boolean") cell.selEdited = cellP.selEdited;
       if (typeof cellP.trimIsAuto === "boolean") cell.trimIsAuto = cellP.trimIsAuto;
-      if (cellP.name && state.cellNames?.[c]) state.cellNames[c][r] = String(cellP.name);
+      if (cellP.name && state.cellNames?.[c] && getCellDisplayName(c, r) === `C${r+1}`){
+        state.cellNames[c][r] = String(cellP.name);
+      }
     }catch(_e){}
   }
 
@@ -7102,18 +7165,22 @@ function computeRootHintFromPreset(preset){
     applySettingsSnapshot(a.col, a.row, which === "before" ? a.before : a.after);
   }
   function doUndo(){
+    if (activeCellLoads && undoStack.at(-1)?.type === "loopArrange") return;
     const a = undoStack.pop();
     if (!a) { toast("Nothing to undo", 1200); return; }
     redoStack.push(a);
     if (a.type === "cellSnapshots") applyCellSnapshotAction(a, "before");
+    else if (a.type === "loopArrange") applyLoopArrangement(a, false);
     else applySettingsAction(a, "before");
     toast("Undo", 900);
   }
   function doRedo(){
+    if (activeCellLoads && redoStack.at(-1)?.type === "loopArrange") return;
     const a = redoStack.pop();
     if (!a) { toast("Nothing to redo", 1200); return; }
     undoStack.push(a);
     if (a.type === "cellSnapshots") applyCellSnapshotAction(a, "after");
+    else if (a.type === "loopArrange") applyLoopArrangement(a, true);
     else applySettingsAction(a, "after");
     toast("Redo", 900);
   }
@@ -9752,7 +9819,7 @@ try { cell.peaks = computePeaks(cell.left, cell.right, 900); } catch(_e){ cell.p
         // Remember slice window on ORIGINAL source so preset export/import can reconstruct the slices
         cell.trimStartSrcFrames = start;
         cell.trimLenSrcFrames   = (end - start);
-        // Cell label in the matrix: file name + user cell name (defaults to "Cell N")
+        applyAutoCellName(col, r, srcName, {part:true});
         cell.name = `${srcName} · ${getCellDisplayName(splitCol, r)}`;
         cell.origin = {
           type:"split",
@@ -10663,10 +10730,11 @@ const fileInput = document.getElementById("fileInput");
       render?.();
       menu.hidden = false;
       const anchor = pair.getBoundingClientRect();
-      const bounds = pair.closest("header").getBoundingClientRect();
+      const header = pair.closest("header")?.getBoundingClientRect();
       const left = Math.max(8, Math.min(anchor.right - menu.offsetWidth, document.documentElement.clientWidth - menu.offsetWidth - 8));
-      menu.style.left = `${left - bounds.left}px`;
-      menu.style.top = `${anchor.bottom - bounds.top + 5}px`;
+      menu.style.left = `${left - (header?.left ?? 0)}px`;
+      const top = header ? anchor.bottom - header.top + 5 : Math.max(8, anchor.top - menu.offsetHeight - 5);
+      menu.style.top = `${top}px`;
       trigger.setAttribute("aria-expanded", "true");
       (menu.querySelector('[aria-checked="true"]') || items()[0])?.focus({preventScroll:true});
     }
@@ -10706,9 +10774,9 @@ const fileInput = document.getElementById("fileInput");
       }
     });
     document.addEventListener("pointerdown", (e) => {
-      if (!menu.hidden && !pair.contains(e.target)) close();
+      if (!menu.hidden && !pair.contains(e.target) && !menu.contains(e.target)) close();
     });
-    pair.closest(".actionsWrap").addEventListener("scroll", () => { if (!menu.hidden) close(); }, {passive:true});
+    pair.closest(".actionsWrap")?.addEventListener("scroll", () => { if (!menu.hidden) close(); }, {passive:true});
     window.addEventListener("resize", () => { if (!menu.hidden) close(); });
     return close;
   }
@@ -10726,7 +10794,7 @@ const fileInput = document.getElementById("fileInput");
       trigger.querySelector(".headerChoiceValue").textContent = value;
       trigger.setAttribute("aria-label", `${label()}: ${value}`);
     }
-    bindHeaderMenu(trigger, menu, item => {
+    const close = bindHeaderMenu(trigger, menu, item => {
       select.value = item.dataset.value;
       select.dispatchEvent(new Event("change", {bubbles:true}));
     }, () => {
@@ -10743,7 +10811,7 @@ const fileInput = document.getElementById("fileInput");
     }, focusMatrixSelection);
     select.addEventListener("change", refresh);
     refresh();
-    return refresh;
+    return {refresh, close};
   }
   randomFillCountEl?.addEventListener("change", updateRandomFillCountUI);
   updateRandomFillCountUI();
@@ -10770,18 +10838,23 @@ const fileInput = document.getElementById("fileInput");
   let loopTargetBpm = null;
   let loopBars = 1;
   const loopPreviewChoices = new Set();
+  let loopSoloKey = null;
   const loopPreviewVoices = new Map();
   let loopPreviewRunning = false;
   let loopPreviewRestartTimer = 0;
   let loopPreviewDownbeat = null;
+  let loopMixStep = null;
+  let activeCellLoads = 0;
   // Store option values in beats so presets and frame calculations keep their existing units.
   const barsPerCellEl = document.getElementById("barsPerCell");
   const matrixBarsOptions = Array.from(barsPerCellEl.options, option => [option.text, option.value]);
   const matrixTempo = { bpm:bpmEl.value, beats:barsPerCellEl.value };
   const timingMenuBtn = document.getElementById("timingMenuBtn");
   const barsMenuLabel = document.getElementById("barsMenuLabel");
-  const refreshTimingMenu = bindHeaderSelect(timingModeEl, "timingMenuBtn", "timingMenu", () => "Timing mode");
-  const refreshBarsMenu = bindHeaderSelect(barsPerCellEl, "barsMenuBtn", "barsMenu", () => barsMenuLabel.textContent);
+  const {refresh: refreshTimingMenu} = bindHeaderSelect(timingModeEl, "timingMenuBtn", "timingMenu", () => "Timing mode");
+  const {refresh: refreshBarsMenu} = bindHeaderSelect(barsPerCellEl, "barsMenuBtn", "barsMenu", () => barsMenuLabel.textContent);
+  const loopSwitchTimingEl = document.getElementById("loopSwitchTiming");
+  const {close: closeLoopSwitchTimingMenu} = bindHeaderSelect(loopSwitchTimingEl, "loopSwitchTimingBtn", "loopSwitchTimingMenu", () => "Solo, Mute and stop timing");
 
   function showMatrixTempoControls(){
     timingModeEl.value = tempoModeEl.checked ? "tempo" : "fixed";
@@ -11214,6 +11287,8 @@ const exportAllBtn = document.getElementById("exportAllBtn");
   // Inspector controls
   const inspTitleEl = document.getElementById("inspTitle");
   const inspDescEl = document.getElementById("inspDesc");
+  const inspDescNameEl = inspDescEl.querySelector(".inspDescName");
+  const inspDescSuffixEl = inspDescEl.querySelector(".inspDescSuffix");
   const inspPlayBtn = document.getElementById("inspPlayBtn");
   const inspLoadBtn = document.getElementById("inspLoadBtn");
   const inspClearBtn = document.getElementById("inspClearBtn");
@@ -11227,6 +11302,9 @@ const exportAllBtn = document.getElementById("exportAllBtn");
   const inspRemixBtn = document.getElementById("inspRemixBtn");
   const inspPrepLoopBtn = document.getElementById("inspPrepLoopBtn");
   const inspFitAllBtn = document.getElementById("inspFitAllBtn");
+  const removeLoopsSelectionBtn = document.getElementById("removeLoopsSelectionBtn");
+  const keepLoopsSelectionBtn = document.getElementById("keepLoopsSelectionBtn");
+  const reorderLoopsBtn = document.getElementById("reorderLoopsBtn");
   const inspTunerBtn = document.getElementById("inspTunerBtn");
   const inspAutoFadeBtn = document.getElementById("inspAutoFadeBtn");
 
@@ -11247,6 +11325,7 @@ const exportAllBtn = document.getElementById("exportAllBtn");
   const loopSourceBpmEl = document.getElementById("loopSourceBpm");
   const loopSourceBpmValEl = document.getElementById("loopSourceBpmVal");
   const loopSourceControlEl = document.getElementById("loopSourceControl");
+  const loopSwitchTimingControlEl = document.getElementById("loopSwitchTimingControl");
   const fadeInEl = document.getElementById("fadeIn");
   const fadeInValEl = document.getElementById("fadeInVal");
   const fadeOutEl = document.getElementById("fadeOut");
@@ -11254,6 +11333,7 @@ const exportAllBtn = document.getElementById("exportAllBtn");
   const pitchEl = document.getElementById("pitch");
   const pitchValEl = document.getElementById("pitchVal");
   const fitModeEl = document.getElementById("fitMode");
+  const loopSoloEl = document.getElementById("loopSolo");
   const cellNameEl = document.getElementById("cellName");
   const muteEl = document.getElementById("mute");
   const reverseEl = document.getElementById("reverse");
@@ -11291,6 +11371,7 @@ const exportAllBtn = document.getElementById("exportAllBtn");
   _bindInspectorNoFocus(reverseEl);
   _bindInspectorNoFocus(lockEl);
   _bindInspectorNoFocus(fitModeEl);
+  _bindInspectorNoFocus(loopSoloEl);
   _bindInspectorNoFocus(inspRemixBtn);
   _bindInspectorNoFocus(inspPrepLoopBtn);
   _bindInspectorNoFocus(inspFitAllBtn);
@@ -12512,10 +12593,11 @@ function computePeaks(left, right, points=72){
     const usable = (h/2 - 3);
 
     const n = peaks.length;
-    const g0 = settings ? Number((settings.gain == null ? 1 : settings.gain)) : 1;
-    const mute = settings ? !!settings.mute : false;
-    const gain = mute ? 0 : Math.max(0, Math.min(2, g0));
-    const baseGain = mute ? 0 : 1;
+    const g0 = Number(settings?.gain ?? 1);
+    const gain = Math.max(0, Math.min(2, g0));
+    // Mute affects audio level, but the mini-wave still shows the source and edits.
+    ctx.save();
+    if (settings?.mute) ctx.globalAlpha *= 0.65;
 
     // fade frames (allow full audible length, like a DAW/Audition style envelope)
     // For normal trim/pad mode, fades are relative to the audible source window.
@@ -12585,9 +12667,7 @@ function computePeaks(left, right, points=72){
 
     for (let i=0;i<n;i++){
       const p = reverse ? peaks[n-1-i] : peaks[i];
-      const t = (i + 0.5) / n;            // output time (not reversed)
-      const e = baseGain;                // 0..2
-      const amp = Math.min(1, p * e);     // clip for display (keeps it readable)
+      const amp = Math.min(1, p);        // clip for display (keeps it readable)
       const x = (i + 0.5) * (w / n);
       const y = amp * usable;
       ctx.beginPath();
@@ -12655,7 +12735,9 @@ function computePeaks(left, right, points=72){
       ctx.stroke();
     }
 
-// Selection overlay (full-source view)
+    ctx.restore();
+
+    // Selection overlay (full-source view)
     if (selStartFrames != null && selLenFrames != null && totalFrames != null && totalFrames > 0 && totalFrames > selLenFrames){
       const a = clamp(selStartFrames, 0, Math.max(0, totalFrames - selLenFrames));
       const b = a + selLenFrames;
@@ -13389,6 +13471,34 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
     if (input) input.value = state.colNames[col];
   }
 
+  function applyAutoCellName(col, row, fileName, {previousFile = state.cells[col][row].origin?.fileName, part = false} = {}){
+    if (!fileName) return;
+    const previousStem = previousFile ? getAutoColumnNameFromFileName(previousFile) : "";
+    const current = getCellDisplayName(col, row);
+    const previousSuffix = current.match(/ C[1-8](?:-\d+)?$/)?.[0] || "";
+    const previousAutoName = previousStem.slice(0, 120 - previousSuffix.length) + previousSuffix;
+    const defaultName = `C${row+1}`;
+    const isAutomatic = [previousFile, previousStem, previousAutoName].includes(current);
+    if (current !== defaultName && !isAutomatic) return;
+
+    const stem = getAutoColumnNameFromFileName(fileName);
+    const namesInColumn = new Set();
+    for (let r = 0; r < ROWS; r++){
+      if (r !== row && state.cells[col][r].left){
+        namesInColumn.add(sanitizeFilename(getCellDisplayName(col, r)).toLowerCase());
+      }
+    }
+
+    const partSuffix = ` ${defaultName}`;
+    let suffix = part ? partSuffix : "";
+    let name = part ? stem.slice(0, 120 - suffix.length) + suffix : stem;
+    for (let n = part ? 2 : 1; namesInColumn.has(sanitizeFilename(name).toLowerCase()); n++){
+      suffix = n === 1 ? partSuffix : `${partSuffix}-${n}`;
+      name = stem.slice(0, 120 - suffix.length) + suffix;
+    }
+    state.cellNames[col][row] = name;
+  }
+
   function getCellEl(col, row){
     try{
       return (__cellDom && __cellDom[col] && __cellDom[col][row] && __cellDom[col][row].cellEl)
@@ -13624,6 +13734,13 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
     return true;
   }
 
+  async function loadDroppedFileIntoCell(col, row, file){
+    const loaded = await loadChosenFileIntoCellWithPrompt(col, row, file);
+    if (!loaded) return;
+    if (loopPreviewActive && !getSelectedCell()?.left) setSelected(col, row);
+    else updateInspector();
+  }
+
   function initCellLoadModeOverlay(){
     if (!cellLoadModeOverlayEl) return;
     if (cellLoadModeOverlayEl.dataset.bound === '1') return;
@@ -13789,6 +13906,7 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
       cell.sourceKey = null;
       cell.left = new Float32Array(left.subarray(cursor, end));
       cell.right = new Float32Array(right.subarray(cursor, end));
+      applyAutoCellName(col, row, file?.name || name, {part:true});
       cell.name = `${name} · ${getCellDisplayName(col, row)}`;
       cell.origin = {
         type: 'file',
@@ -13840,8 +13958,20 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
   }
 
   async function loadFileIntoCell(col, row, file, opts={}){
+    activeCellLoads++;
+    updateLoopArrangementButtons();
+    try{
+      return await loadFileIntoCellCore(col, row, file, opts);
+    }finally{
+      activeCellLoads--;
+      updateLoopArrangementButtons();
+    }
+  }
+
+  async function loadFileIntoCellCore(col, row, file, opts){
     const silent = !!opts.silent;
     const cell = state.cells[col][row];
+    const previousFile = cell.origin?.fileName;
     const _isImport = !!(opts && (opts.importing || typeof opts.importSelEdited === 'boolean' || (opts.importTrimStart != null) || (opts.importTrimLen != null) || (opts.importSelStart != null) || (opts.importSelLen != null)));
     const _preserveTemplateSettings = !!(!_isImport && cell && cell.templateSettingsOnly === true);
     const _skipDuplicateRefresh = !!(opts && opts.skipDuplicateRefresh);
@@ -14017,6 +14147,7 @@ const _srcKey = getSourceKeyFromFile(file, name);
       cell.right = right;
     }
     cell.name = name;
+    if (!_isImport) applyAutoCellName(col, row, file?.name || name, {previousFile});
     // Track origin for preset relinking
     cell.origin = {
       type: "file",
@@ -14102,6 +14233,7 @@ try{
       cell.right = colR.subarray(r*cellFrames, (r+1)*cellFrames);
       const srcSliceStart = cell.selStartFrames;
       const srcSliceLen = cell.selLenFrames;
+      applyAutoCellName(col, r, file?.name || name, {part:true});
       cell.name = `${name} · ${getCellDisplayName(col, r)}`;
       cell.origin = {
         type: "split",
@@ -14869,7 +15001,8 @@ const btns = document.createElement("div");
   </svg>
   <div class="cellTop">
     <span class="tag cellId">C${r+1}</span>
-    <span class="tag mode" id="icMode-${c}-${r}">fit</span>
+    <span class="tag mode fitTag" id="icMode-${c}-${r}">fit</span>
+    <span class="tag mode soloTag" title="Loop Solo">solo</span>
     <div class="icons">
       <span class="icon" id="icMute-${c}-${r}">M</span>
       <span class="icon" id="icRev-${c}-${r}">R</span>
@@ -14877,7 +15010,7 @@ const btns = document.createElement("div");
     </div>
   </div>
 
-  <div class="cellFile" id="fname-${c}-${r}"><span class="cellFname">empty</span><span class="cellCname">C1</span></div>
+  <div class="cellFile" id="fname-${c}-${r}"><span class="cellFname">empty</span><span class="cellDuration" title="Sample duration"></span></div>
   <div class="cellTime" id="time-${c}-${r}">—</div>
 
   <div class="waveWrap">
@@ -14987,7 +15120,7 @@ const btns = document.createElement("div");
 
           const file = e.dataTransfer.files && e.dataTransfer.files[0];
           if (file){
-            await loadChosenFileIntoCellWithPrompt(c, r, file);
+            await loadDroppedFileIntoCell(c, r, file);
             return;
           }
 
@@ -15043,7 +15176,7 @@ const btns = document.createElement("div");
               toast(`Column ${c+1}: no empty unlocked cell available.`, 2600);
               return;
             }
-            await loadChosenFileIntoCellWithPrompt(c, targetRow, files[0]);
+            await loadDroppedFileIntoCell(c, targetRow, files[0]);
           }
         }
       });
@@ -15114,6 +15247,11 @@ const btns = document.createElement("div");
     }
   }
 
+  function formatCellSampleDuration(cell){
+    const frames = Math.min(cell.left?.length ?? 0, cell.right?.length ?? 0);
+    return frames ? `${seconds(frames).toFixed(2)}s` : "";
+  }
+
   function updateCellUI(col,row){
     scheduleProjectTitle();
     const cell = state.cells[col][row];
@@ -15134,27 +15272,12 @@ const btns = document.createElement("div");
     }
 
     if (fnameEl){
-      if (!cell.left){
-        const fn = fnameEl.querySelector('.cellFname');
-        const cn = fnameEl.querySelector('.cellCname');
-        if (fn) fn.textContent = 'empty';
-        if (cn) cn.textContent = '';
-      } else {
-        const dispCell = (state.cellNames && state.cellNames[col] && state.cellNames[col][row] != null) ? String(state.cellNames[col][row]).trim() : `C${row+1}`;
-        const raw = String(cell.name || '').trim();
-        let filePart = raw;
-        // If name is like "file.wav · C1" keep only file part for the left span
-        if (raw.includes('·')) filePart = raw.split('·')[0].trim();
-        const fn = fnameEl.querySelector('.cellFname');
-        const cn = fnameEl.querySelector('.cellCname');
-        if (fn && fn.textContent !== filePart) fn.textContent = filePart || 'loaded';
-        if (cn && cn.textContent !== dispCell) cn.textContent = dispCell;
-        // Backward compatibility: if spans are missing, fall back to old behavior
-        if (!fn || !cn){
-          const _t = cell.name || 'loaded';
-          if (fnameEl.textContent !== _t) fnameEl.textContent = _t;
-        }
-      }
+      const nameEl = fnameEl.querySelector(".cellFname");
+      const durationEl = fnameEl.querySelector(".cellDuration");
+      const fileName = cell.left ? String(cell.name || "").split("·", 1)[0].trim() || "loaded" : "empty";
+      const duration = formatCellSampleDuration(cell);
+      if (nameEl && nameEl.textContent !== fileName) nameEl.textContent = fileName;
+      if (durationEl && durationEl.textContent !== duration) durationEl.textContent = duration;
     }
 
     if (icMute){
@@ -15516,8 +15639,9 @@ function cellKey(col,row){ return `${col}:${row}`; }
         inspTitleEl.textContent = "Cell settings";
         delete inspTitleEl.dataset.tip;
       }
-      if (inspDescEl.textContent !== "Select a cell."){
-        inspDescEl.textContent = "Select a cell.";
+      if (inspDescNameEl.textContent !== "Select a cell."){
+        inspDescNameEl.textContent = "Select a cell.";
+        inspDescSuffixEl.textContent = "";
         delete inspDescEl.dataset.tip;
       }
       // disable buttons in empty selection
@@ -15551,7 +15675,8 @@ function cellKey(col,row){ return `${col}:${row}`; }
     const cell = state.cells[col][row];
     const selKey = `${col}:${row}:${cell.sourceKey||""}`;
 
-    if (__inspCache.selKey !== selKey){
+    const selectionChanged = __inspCache.selKey !== selKey;
+    if (selectionChanged){
       __inspCache = { selKey };
     }
     const pathText = getCellStoredPath(cell) || "";
@@ -15580,13 +15705,18 @@ function cellKey(col,row){ return `${col}:${row}`; }
     if (pathText){
       descText = pathText;
     }
-    const dupSuffix = getDuplicateInspectorSuffix(col, row, cell);
-    if (dupSuffix) descText += dupSuffix;
+    if (cellNameEl && (selectionChanged || document.activeElement !== cellNameEl)){
+      const name = getCellDisplayName(col, row);
+      if (cellNameEl.value !== name) cellNameEl.value = name;
+    }
 
-      if (cellNameEl){ const v = getCellDisplayName(col, row); if (cellNameEl.value !== v) cellNameEl.value = v; }
-const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
+    const duration = formatCellSampleDuration(cell);
+    const primaryDesc = selCount > 1 ? `Primary: ${descText}` : descText;
+    const suffix = (duration ? ` (${duration})` : "") + getDuplicateInspectorSuffix(col, row, cell);
+    if (inspDescNameEl.textContent !== primaryDesc) inspDescNameEl.textContent = primaryDesc;
+    if (inspDescSuffixEl.textContent !== suffix) inspDescSuffixEl.textContent = suffix;
+    const descOut = primaryDesc + suffix;
     if (__inspCache.descText !== descOut){
-      inspDescEl.textContent = descOut;
       inspDescEl.dataset.tip = descOut;
       __inspCache.descText = descOut;
     }
@@ -16435,11 +16565,33 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   });
 
   function setSelectedMute(value){
-    const cell = getSelectedCell(); if (!cell) return false;
+    if (!getSelectedCell()) return false;
     const next = !!value;
-    applySettingsToSelectedCells((target) => {
-      target.settings.mute = next;
-    });
+    const step = queueLoopMixStep();
+    if (!step){
+      applySettingsToSelectedCells(target => { target.settings.mute = next; });
+      return true;
+    }
+
+    const coords = getSelectedCoords();
+    const primaryKey = cellKey(state.selected.col, state.selected.row);
+    const last = step.lastMute;
+    const cancels = last?.primaryKey === primaryKey && last.previous.get(primaryKey) === next &&
+      last.previous.size === coords.length && coords.every(({col, row}) => last.previous.has(cellKey(col, row)));
+    const previous = new Map();
+    for (const {col, row} of coords){
+      const cell = state.cells[col][row];
+      const key = cellKey(col, row);
+      const muted = !!cell.settings.mute;
+      if (!step.mutes.has(key)) step.mutes.set(key, muted);
+      previous.set(key, muted);
+      cell.settings.mute = cancels ? last.previous.get(key) : next;
+      invalidateCellCache(col, row);
+    }
+    step.lastMute = cancels ? null : {primaryKey, previous};
+    updateLoopPreviewGains();
+    for (const {col, row} of coords) updateCellUI(col, row);
+    updateInspector();
     return true;
   }
 
@@ -16575,6 +16727,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
       cell.fileName = (file && file.name) ? file.name : name;
       cell.left = new Float32Array(fitLeft.subarray(cursor, end));
       cell.right = new Float32Array(fitRight.subarray(cursor, end));
+      applyAutoCellName(col, r, file?.name || name, {part:true});
       cell.name = `${name} · ${getCellDisplayName(col, r)}`;
       cell.origin = {
         type: 'split',
@@ -17319,6 +17472,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     loopTargetBpm = target === null ? null : String(target);
     loopBars = [1,2,4,8].includes(loop?.bars) ? loop.bars : 1;
     setMatrixTimingMode(loop?.active === true ? "loop" : (tempoModeEl.checked ? "tempo" : "fixed"));
+    setLoopSolo(null);
   }
 
   function updateLoopTimingDisplay(){
@@ -17336,6 +17490,8 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     fadeOutEl.disabled = loopPreviewActive;
     pitchEl.disabled = loopPreviewActive;
     fitModeEl.disabled = loopPreviewActive;
+    updateLoopSoloSwitch();
+    updateLoopArrangementButtons();
     inspFitAllBtn.disabled = loopPreviewActive;
     if (!loopPreviewActive) return;
 
@@ -17351,6 +17507,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     }
     loopSourceBpmEl.disabled = !cell?.left;
     loopSourceBpmEl.placeholder = detected ? String(detected) : "Set BPM";
+    loopSourceBpmEl.toggleAttribute("data-detected-bpm", detected !== null);
     loopSourceBpmValEl.textContent = detected ? "Auto" : "";
   }
 
@@ -17379,9 +17536,17 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     const wasTempo = tempoModeEl.checked;
     loopPreviewActive = mode === "loop";
     if (wasLoop || loopPreviewActive) stopPlayback();
+    if (!loopPreviewActive){
+      setLoopSolo(null);
+      closeLoopSwitchTimingMenu();
+    }
     document.body.classList.toggle("loopMode", loopPreviewActive);
     loopPanControlEl.hidden = !loopPreviewActive;
     loopSourceControlEl.hidden = !loopPreviewActive;
+    loopSwitchTimingControlEl.hidden = !loopPreviewActive;
+    for (const button of [removeLoopsSelectionBtn, keepLoopsSelectionBtn, reorderLoopsBtn]){
+      button.hidden = !loopPreviewActive;
+    }
     bpmEl.labels[0].textContent = loopPreviewActive ? "Target BPM" : "BPM";
     barsMenuLabel.textContent = loopPreviewActive ? "Loop bars" : "Bars/cell";
     if (loopPreviewActive){
@@ -17408,6 +17573,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     if (!voice) return;
     loopPreviewVoices.delete(key);
     clearTimeout(voice.indicator);
+    clearTimeout(voice.stopTimer);
     if (voice.source){
       voice.source.onended = null;
       try{ voice.source.stop(); }catch(_){}
@@ -17415,15 +17581,33 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
       voice.gainNode.disconnect();
       voice.panNode.disconnect();
     }
-    voice.cellEl?.classList.remove("loopQueued", "loopPlaying", "playing");
+    voice.cellEl?.classList.remove("loopQueued", "loopStopping", "loopPlaying", "playing");
     syncLoopBorderMotion();
-    if (!loopPreviewVoices.size) loopPreviewDownbeat = null;
+    if (!loopPreviewVoices.size){
+      loopPreviewDownbeat = null;
+      loopMixStep = null;
+    }
   }
 
   function releaseLoopPreviewAudio(){
+    loopMixStep = null;
     clearTimeout(loopPreviewRestartTimer);
     loopPreviewRestartTimer = 0;
-    for (const key of loopPreviewVoices.keys()) stopLoopPreviewVoice(key);
+    const stoppingKeys = [];
+    for (const [key, voice] of loopPreviewVoices){
+      if (voice.stopAt != null) stoppingKeys.push(key);
+      stopLoopPreviewVoice(key);
+    }
+    for (const key of stoppingKeys){
+      loopPreviewChoices.delete(key);
+      clearLoopSoloForVoice(key);
+      const {col, row} = parseCellKey(key);
+      paintLoopPreviewChoice(col, row);
+    }
+    if (stoppingKeys.length){
+      updateLoopSoloSwitch();
+      updateLoopArrangementButtons();
+    }
   }
 
   function updateLoopPreviewButton(){
@@ -17435,8 +17619,63 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
 
   function paintLoopPreviewChoice(col, row, cellEl = getCellEl(col, row)){
     if (!cellEl) return;
-    cellEl.classList.toggle("loopChosen", loopPreviewChoices.has(cellKey(col, row)));
+    const key = cellKey(col, row);
+    cellEl.classList.toggle("loopChosen", loopPreviewChoices.has(key));
+    cellEl.classList.toggle("loopSolo", loopSoloKey === key);
   }
+
+  function updateLoopSoloSwitch(){
+    const {has, col, row} = state.selected;
+    const key = cellKey(col, row);
+    const enabled = loopPreviewActive && has && loopPreviewChoices.has(key);
+    loopSoloEl.disabled = !enabled;
+    loopSoloEl.checked = enabled && loopSoloKey === key;
+  }
+
+  function setLoopSolo(key, quantize = false){
+    if (loopSoloKey === key) return;
+    const step = quantize ? queueLoopMixStep() : activeLoopMixStep();
+    if (step && !quantize) step.soloKey = key;
+    const previousKey = loopSoloKey;
+    loopSoloKey = key;
+    updateLoopPreviewGains();
+    for (const changedKey of [previousKey, key]){
+      if (changedKey === null) continue;
+      const {col, row} = parseCellKey(changedKey);
+      paintLoopPreviewChoice(col, row);
+    }
+    updateLoopSoloSwitch();
+  }
+
+  function clearLoopSoloForVoice(key){
+    if (loopSoloKey === key){
+      setLoopSolo(null);
+      return;
+    }
+    const step = activeLoopMixStep();
+    if (step?.soloKey === key){
+      step.soloKey = null;
+      updateLoopPreviewGains();
+    }
+  }
+
+  function toggleSelectedLoopSolo(){
+    if (!loopPreviewActive) return;
+    const {has, col, row} = state.selected;
+    const key = cellKey(col, row);
+    if (!has || !loopPreviewChoices.has(key)){
+      toast("Choose a loop before using Solo.");
+      return;
+    }
+    const step = activeLoopMixStep();
+    const previousSolo = step && step.soloKey !== key ? step.soloKey : null;
+    setLoopSolo(loopSoloKey === key ? previousSolo : key, true);
+  }
+
+  loopSoloEl.addEventListener("change", () => {
+    toggleSelectedLoopSolo();
+    focusMatrixSelection();
+  });
 
   function stopLoopPreview(){
     loopPreviewRunning = false;
@@ -17447,7 +17686,10 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
   function retimeLoopPreview(delayMs = 0){
     if (!loopPreviewRunning) return;
     releaseLoopPreviewAudio();
-    if (!loopTargetFrames()) return;
+    if (!loopTargetFrames() || !loopPreviewChoices.size){
+      stopLoopPreview();
+      return;
+    }
     loopPreviewRestartTimer = setTimeout(() => {
       loopPreviewRestartTimer = 0;
       startLoopPreviewVoices(loopPreviewChoices);
@@ -17463,42 +17705,96 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     return { start: clamp(cell.selStartFrames || 0, 0, frames - length), length };
   }
 
-  function loopPreviewGain(cell){
-    return cell.settings.mute ? 0 : cell.settings.gain;
+  function activeLoopMixStep(now = state.audioCtx?.currentTime){
+    return loopMixStep && now < loopMixStep.at ? loopMixStep : null;
+  }
+
+  function queueLoopMixStep(){
+    if (!loopPreviewActive || !loopPreviewRunning || loopPreviewDownbeat === null) return null;
+    const now = state.audioCtx.currentTime;
+    const queued = activeLoopMixStep(now);
+    if (queued) return queued;
+
+    // Use the rounded frame count that actually drives loop playback.
+    const stepsPerBar = Number(loopSwitchTimingEl.value) || 1;
+    const stepSec = loopTargetFrames() / (SR * loopBars * stepsPerBar);
+    if (!stepSec) return null;
+    const next = Math.max(0, Math.floor((now - loopPreviewDownbeat) / stepSec) + 1);
+    let at = loopPreviewDownbeat + next * stepSec;
+    if (at <= now) at += stepSec;
+    // Keep what is audible now separate from what the switches request.
+    loopMixStep = {at, soloKey:loopSoloKey, mutes:new Map(), lastMute:null};
+    return loopMixStep;
+  }
+
+  function loopPreviewGain(cell, key, step = null, at = state.audioCtx?.currentTime){
+    const soloKey = step ? step.soloKey : loopSoloKey;
+    const soloStopAt = loopPreviewVoices.get(soloKey)?.stopAt;
+    const muted = step?.mutes.get(key) ?? cell.settings.mute;
+    const soloAudible = soloKey !== null && (soloStopAt == null || at < soloStopAt);
+    if (muted || (soloAudible && soloKey !== key)) return 0;
+    return cell.settings.gain;
+  }
+
+  function updateLoopPreviewGains(){
+    const now = state.audioCtx?.currentTime;
+    for (const [key, voice] of loopPreviewVoices){
+      const {col, row} = parseCellKey(key);
+      updateLoopPreviewVoiceGain(voice, state.cells[col][row], key, now);
+    }
+  }
+
+  function updateLoopPreviewVoiceGain(voice, cell, key, now = state.audioCtx?.currentTime){
+    if (!voice.gainNode) return;
+    const param = voice.gainNode.gain;
+    if (voice.gainStepAt !== null && voice.gainStepAt <= now){
+      voice.gain = voice.gainAfterStep;
+      voice.gainStepAt = null;
+    }
+    const step = activeLoopMixStep(now);
+    const stopAt = voice.stopAt;
+    const gain = stopAt != null && stopAt <= now ? 0 : loopPreviewGain(cell, key, step, now);
+    const boundary = step?.at ?? stopAt;
+    const after = stopAt != null ? 0 : loopPreviewGain(cell, key, null, boundary ?? now);
+    const at = boundary != null && boundary > now && after !== gain ? boundary : null;
+    if (gain === voice.gain && at === voice.gainStepAt &&
+        (at === null || after === voice.gainAfterStep)) return;
+
+    if (voice.gainStepAt !== null) param.cancelScheduledValues(voice.gainStepAt);
+    if (gain !== voice.gain){
+      voice.gain = gain;
+      param.setTargetAtTime(gain, now, 0.01);
+    }
+    if (at !== null) param.setTargetAtTime(after, at, 0.005);
+    voice.gainStepAt = at;
+    voice.gainAfterStep = after;
   }
 
   function syncLoopPreviewCell(col, row, cell){
     const key = cellKey(col, row);
     if ((!cell.left?.length || !cell.right?.length) && loopPreviewChoices.delete(key)){
       stopLoopPreviewVoice(key);
+      clearLoopSoloForVoice(key);
       if (!loopPreviewChoices.size) stopLoopPreview();
       return;
     }
     const voice = loopPreviewVoices.get(key);
     if (!voice) return;
-    if (cell.left !== voice.left || cell.right !== voice.right ||
-        loopPreviewSourceOverride(cell) !== voice.override || !!cell.settings.reverse !== voice.reverse){
-      stopLoopPreviewVoice(key);
-      if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
-      return;
-    }
     const region = loopPreviewRegion(cell);
-    if (region.start !== voice.region.start || region.length !== voice.region.length){
+    if (cell.left !== voice.left || cell.right !== voice.right ||
+        loopPreviewSourceOverride(cell) !== voice.override || !!cell.settings.reverse !== voice.reverse ||
+        region.start !== voice.region.start || region.length !== voice.region.length){
       stopLoopPreviewVoice(key);
+      clearLoopSoloForVoice(key);
       if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
       return;
     }
     if (!voice.source) return;
-    const now = state.audioCtx.currentTime;
-    const gain = loopPreviewGain(cell);
+    updateLoopPreviewVoiceGain(voice, cell, key);
     const pan = loopPreviewPan(cell);
-    if (gain !== voice.gain){
-      voice.gain = gain;
-      voice.gainNode.gain.setTargetAtTime(gain, now, 0.01);
-    }
     if (pan !== voice.pan){
       voice.pan = pan;
-      voice.panNode.pan.setTargetAtTime(pan, now, 0.01);
+      voice.panNode.pan.setTargetAtTime(pan, state.audioCtx.currentTime, 0.01);
     }
   }
 
@@ -17526,13 +17822,53 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     return buffer;
   }
 
+  function removeLoopChoice(key){
+    loopPreviewChoices.delete(key);
+    stopLoopPreviewVoice(key);
+    clearLoopSoloForVoice(key);
+    if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
+    const {col, row} = parseCellKey(key);
+    paintLoopPreviewChoice(col, row);
+    updateLoopSoloSwitch();
+    updateLoopArrangementButtons();
+  }
+
+  function finishLoopStop(key, voice){
+    if (loopPreviewVoices.get(key) !== voice || voice.stopAt == null) return;
+    // Allow the scheduled gain ramp to settle before disconnecting the node.
+    const remaining = voice.stopAt + 0.025 - state.audioCtx.currentTime;
+    if (remaining > 0){
+      voice.stopTimer = setTimeout(() => finishLoopStop(key, voice), Math.max(10, remaining * 1000));
+    }else{
+      removeLoopChoice(key);
+    }
+  }
+
   function toggleLoopPreviewCell(col, row){
     const key = cellKey(col, row);
-    if (loopPreviewChoices.delete(key)){
-      stopLoopPreviewVoice(key);
-      if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
-      paintLoopPreviewChoice(col, row);
-      return;
+    if (loopPreviewChoices.has(key)){
+      const voice = loopPreviewVoices.get(key);
+      if (voice?.stopAt != null){
+        if (voice.stopAt > state.audioCtx.currentTime){
+          clearTimeout(voice.stopTimer);
+          voice.stopAt = null;
+          voice.cellEl?.classList.remove("loopStopping");
+          updateLoopPreviewGains();
+          return;
+        }
+        removeLoopChoice(key);
+      }else{
+        const step = voice?.source ? queueLoopMixStep() : null;
+        if (step && voice.startAt < step.at){
+          voice.stopAt = step.at;
+          voice.cellEl?.classList.add("loopStopping");
+          updateLoopPreviewGains();
+          finishLoopStop(key, voice);
+        }else{
+          removeLoopChoice(key);
+        }
+        return;
+      }
     }
     const cell = state.cells[col][row];
     if (!cell.left?.length || !cell.right?.length) return;
@@ -17545,6 +17881,8 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
     const first = loopPreviewChoices.size === 0;
     loopPreviewChoices.add(key);
     paintLoopPreviewChoice(col, row);
+    updateLoopSoloSwitch();
+    updateLoopArrangementButtons();
     if (first){
       resumeLoopPreview();
     }else if (loopPreviewRunning && !loopPreviewRestartTimer){
@@ -17590,7 +17928,8 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
       }
       const voice = {
         left: cell.left, right: cell.right, frames, region: loopPreviewRegion(cell),
-        override, reverse: !!cell.settings.reverse, cellEl: getCellEl(col, row)
+        override, reverse: !!cell.settings.reverse, cellEl: getCellEl(col, row),
+        gainStepAt: null
       };
       activeFrames += frames;
       loopPreviewVoices.set(key, voice);
@@ -17598,6 +17937,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
       pending.push({key, cell, voice, sourceBpm});
     }
     if (missingBpm) toast("Set Source BPM for the chosen loops that have no tempo.");
+    if (loopSoloKey !== null && !loopPreviewVoices.has(loopSoloKey)) setLoopSolo(null);
     if (!pending.length){
       if (!loopPreviewVoices.size) stopLoopPreview();
       return;
@@ -17608,13 +17948,13 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
       const ctx = state.audioCtx;
       const ready = pending.filter(({key, voice}) => loopPreviewVoices.get(key) === voice);
       if (!ready.length) return;
-      for (const {cell, voice, sourceBpm} of ready){
+      for (const {key, cell, voice, sourceBpm} of ready){
         const sourceFrames = Math.round(240 * bars * SR / sourceBpm);
         const buffer = makeLoopPreviewBuffer(ctx, voice, sourceFrames);
         const source = ctx.createBufferSource();
         const gainNode = ctx.createGain();
         const panNode = ctx.createStereoPanner();
-        voice.gain = loopPreviewGain(cell);
+        voice.gain = loopPreviewGain(cell, key, activeLoopMixStep(ctx.currentTime));
         voice.pan = loopPreviewPan(cell);
         gainNode.gain.value = voice.gain;
         panNode.pan.value = voice.pan;
@@ -17622,6 +17962,7 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
         source.loop = true;
         source.connect(gainNode).connect(panNode).connect(ctx.destination);
         Object.assign(voice, { source, gainNode, panNode });
+        updateLoopPreviewVoiceGain(voice, cell, key);
       }
 
       // Prepare the whole group before picking its common start time.
@@ -17634,8 +17975,10 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
         voice.source.onended = () => {
           if (loopPreviewVoices.get(key) !== voice) return;
           stopLoopPreviewVoice(key);
+          clearLoopSoloForVoice(key);
           if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
         };
+        voice.startAt = startAt;
         voice.source.start(startAt);
         const showPlaying = () => {
           if (loopPreviewVoices.get(key) !== voice) return;
@@ -17654,11 +17997,107 @@ const descOut = (selCount > 1) ? `Primary: ${descText}` : descText;
       const failed = pending.filter(({key, voice}) => loopPreviewVoices.get(key) === voice);
       if (!failed.length) return;
       for (const {key} of failed) stopLoopPreviewVoice(key);
+      if (loopSoloKey !== null && !loopPreviewVoices.has(loopSoloKey)) setLoopSolo(null);
       if (!loopPreviewVoices.size) stopLoopPreview();
       console.error(error);
       toast("Could not start the chosen loop preview.");
     }
   }
+
+  function getLoopReorderMoves(loaded){
+    const moves = [];
+    for (const [index, from] of loaded.entries()){
+      const to = {col: Math.floor(index / ROWS), row: index % ROWS};
+      if (from.col === to.col && from.row === to.row) continue;
+      const target = state.cells[to.col][to.row];
+      if (from.cell.locked || target.locked || from.cell.origin?.type === "split" ||
+          from.cell.origin?.overflow || splitStateByCol.has(from.col) || splitStateByCol.has(to.col)) return [];
+      moves.push({from:{col:from.col,row:from.row}, to});
+    }
+    return moves;
+  }
+
+  function updateLoopArrangementButtons(){
+    if (!loopPreviewActive) return;
+    const loaded = getLoadedGridCellRefs();
+    removeLoopsSelectionBtn.disabled = activeCellLoads > 0 || !loopPreviewChoices.size;
+    keepLoopsSelectionBtn.disabled = removeLoopsSelectionBtn.disabled ||
+      !loaded.some(({col,row}) => !loopPreviewChoices.has(cellKey(col,row)));
+    reorderLoopsBtn.disabled = activeCellLoads > 0 || !getLoopReorderMoves(loaded).length;
+  }
+
+  function loopArrangementSelection(){
+    return {chosen: Array.from(loopPreviewChoices), solo: loopSoloKey};
+  }
+
+  function applyLoopReorder(moves, forward){
+    const swapKey = (key, a, b) => key === a ? b : key === b ? a : key;
+    for (const {from, to} of forward ? moves : moves.slice().reverse()){
+      const a = cellKey(from.col, from.row), b = cellKey(to.col, to.row);
+      swapCells(from.col, from.row, to.col, to.row);
+      const firstName = state.cellNames[from.col][from.row];
+      state.cellNames[from.col][from.row] = state.cellNames[to.col][to.row];
+      state.cellNames[to.col][to.row] = firstName;
+      for (const coords of [state.selected, state.selectionAnchor]){
+        if (coords?.has) Object.assign(coords, parseCellKey(swapKey(cellKey(coords.col, coords.row), a, b)));
+      }
+      state.multiSelected = new Set(Array.from(state.multiSelected, key => swapKey(key, a, b)));
+    }
+  }
+
+  function applyLoopArrangement(action, forward){
+    stopPlayback();
+    if (action.moves) applyLoopReorder(action.moves, forward);
+    // Detached cells retain their original buffers for Undo without copying the audio.
+    for (const {col, row, cell, cellName} of action.removed || []){
+      state.cells[col][row] = forward ? makeEmptyCell() : cell;
+      state.cellNames[col][row] = forward ? null : cellName;
+    }
+    const selection = forward ? action.after : action.before;
+    loopPreviewChoices.clear();
+    for (const key of selection.chosen){
+      const {col, row} = parseCellKey(key);
+      if (state.cells[col][row].left?.length && state.cells[col][row].right?.length) loopPreviewChoices.add(key);
+    }
+    loopSoloKey = loopPreviewChoices.has(selection.solo) ? selection.solo : null;
+    updateAllUI();
+    refreshSelectionUI();
+    updateLoopPreviewButton();
+    quickSaveMarkDirty("loop-arrangement");
+  }
+
+  function runLoopArrangement(kind){
+    if (!loopPreviewActive || activeCellLoads) return;
+    stopPlayback();
+    const before = loopArrangementSelection();
+    const loaded = getLoadedGridCellRefs();
+    const action = {type:"loopArrange", before, after:before};
+    if (kind === "remove"){
+      if (!before.chosen.length) return;
+      action.after = {chosen:[], solo:null};
+    }else if (kind === "keep"){
+      if (!before.chosen.length) return;
+      action.removed = loaded
+        .filter(({col,row}) => !loopPreviewChoices.has(cellKey(col,row)))
+        .map(({col,row,cell}) => ({col,row,cell,cellName:state.cellNames[col][row]}));
+      if (!action.removed.length) return;
+    }else{
+      action.moves = getLoopReorderMoves(loaded);
+      if (!action.moves.length) return;
+      const positions = new Map(action.moves.map(({from,to}) => [cellKey(from.col,from.row), cellKey(to.col,to.row)]));
+      action.after = {
+        chosen: before.chosen.map(key => positions.get(key) ?? key),
+        solo: positions.get(before.solo) ?? before.solo,
+      };
+    }
+    applyLoopArrangement(action, true);
+    pushUndoAction(action);
+    focusMatrixSelection();
+  }
+
+  removeLoopsSelectionBtn.addEventListener("click", () => runLoopArrangement("remove"));
+  keepLoopsSelectionBtn.addEventListener("click", () => runLoopArrangement("keep"));
+  reorderLoopsBtn.addEventListener("click", () => runLoopArrangement("reorder"));
 
   // ====== Playback ======
   function makeAudioBufferFromLR(L,R){
@@ -19121,22 +19560,29 @@ src.onended = () => {
     return counts;
   }
   function megabreakBpmFromName(name, baseBpm, bareCounts){
-    const match = String(name || "").match(/(?:^|[^0-9])(\d{2,3})[\s._-]*bpm(?![a-z])/i);
+    const fileName = String(name || "");
+    const match = fileName.match(/(?:^|[^0-9])(\d{2,3})[\s._-]*bpm(?![a-z])/i);
     if (match){
       const bpm = Number(match[1]);
       if (bpm >= 20 && bpm <= 400) return {bpm, source:"filename BPM tag"};
     }
     const candidates = megabreakBareBpmCandidates(name);
     // A single interior underscore-delimited tempo also works without a filename consensus.
-    if (candidates.length === 1 && String(name || "").includes(`_${candidates[0]}_`)){
+    if (candidates.length === 1 && fileName.includes(`_${candidates[0]}_`)){
       return {bpm:candidates[0], source:"underscore-delimited filename number"};
     }
     // A candidate matching the user's Source BPM is harmless even if it is a sample number.
     if (candidates.includes(baseBpm)) return {bpm:baseBpm, source:"filename number (matches Source BPM)"};
     // Infer other unlabelled BPMs only when repeated across the selected filenames.
-    // Multiple conflicting numeric tokens are ambiguous: use Source BPM instead.
+    // Leave multiple conflicting candidates unresolved unless one repeats.
     const repeated = candidates.filter(value => (bareCounts?.get(value) || 0) >= 2);
     if (repeated.length === 1) return {bpm:repeated[0], source:"repeated filename number"};
+    if (candidates.length === 1){
+      const bpm = candidates[0];
+      // Common loop-pack names use "Loop 128 5.wav" or "128_Drums.wav".
+      const namedLoop = /(?:^|[\s_.()[\]{}-])loops?(?=$|[\s_.()[\]{}-])/i.test(fileName);
+      if (namedLoop || fileName.startsWith(`${bpm}_`)) return {bpm, source:"loop filename number"};
+    }
     return null;
   }
   function megabreakMostCommonFilenameBpm(names){
@@ -19866,7 +20312,7 @@ src.onended = () => {
         `Bar selection: ${barMode}; Source BPM fallback: ${sourceBpm}; read BPM from filename: ${autoFilenameBpm ? "yes" : "no"}`,
         `Source BPM selection: ${sourceBpmOrigin}; most common filename BPM: ${exportMostCommon ? `${exportMostCommon.bpm} BPM (${exportMostCommon.count}/${loopCount})` : "not clearly detected"}.`,
         "TCM Matrix Tempo has priority when enabled; otherwise Auto BPM uses a clear filename consensus. Source BPM remains manually editable.",
-        "Filename priority: explicit BPM tag, single underscore-delimited BPM, matching or repeated number, then Source BPM.",
+        "Filename priority: explicit BPM tag, single underscore-delimited BPM, matching or repeated number, clear loop filename, then Source BPM.",
         `Pad short samples with silence: ${padShortSamples ? "yes" : "no"}; padded sources: ${paddedOneShotCount}/${loopCount}.`,
         `Original lengths: ${shortestSec.toFixed(3)}-${longestSec.toFixed(3)} s; bars per source: ${minBars}-${maxBars}.`,
         `Exported sets: ${trackSets.length}${barMode === "all" ? (padAllBars ? " (longest source; missing audio is silence, max 4)" : " (common bar positions, max 4)") : ""}.`,
@@ -23613,9 +24059,13 @@ if (Array.isArray(preset.cellNames)){
         splitPlayActiveSlice();
         return;
       }
-      if (!typing && !overlayOpen && !waveOpen && !splitOpen && (e.key === 's' || e.key === 'S')){
+      if (!typing && !overlayOpen && !waveOpen && !splitOpen && !e.ctrlKey && !e.metaKey
+          && (e.key === "s" || e.key === "S") && (e.shiftKey || loopPreviewActive)){
         e.preventDefault();
-        exportAllColumnsZip();
+        if (!e.repeat){
+          if (e.shiftKey) exportAllColumnsZip();
+          else toggleSelectedLoopSolo();
+        }
         return;
       }
       if (!typing && !overlayOpen && !waveOpen && !splitOpen && state && state.selected && state.selected.has){
@@ -23653,7 +24103,7 @@ if (Array.isArray(preset.cellNames)){
         }
         if (e.key === 'm' || e.key === 'M'){
           e.preventDefault();
-          toggleSelectedMute();
+          if (!loopPreviewActive || !e.repeat) toggleSelectedMute();
           return;
         }
         if (e.key === 'r' || e.key === 'R'){
