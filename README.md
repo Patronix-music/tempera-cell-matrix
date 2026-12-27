@@ -1,6 +1,6 @@
 # Tempera Cell Matrix (TCM)
 
-![version](https://img.shields.io/badge/version-2.42-blue)
+![version](https://img.shields.io/badge/version-2.53-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![platform](https://img.shields.io/badge/platform-Web%20Audio-orange)
 
@@ -12,22 +12,20 @@ https://patronix-music.github.io/tempera-cell-matrix/
 ![TCM Wave Editor](./screenshots/matrix-overview.png)
 ---
 
-## 🎄 TCM v2.42 · Christmas Update 🎄
+## 🎄 TCM v2.53 · Christmas Update 🎄
 
-A festive roundup of the biggest changes from **v2.22 to v2.42**.
+A festive roundup of the biggest changes from **v2.22 to v2.53**.
 
-- 🔁 **Loop mode** — Preview loops in sync with pitch preserved, mix with Volume and Pan, and press `P` to stop or resume your selection. Dashed borders show which loops are queued, playing or paused.
-
-- 🎹 **Take your mix to Tempera** — Megabreak exports Volume and Pan, and the built-in `.canvas` saves your chosen loops so they start when you load it on Tempera.
-
-- 🎛️ **Megabreak Target BPM** — Bring loops with different source tempos to one BPM while keeping their pitch. Works with 8, 16, 32 or 64 loops and the bar lengths each layout supports.
-
-- 🎄 **Three Christmas palettes** — Click the TCM logo to cycle through Kerstboom, Gingerbread, IJsgrot and the seven classic palettes. All ten now have matching header gradients and Inspector colors.
-
-- 💾 **Pick up where you left off** — Quick Save, Recovery and preset ZIPs remember your Loop settings and selected cells.
+- 🔁 **Loop mode** — Preview loops in sync with pitch preserved, mix with Volume and Pan, and press `P` to stop or resume. Dashed borders show queued, playing and paused loops.
+- 🎚️ **Solo, Mute and timed stops** — Press `S` to solo a chosen loop. Solo, Mute and individual loop stops can sync to the next bar, beat or 1/16 note. Toggle twice before the boundary to cancel.
+- 🧩 **Arrange your loops** — Clear your loop choices, keep only the chosen samples, or close gaps from R1C1. All three tools support Undo and Redo.
+- 🎹 **Take your mix to Tempera** — Megabreak exports Volume and Pan. The built-in `.canvas` remembers your chosen loops so they start when loaded on Tempera.
+- 🎛️ **Megabreak Target BPM** — Bring mixed-tempo loops to one BPM with pitch preserved, across 8, 16, 32 or 64 loops and their supported bar lengths.
+- 🎄 **Three Christmas palettes** — Click the TCM logo for Kerstboom, Gingerbread and IJsgrot. All ten palettes have matching header gradients and Inspector colors.
+- ✨ **A cleaner workspace** — A more compact header and Loop Inspector, better filename BPM detection, automatic cell names and sample durations at a glance.
+- 💾 **Pick up where you left off** — Quick Save, Recovery and preset ZIPs remember your Loop settings and chosen cells.
 
 🎁 Merry Christmas and happy looping!
-
 ---
 
 ## 🔥 TCM v2.21 🔥
