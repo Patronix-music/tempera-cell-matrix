@@ -1,6 +1,6 @@
 # Tempera Cell Matrix (TCM)
 
-![version](https://img.shields.io/badge/version-2.53-blue)
+![version](https://img.shields.io/badge/version-2.69-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![platform](https://img.shields.io/badge/platform-Web%20Audio-orange)
 
@@ -12,18 +12,33 @@ https://patronix-music.github.io/tempera-cell-matrix/
 ![TCM Wave Editor](./screenshots/matrix-overview.png)
 ---
 
-## 🎄 TCM v2.53 · Christmas Update 🎄
+## 🎄 TCM v2.69 · Christmas Update 🎄
 
-A festive roundup of the biggest changes from **v2.22 to v2.53**.
+A festive roundup of the biggest changes from **v2.22 to v2.69**.
 
 - 🔁 **Loop mode** — Preview loops in sync with pitch preserved, mix with Volume and Pan, and press `P` to stop or resume. Dashed borders show queued, playing and paused loops.
+
 - 🎚️ **Solo, Mute and timed stops** — Press `S` to solo a chosen loop. Solo, Mute and individual loop stops can sync to the next bar, beat or 1/16 note. Toggle twice before the boundary to cancel.
+
 - 🧩 **Arrange your loops** — Clear your loop choices, keep only the chosen samples, or close gaps from R1C1. All three tools support Undo and Redo.
+
 - 🎹 **Take your mix to Tempera** — Megabreak exports Volume and Pan. The built-in `.canvas` remembers your chosen loops so they start when loaded on Tempera.
+
 - 🎛️ **Megabreak Target BPM** — Bring mixed-tempo loops to one BPM with pitch preserved, across 8, 16, 32 or 64 loops and their supported bar lengths.
+
+- 🎛️ **Loop fill per cell** — Press F to switch between silence and repeating whole bars. Changes land on the next loop boundary and carry over to Megabreak, Quick Save, Recovery and preset ZIPs.
+
 - 🎄 **Three Christmas palettes** — Click the TCM logo for Kerstboom, Gingerbread and IJsgrot. All ten palettes have matching header gradients and Inspector colors.
+
 - ✨ **A cleaner workspace** — A more compact header and Loop Inspector, better filename BPM detection, automatic cell names and sample durations at a glance.
+
 - 💾 **Pick up where you left off** — Quick Save, Recovery and preset ZIPs remember your Loop settings and chosen cells.
+
+- 🔁 **Tighter time-stretching** — Loop mode and Megabreak preserve pitch, keep drum attacks clearer and respect the selected loop boundaries.
+
+- 🎹 **Cleaner Tempera exports** — Megabreak retains more high end and applies −4 dB of gain for headroom. Canvas mipmaps are now built directly from the full-resolution track.
+
+ - 👀 **Mini-waves show what plays** — Bar markers, hatched silence and dimmed repeats make it easy to see how each loop fills its slot.
 
 🎁 Merry Christmas and happy looping!
 ---
