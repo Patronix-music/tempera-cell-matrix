@@ -831,6 +831,7 @@
       opacity: .95;
     }
     .icon.on,
+    .cellTop .cellFillTag.on,
     .cell.loopSolo .cellTop .soloTag{
       border-color: rgba(52,211,153,0.35);
       color: rgba(233,240,251,0.95);
@@ -995,15 +996,18 @@
 
     .loopControl[hidden], .loopMode .loopHiddenAction{ display: none; }
     .inspHead .ctrlRow > .loopArrangeBtn{ width: auto; min-width: 100px; }
-    #loopSourceBpm, #loopSwitchTimingBtn{ width: 100%; height: calc(var(--ctrlH) - 8px); }
+    #loopSourceBpm, #loopSwitchTimingBtn, #loopFillBtn{ width: 100%; height: calc(var(--ctrlH) - 8px); }
     #loopSourceBpm[data-detected-bpm]::placeholder{ color: var(--text); opacity: 1; }
     .loopMode .ctrl:has(#fadeIn, #fadeOut, #pitch){ display: none; }
-    .chk:has(#loopSolo),
-    .loopMode .chk:has(#fitMode),
-    .cellTop .tag.soloTag,
+    .chk:has(#loopSolo, #loopCellFill),
+    .loopMode .chk:has(#fitMode, #lockCell),
+    .cellTop .icon.soloTag,
+    .cellTop .tag.cellFillTag,
+    .loopMode .cellTop .lockTag,
     .loopMode .cellTop .tag.fitTag{ display: none; }
-    .loopMode .chk:has(#loopSolo){ display: flex; }
-    .loopMode .cellTop .tag.soloTag{ display: inline-flex; }
+    .loopMode .chk:has(#loopSolo, #loopCellFill){ display: flex; }
+    .loopMode .cellTop .tag.cellFillTag,
+    .loopMode .cellTop .icon.soloTag{ display: inline-flex; }
     .cell > .loopBorder{
       display: none;
       position: absolute;
@@ -1111,118 +1115,6 @@
       .field input[type="text"]{ min-width: 180px; }
     }
   
-    /* ===== Download modal ===== */
-    .dlModal{
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.62);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 20000;
-      padding: 16px;
-    }
-    .dlModal.show{ display:flex; }
-    .dlCard{
-      width: min(900px, 100%);
-      max-height: min(82vh, 900px);
-      overflow: auto;
-      background: rgba(10,14,22,0.96);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      box-shadow: 0 20px 70px rgba(0,0,0,0.6);
-      padding: 14px;
-    }
-    .dlHead{
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap: 12px;
-      padding: 6px 6px 10px;
-      border-bottom: 1px solid rgba(255,255,255,0.10);
-      margin-bottom: 10px;
-    }
-    .dlTitle{
-      font-weight: 850;
-      letter-spacing: .2px;
-      font-size: 14px;
-    }
-    .dlNote{
-      color: rgba(210,225,255,0.75);
-      font-size: 11px;
-      line-height: 1.35;
-      margin-top: 4px;
-    }
-    .dlBtns{
-      display:flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content:flex-end;
-    }
-    .dlList{
-      display:grid;
-      grid-template-columns: repeat(2, minmax(220px, 1fr));
-      gap: 8px;
-      padding: 6px;
-    }
-    .dlItem{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.10);
-      background: rgba(255,255,255,0.04);
-      min-width: 0;
-    }
-    .dlLabel{
-      min-width: 0;
-      display:flex;
-      flex-direction:column;
-      gap: 2px;
-    }
-    .dlLabel .a{
-      font-weight: 800;
-      font-size: 11px;
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-    }
-    .dlLabel .b{
-      color: rgba(210,225,255,0.72);
-      font-size: 11px;
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-    }
-    .dlItem a{
-      text-decoration:none;
-      font-weight: 850;
-      font-size: 11px;
-      color: var(--accent, #7dd3fc);
-      border: 1px solid rgba(125,211,252,0.25);
-      background: rgba(125,211,252,0.08);
-      padding: 7px 9px;
-      border-radius: 12px;
-      white-space: nowrap;
-      user-select:none;
-    }
-    @media (max-width: 700px){
-      .dlList{ grid-template-columns: 1fr; }
-    }
-
-
-    /* colBtns responsive */
-    @media (max-width: 1100px){
-      .colBtns{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 10px; }
-    }
-    @media (max-width: 720px){
-      .colBtns{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 10px; }
-    }
-
-  
-
     /* ===== Column buttons: force 2 per row (even spacing) ===== */
     .colHead .colBtns{
       display: grid !important;
@@ -1791,21 +1683,31 @@ input[type="number"]::-webkit-inner-spin-button{
     }
     .specInline{
       display:flex;
-      flex-wrap: wrap;
-      gap: 6px 8px;
-      margin-block-start: 4px;
-      font-size: 11px;
-      color: var(--muted);
-      opacity: 0.95;
-      line-height: 1.2;
+      flex-wrap:wrap;
+      align-items:center;
+      align-content:center;
+      gap:4px 11px;
+      min-height:25px;
+      margin-block-start:4px;
+      font-family:var(--mono);
+      font-size:11px;
+      line-height:1.3;
+      color:var(--muted);
     }
-    .specInline .spec{
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.04);
-      white-space: nowrap;
+    .specInline .specGroup{
+      display:inline-flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:3px 8px;
     }
+    .specInline .specGroup + .specGroup{
+      border-inline-start:1px solid var(--border);
+      padding-inline-start:11px;
+    }
+    .specInline .specMetric{ white-space:nowrap; }
+    .specInline .specMode{ font-weight:700; }
+    .specInline .specIcon{ font-size:0.9em; font-variant-emoji:text; }
+    .specInline .specDot{ opacity:0.65; }
 
 
 /* v2.8.68: M/R pills normal weight */
@@ -1818,6 +1720,7 @@ input[type="number"]::-webkit-inner-spin-button{
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
 }
 .inspBody .ctrl{ min-width: 0 !important; }
+.loopMode .inspBody{ grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
 
 /* Info: wrap netjes binnen het control-block */
 .infoCtrl .sub{
@@ -1864,7 +1767,8 @@ input[type="number"]::-webkit-inner-spin-button{
 /* v2.8.68: merged Name input + history dropdown button (no typeahead) */
 .field.nameTpl{ position: relative; }
 .field.nameTpl .tplWrap{ display:flex; align-items:center; gap:0; margin-top: 0; min-width: 0; }
-.field.nameTpl .tplWrap > *{ height: calc(var(--ctrlH) - 8px); }
+.field.nameTpl .tplWrap > input,
+.field.nameTpl .tplWrap > button{ height: calc(var(--ctrlH) - 8px); }
 .field.nameTpl #nameTemplate{
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
@@ -1872,74 +1776,20 @@ input[type="number"]::-webkit-inner-spin-button{
   min-width: 0;
 }
 .field.nameTpl .tplDropBtn{
-  display:flex; align-items:center; justify-content:center;
-  height: calc(var(--ctrlH) - 8px);
-  border: 1px solid rgba(255,255,255,.10);
-  border-left: none;
-  padding: 0 10px;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  border-top-right-radius: 9px;
-  border-bottom-right-radius: 9px;
-  background: rgba(255,255,255,.06);
-  color: var(--fg);
-  cursor: pointer;
+  display:grid; place-items:center;
+  height:calc(var(--ctrlH) - 8px); flex:0 0 26px; padding:0;
+  border-top-left-radius:0; border-bottom-left-radius:0;
 }
-.field.nameTpl .tplDropBtn:hover{ background: rgba(255,255,255,.10); }
-.field.nameTpl .tplDropBtn:active{ transform: translateY(1px); }
-
-.field.nameTpl .tplDropMenu{
-  position:fixed;
-    width: min(360px, 86vw);
-  max-height: 240px;
-  overflow:auto;
-  background: rgba(18,22,34,.98);
-  border: 1px solid rgba(255,255,255,.10);
-  border-radius: 12px;
-  box-shadow: 0 18px 45px rgba(0,0,0,.55);
-  padding: 6px;
-  display:none;
-  z-index: 20000;
+#nameTemplateDropMenu .tplItem{ display:flex; align-items:center; gap:2px; }
+#nameTemplateDropMenu .tplPick{ flex:1 1 auto; }
+#nameTemplateDropMenu .tplDel{
+  flex:0 0 25px; width:25px; padding:0 !important;
+  color:var(--muted); text-align:center;
 }
-.field.nameTpl .tplDropMenu.open{ display:block; }
-.field.nameTpl .tplItem{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap: 8px;
-  padding: 8px 9px;
-  border-radius: 10px;
-  cursor:pointer;
-  user-select:none;
-  font-size: 11px;
-  line-height: 1.2;
+#nameTemplateDropMenu .tplDel:hover,
+#nameTemplateDropMenu .tplDel:focus-visible{
+  background:rgba(251,113,133,.14); border-color:rgba(251,113,133,.35); color:var(--text);
 }
-.field.nameTpl .tplItem:hover{ background: rgba(255,255,255,.08); }
-.field.nameTpl .tplItem .tplTxt{
-  overflow:hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.field.nameTpl .tplHint{ opacity:.65; font-size: 11px; flex: 0 0 auto; }
-.field.nameTpl .tplItem .tplTxt{ flex: 1 1 auto; min-width: 0; }
-.field.nameTpl .tplDel{
-  width: 20px !important;
-  min-width: 20px !important;
-  height: 20px !important;
-  min-height: 20px !important;
-  padding: 0 !important;
-  border-radius: 999px;
-  box-shadow: none !important;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 900;
-  background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.12);
-  color: var(--muted);
-  flex: 0 0 20px;
-}
-.field.nameTpl .tplDel:hover{ background: rgba(251,113,133,.14); border-color: rgba(251,113,133,.35); color: var(--text); }
-.field.nameTpl .tplItem.tplDefault{ cursor:pointer; }
 
 /* Header Name field: let the right header area grow, then let Name fill the remaining width */
 .actionsWrap{
@@ -2048,6 +1898,8 @@ header{ overflow: visible; }
 
 /* v2.8.68 Scissors affordance (cross-browser) */
 .wave.scissors{ cursor: crosshair; }
+.loopMode .wave.scissors{ cursor: default; }
+.loopMode .waveWrap .waveBadge{ display:none !important; }
 .waveBadge{
   position:absolute;
   top:6px;
@@ -2984,6 +2836,10 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
 #megabreakOverlay .megabreakBarControls{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 #megabreakOverlay .megabreakBpmLabel{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 #megabreakOverlay .megabreakBpmLabel[hidden]{ display:none; }
+#megabreakLoopFillBtn{
+  width:120px; height:25px; padding:0; border-radius:8px;
+  background:rgba(0,0,0,0.25); justify-content:space-between;
+}
 #megabreakOverlay .megabreakBpmLabel input{
   box-sizing:border-box; width:62px; min-width:62px; height:30px; text-align:center;
   background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:var(--text);
@@ -3012,28 +2868,32 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
   min-width:24px; padding:0 7px !important;
 }
 .actions .headerMenuArrow::after,
-.loopSwitchTimingField .headerMenuArrow::after{
+.loopSwitchTimingField .headerMenuArrow::after,
+#loopFillBtn .headerMenuArrow::after,
+#megabreakLoopFillBtn .headerMenuArrow::after{
   content:""; display:block; width:6px; height:6px;
   border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
   transform:translateY(-2px) rotate(45deg); pointer-events:none;
 }
 .actions [aria-haspopup="menu"]:focus-visible,
-#loopSwitchTimingBtn:focus-visible{
+#loopSwitchTimingBtn:focus-visible, #loopFillBtn:focus-visible{
   outline:1px solid rgba(255,255,255,0.25); outline-offset:-2px;
 }
 .actions .headerMenu,
 .inspectorTimingMenu{
   position:fixed; z-index:11000;
-  min-width:110px; padding:4px; display:flex; flex-direction:column; gap:2px;
+  box-sizing:border-box; min-width:0; padding:4px; display:flex; flex-direction:column; gap:2px;
   border:1px solid var(--border); border-radius:10px;
   background:rgba(12,17,28,0.98); box-shadow:0 9px 26px rgba(0,0,0,0.5);
 }
 .inspectorTimingMenu{ z-index: 16; }
+#megabreakLoopFillMenu{ z-index: 1; }
 .actions .headerMenu[hidden], .inspectorTimingMenu[hidden]{ display:none; }
 .actions .headerMenu button,
 .inspectorTimingMenu button{
-  justify-content:flex-start; width:100%; height:29px;
-  padding:0 9px !important; border:1px solid transparent; border-radius:7px;
+  display:block; width:100%; min-width:0; height:29px;
+  padding:0 5px !important; border:1px solid transparent; border-radius:7px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left;
   background:transparent; box-shadow:none;
 }
 .actions .headerMenu button:hover, .actions .headerMenu button:focus-visible,
@@ -3049,7 +2909,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
 .actions > .btnGroupInline{ column-gap:5px !important; }
 .actions > .field.nameTpl{ min-width:165px !important; }
 .actions .headerChoiceButton,
-#loopSwitchTimingBtn{
+#loopSwitchTimingBtn, #loopFillBtn{
   padding:0 !important;
   justify-content:space-between;
 }
@@ -3070,6 +2930,23 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
 #barsMenuBtn{ width:60px; }
 #stopBtn{ width:94px; flex:0 0 94px; }
 #stopBtn.secondary{ border-color:rgba(255,255,255,0.64); }
+#shortcutsOverlay .helpPanel{ width:min(820px, calc(100vw - 24px)); }
+.shortcutsGrid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.shortcutList{
+  display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:baseline;
+  gap:5px 10px; margin:0; font-size:12px; line-height:1.35;
+}
+.shortcutList dt,.shortcutList dd{ margin:0; }
+.shortcutList dd{ color:var(--muted); }
+.shortcutList kbd{
+  padding:1px 4px; background:rgba(255,255,255,0.06);
+  border:1px solid var(--border); border-radius:4px; color:var(--text);
+  font:inherit; font-family:var(--mono); white-space:nowrap;
+}
+.shortcutsGrid .shortcutList + h3{ margin-top:12px; }
+@media (max-width: 660px){
+  .shortcutsGrid{ grid-template-columns:1fr; }
+}
 @media (max-width: 1320px){
   .actionsWrap{ overflow-x:auto !important; overflow-y:hidden !important; }
 }
@@ -3094,11 +2971,13 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
           </div>
           <div class="miniRow">
             <button class="secondary audioMini" id="stopBtn">Stop</button>
+            <button class="danger audioMini" id="clearAllBtn">Clear all</button>
             <button class="secondary audioMini" id="autoPreviewBtn" title="Automatically preview the selected cell while navigating with arrow keys or by clicking a matrix cell">Auto preview</button>
             <button class="secondary audioMini" id="scrollbarBtn" title="Toggle matrix scrollbar visibility">Scrollbar</button>
             <button class="good audioMini" id="autosaveBtn" aria-pressed="true" title="Autosave stores local recovery data about once a minute when something changed. Audio is not stored and can be relinked after recovery.">Autosave</button>
+            <button class="secondary audioMini" id="shortcutsBtn" type="button" aria-haspopup="dialog" aria-controls="shortcutsOverlay">Shortcuts</button>
+            <button class="secondary audioMini" id="helpBtn" type="button" title="Show help">Help</button>
             <button class="secondary audioMini isHidden" id="enableAudioBtn" title="Audio is blocked by the browser. Click to enable audio playback.">Enable audio</button>
-            <button class="danger audioMini" id="clearAllBtn">Clear all</button>
           </div>
         </div>
         <div class="specInline" id="specLine"></div>
@@ -3110,8 +2989,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
           <button class="secondary" id="exportGridBtn" title="Export loaded cells as one evenly sliced sampler grid WAV">Export grid</button>
           <button class="secondary" id="exportMegabreakBtn" title="Megabreak: arrange 64/32/16/8 loops into 8 tracks for Tempera keytracking">Megabreak</button>
           <button class="secondary" id="exportWTBtn" title="Export loaded matrix cells as one 64 x 2048 mono wavetable WAV using cycle scan">Export WT</button>
-          <button class="secondary" id="importPresetBtn" title="Load preset JSON or exported ZIP. ZIP imports can auto-use embedded TCM_Sources.">Import preset</button>
-          <button class="secondary" id="helpBtn" title="Show help / shortcuts">Help</button></div>
+          <button class="secondary" id="importPresetBtn" title="Load preset JSON or exported ZIP. ZIP imports can auto-use embedded TCM_Sources.">Import preset</button></div>
 
           <span class="sep" aria-hidden="true"></span>
 
@@ -3159,10 +3037,11 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
 
           <div class="field nameTpl" title="Filename template. Placeholders: {col} {colname} {celname} {mode} {bpm} {sr} {frames} {date}">
             <label for="nameTemplate">Name</label>
-            <div class="tplWrap">
-              <input id="nameTemplate" type="text" value="tempera_{mode}_{bpm}bpm_col{col}_{colname}_{celname}_{date}">              <button class="tplDropBtn" id="nameTemplateDropBtn" type="button" title="Recent templates">▾</button>
+            <div class="tplWrap headerDropdown">
+              <input id="nameTemplate" type="text" value="tempera_{mode}_{bpm}bpm_col{col}_{colname}_{celname}_{date}">
+              <button class="secondary tplDropBtn headerMenuArrow" id="nameTemplateDropBtn" type="button" aria-label="Filename templates" aria-haspopup="menu" aria-expanded="false" aria-controls="nameTemplateDropMenu"></button>
+              <div class="headerMenu" id="nameTemplateDropMenu" role="menu" aria-label="Filename templates" hidden></div>
             </div>
-            <div class="tplDropMenu" id="nameTemplateDropMenu" role="listbox" aria-label="Recent templates"></div>
           </div>
 
           
@@ -3241,6 +3120,19 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
             </div>
           </div>
 
+          <div class="ctrl loopControl" id="loopFillControl" hidden>
+            <label class="lbl" for="loopFillBtn">Loop fill</label>
+            <select id="loopFill" hidden>
+              <option value="silence" selected>Silence</option>
+              <option value="repeat">Repeat bars</option>
+            </select>
+            <div class="headerDropdown">
+              <button type="button" class="secondary headerChoiceButton" id="loopFillBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="loopFillMenu">
+                <span class="headerChoiceValue">Silence</span><span class="headerMenuArrow" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
           <div class="ctrl">
             <div class="lbl"><span>Fade In (ms)</span><b id="fadeInVal">0</b></div>
             <input id="fadeIn" type="range" min="0" max="1500" step="5" value="0">
@@ -3262,6 +3154,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
               <label class="chk"><input id="mute" type="checkbox"> Mute</label>
               <label class="chk"><input id="reverse" type="checkbox"> Reverse</label>
               <label class="chk"><input id="lockCell" type="checkbox"> Lock</label>
+              <label class="chk"><input id="loopCellFill" type="checkbox" disabled aria-label="Repeat bars for this cell"> Fill</label>
               <label class="chk"><input id="fitMode" type="checkbox"> Trim/Fit</label>
               <label class="chk"><input id="loopSolo" type="checkbox" disabled> Solo</label>
 </div>
@@ -3271,6 +3164,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
     </div>
   </main>
   <div class="headerMenu inspectorTimingMenu" id="loopSwitchTimingMenu" role="menu" aria-label="Solo, Mute and stop timing" hidden></div>
+  <div class="headerMenu inspectorTimingMenu" id="loopFillMenu" role="menu" aria-label="Loop fill" hidden></div>
 
   
   
@@ -3553,9 +3447,18 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
         <label class="chk" style="margin-top:7px;display:flex;align-items:center;gap:8px;cursor:pointer;">
           <input id="megabreakFilenameBpm" type="checkbox" checked /> BPM from filename (e.g. 110bpm or _110_); otherwise Source BPM.
         </label>
-        <label class="chk" style="margin-top:7px;display:flex;align-items:center;gap:8px;cursor:pointer;">
-          <input id="megabreakPadShortSamples" type="checkbox" /> Pad short samples with silence to fill the bar.
-        </label>
+        <div class="muted megabreakBpmLabel" style="margin-top:5px;">
+          <label for="megabreakLoopFillBtn">Loop fill</label>
+          <div class="headerDropdown">
+            <select id="megabreakLoopFill" hidden>
+              <option value="silence" selected>Silence</option>
+              <option value="repeat">Repeat bars</option>
+            </select>
+            <button type="button" class="secondary headerChoiceButton" id="megabreakLoopFillBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="megabreakLoopFillMenu">
+              <span class="headerChoiceValue">Silence</span><span class="headerMenuArrow" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="helpCard" style="margin-top:10px;">
         <div class="helpCardTitle">Tempera .canvas preset</div>
@@ -3572,12 +3475,13 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
             <label class="chk" style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="megabreakPitch" value="-5" /> -5 st</label>
             <label class="chk" style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="megabreakPitch" value="-12" /> -12 st</label>
           </div>
-          <p class="muted" style="margin:4px 0 0 !important;font-size:11px;line-height:1.25;">Multiple selections create separate canvases in one ZIP (max 4 canvases total with All bars). WAV only / custom canvas: original behavior.</p>
+          <p class="muted" style="margin:4px 0 0 !important;font-size:11px;line-height:1.25;">Multiple pitches create separate canvases. Max 4 canvases per ZIP.</p>
         </div>
       </div>
       <p class="muted" style="margin:16px 0 0;">Fixed audio: 48 kHz, 8 tracks, 64/32/16/8 loop slots per track; no boundary fades.</p>
       <div class="megabreakStatus" id="megabreakProgress" role="status" aria-live="polite"></div>
     </div>
+    <div class="headerMenu inspectorTimingMenu" id="megabreakLoopFillMenu" role="menu" aria-label="Loop fill" hidden></div>
     <div class="overlayActions helpActions megabreakFooter">
       <button class="secondary" id="megabreakCancelBtn" type="button">Cancel</button>
       <button class="good" id="megabreakExportBtn" type="button" disabled>Export 8 tracks (ZIP)</button>
@@ -3757,6 +3661,75 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
 
 
   <!-- Help Overlay -->
+  <div class="overlay" id="shortcutsOverlay" aria-hidden="true">
+    <div class="helpPanel" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+      <div class="helpHead">
+        <div class="helpTitle" id="shortcutsTitle">Matrix shortcuts</div>
+        <button class="helpClose" id="shortcutsCloseBtn" type="button" aria-label="Close shortcuts">✕</button>
+      </div>
+      <div class="helpBody">
+        <div class="shortcutsGrid">
+          <section class="helpCard">
+            <h3>Matrix</h3>
+            <dl class="shortcutList">
+              <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dt><dd>Move between cells</dd>
+              <dt><kbd>Enter</kbd></dt><dd>Load a sample into the selected cell</dd>
+              <dt><kbd>Space</kbd></dt><dd>Play the selected cell. In Loop mode, choose or stop its loop.</dd>
+              <dt><kbd>Esc</kbd></dt><dd>Stop playback</dd>
+              <dt><kbd>E</kbd></dt><dd>Open Wave Editor</dd>
+              <dt><kbd>N</kbd></dt><dd>Normalize the selection</dd>
+              <dt><kbd>M</kbd></dt><dd>Toggle Mute</dd>
+              <dt><kbd>R</kbd></dt><dd>Toggle Reverse</dd>
+              <dt><kbd>L</kbd></dt><dd>Toggle Lock</dd>
+              <dt><kbd>Delete</kbd> / <kbd>Backspace</kbd></dt><dd>Clear selected cells</dd>
+            </dl>
+          </section>
+          <section class="helpCard">
+            <h3>Loop mode</h3>
+            <dl class="shortcutList">
+              <dt><kbd>P</kbd></dt><dd>Stop or resume the chosen loops</dd>
+              <dt><kbd>S</kbd></dt><dd>Toggle Solo for the selected loop</dd>
+              <dt><kbd>F</kbd></dt><dd>Switch the cell between Silence and Repeat bars at the next loop boundary</dd>
+            </dl>
+            <h3>Fixed and Tempo</h3>
+            <dl class="shortcutList">
+              <dt><kbd>F</kbd></dt><dd>Toggle Trim/Fit</dd>
+              <dt><kbd>T</kbd></dt><dd>Open Tuner</dd>
+              <dt><kbd>A</kbd></dt><dd>Apply Auto fade</dd>
+              <dt><kbd>Shift</kbd> + <kbd>A</kbd></dt><dd>Open Auto fade settings</dd>
+              <dt><kbd>+</kbd> / <kbd>−</kbd></dt><dd>Change Cell Pitch by 1 semitone. Hold Shift for 0.1 or Alt/Option for 0.01.</dd>
+            </dl>
+          </section>
+          <section class="helpCard">
+            <h3>Project</h3>
+            <dl class="shortcutList">
+              <dt><kbd>Cmd/Ctrl</kbd> + <kbd>S</kbd></dt><dd>Quick Save for Recovery</dd>
+              <dt><kbd>Shift</kbd> + <kbd>S</kbd></dt><dd>Export all as a preset ZIP</dd>
+              <dt><kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Undo</dd>
+              <dt><kbd>Cmd/Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dt><dd>Redo. Cmd/Ctrl + Y also works.</dd>
+            </dl>
+            <h3>Fields</h3>
+            <dl class="shortcutList">
+              <dt><kbd>Enter</kbd></dt><dd>Apply a name or BPM and leave the field</dd>
+              <dt><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></dt><dd>Move between column names while editing one</dd>
+            </dl>
+          </section>
+          <section class="helpCard">
+            <h3>Mouse and trackpad</h3>
+            <dl class="shortcutList">
+              <dt><kbd>Cmd/Ctrl</kbd> + click</dt><dd>Add or remove a cell from the selection</dd>
+              <dt><kbd>Shift</kbd> + click</dt><dd>Select a range of cells</dd>
+              <dt><kbd>Alt/Option</kbd> + click</dt><dd>Select a cell in Loop mode without starting or stopping it</dd>
+              <dt><kbd>Alt/Option</kbd> + drag</dt><dd>Copy a cell</dd>
+              <dt><kbd>Shift</kbd> + click Random</dt><dd>Open filename filters</dd>
+              <dt><kbd>Shift</kbd> + click Auto fade</dt><dd>Open Auto fade settings</dd>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="overlay" id="helpOverlay" aria-hidden="true">
     <div class="helpPanel" role="dialog" aria-modal="true" aria-label="Help">
       <div class="helpHead">
@@ -3773,7 +3746,7 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
                           <li>Click a cell to select it, use the settings panel for name/volume/fades/fit/reverse/mute/lock.</li>
                           <li><b>Double‑click</b> a cell, press <b>space</b> or <b>▶</b> to play.</li>
                           <li><b>Arrow keys</b> move through the matrix. With <b>Auto preview</b> on, the newly selected cell also plays automatically when you click a matrix cell with the mouse.</li>
-                          <li><b>Matrix shortcuts</b>: <b>N</b>=Normalize, <b>A</b>=Auto fade, <b>Shift+A</b>=Auto fade settings, <b>E</b>=Wave Editor, <b>F</b>=Trim/Fit toggle, <b>T</b>=Tuner, <b>Shift+S</b>=Export all ZIP, <b>Ctrl/Cmd+S</b>=local quick save/recovery, <b>R</b>=Reverse, <b>M</b>=Mute, <b>L</b>=Lock, <b>Enter</b>=Load, <b>Delete/Backspace</b>=Clear.</li>
+                          <li>Use <b>Shortcuts</b> in the header for the complete matrix shortcut list.</li>
                           <li><b>Quick save</b> stores a local recovery snapshot without audio, including Matrix slicer work. <b>Autosave</b> does the same about once a minute when something changed and can be paused with the header button.</li>
                           <li>Quick-save recovery keeps Random Sources metadata. Use Choose Sources in the relink window to reattach multiple source folders or add relink-only folders.</li>
                           <li><b>Esc</b> stops playback. In editors: Esc hides the zoom window first, then closes the editor.</li>
@@ -3860,9 +3833,10 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
             <li><b>Drag and drop</b> samples in cells and columns</li>             
             </ul></div><div class="helpCard"><h3>Loop mode</h3>
 <ul class="helpList">
-<li>Choose <b>Loop</b> in the timing menu. <b>Target BPM</b> and <b>Loop bars</b> set the default mini-wave selections and time labels. More cells join on beat one of the next bar.</li>
+<li>Choose <b>Loop</b> in the timing menu. <b>Target BPM</b> and <b>Loop bars</b> set the playback length and time labels. Mini-waves show the played portion with bar guides. More cells join on beat one of the next bar.</li>
 <li>TCM reads <b>Source BPM</b> from filenames such as <b>90bpm.wav</b>, <b>Loop_90_Drums.wav</b> or <b>Perc Loop 128 5.wav</b>. To set it manually, type it in the Inspector and press <b>Enter</b>.</li>
 <li>Click a cell or use <b>Space</b> to toggle it. Use <b>Alt/Option-click</b> or the arrow keys to edit a cell without toggling it. Press <b>P</b> or use <b>Stop / Resume loops</b> to stop or resume all chosen loops.</li>
+<li><b>Loop fill</b> sets what happens after a short selection. Hatched mini-wave sections are silent. <b>Repeat bars</b> fills the gap by repeating a whole-bar selection, shown with a dimmer waveform. Megabreak takes this setting from Loop mode when opened. Press <b>F</b> or use the cell's <b>Fill</b> switch to choose Repeat bars or Silence for a short whole-bar loop. The <b>fill</b> badge lights up for repeating loops. Changes during playback take effect at the next loop boundary.</li>
 <li>Press <b>S</b> or use <b>Solo</b> to hear one chosen loop. Use <b>Timing (solo/mute/stop)</b> for the next bar, beat or 1/16 note. It applies to Solo, Mute and stopping a chosen cell. Toggle twice before the boundary to cancel. Mute takes priority, and Stop / Resume uses the current switch settings.</li>
 <li><b>Remove Loops Sel</b> clears loop choices. <b>Keep Loops Sel</b> removes samples outside those choices. <b>Reorder Loops</b> closes gaps from R1C1 when the affected cells can move safely. All three support Undo.</li>
 <li>Changing tempo or bars restarts a playing selection in sync. Opening <b>Megabreak</b> stops audio and carries the chosen loops into the built-in canvas as held keys.</li>
@@ -4058,7 +4032,7 @@ const MAX_SPLIT_LOAD_SEC = 300; // seconds
 
 
   // Single source of truth for version text
-const APP_VERSION = '2.53';
+const APP_VERSION = '2.69';
 
   // Disable native browser tooltips (title=) because they can appear on top of overlays/modals.
   // We keep the text in data-native-title for potential future custom tooltips.
@@ -4222,8 +4196,24 @@ const APP_VERSION = '2.53';
   }
 
 
-  const APP_BUILD_DATE = '2026-12-27';
+  const APP_BUILD_DATE = '2026-12-28';
   const CHANGELOG = [
+  '2.69 - Compact status line for Fixed, Tempo and Loop.',
+  '2.68 - Closing Shortcuts returns focus to the selected cell.',
+  '2.67 - Matched filename menu and added a Matrix shortcuts window.',
+  '2.66 - Either Fill per cell, with a unified Loop mini-wave.',
+  '2.65 - Per-cell Loop fill switches on the next loop boundary.',
+  '2.64 - Megabreak Loop fill replaces the separate padding switch.',
+  '2.63 - Loop fill shows gaps and can repeat whole bars.',
+  '2.62 - Megabreak canvases apply an automatic -4 dB gain.',
+  '2.61 - Canvas mipmaps use the full track directly. Removed Megabreak Dry A/B.',
+  '2.60 - Megabreak preserves more high frequencies when packing loops.',
+  '2.59 - Megabreak can include a dry canvas for A/B comparison.',
+  '2.58 - Loop mode preserves clear attacks when stretching to Target BPM.',
+  '2.57 - Stretched loops stay within the source range shown in mini-waves.',
+  '2.56 - Megabreak Target BPM preserves clear attacks.',
+  '2.55 - Grid WAV uses anti-alias filtering at 44.1 kHz.',
+  '2.54 - Unused audio sources are released and old code is cleaned up.',
   '2.53 - The Loop mode Inspector has a simpler button layout.',
   '2.52 - Loops stop on the timing grid and gain Undoable selection tools.',
   '2.51 - Clearer Loop controls and automatic cell names on sample load.',
@@ -4485,16 +4475,6 @@ function computeRootHintFromPreset(preset){
   };
 
   // Display names (Column/Cell) used across editors and UI
-  function getColDisplayName(c){
-    const v = (state.colNames && state.colNames[c] != null) ? String(state.colNames[c]).trim() : "";
-    return v ? v : `Sample ${c+1}`;
-  }
-  function getCellDisplayName(c, r){
-    const v = (state.cellNames && state.cellNames[c] && state.cellNames[c][r] != null) ? String(state.cellNames[c][r]).trim() : "";
-    return v ? v : `C${r+1}`;
-  }
-
-
   // ====== Local quick save / recovery snapshot (phase 1) ======
   // Stores project metadata and cell settings in IndexedDB, without audio buffers/blobs.
   // Phase 2 can add a restore prompt that consumes this snapshot.
@@ -4901,7 +4881,7 @@ function computeRootHintFromPreset(preset){
       if (Number(tempo.bpm || 120) !== 120) return true;
       if (Number(tempo.beatsPerCell || 1) !== 1) return true;
       const loop = snapshot.loop;
-      if (loop?.active || loop?.targetBpm || loop?.bars > 1 || loop?.chosenCells?.length) return true;
+      if (loop?.active || loop?.targetBpm || loop?.bars > 1 || loop?.fill === "repeat" || loop?.chosenCells?.length) return true;
       const colNames = Array.isArray(snapshot.colNames) ? snapshot.colNames : [];
       for (let c=0;c<COLS;c++){
         if (String(colNames[c] || `Sample ${c+1}`) !== `Sample ${c+1}`) return true;
@@ -4922,7 +4902,7 @@ function computeRootHintFromPreset(preset){
           if (Number(st.fadeInMs) !== 0) return true;
           if (Number(st.fadeOutMs) !== 0) return true;
           if (Number(st.pitchSemitones) !== 0) return true;
-          if (st.mute || st.reverse) return true;
+          if (st.mute || st.reverse || st.loopFillOverride === "repeat" || st.loopFillOverride === "silence" || st.loopFillSilence === true) return true;
           if (st.fitMode && st.fitMode !== "padtrim") return true;
         }
       }
@@ -6152,7 +6132,7 @@ function computeRootHintFromPreset(preset){
               <li>Project name, matrix layout, column names and cell names.</li>
               <li>Cell settings such as volume, fades, pitch, locks and Trim/Fit.</li>
               <li>Tempo, export name template, filters and Random Sources metadata.</li>
-              <li>Loop mode, Target BPM, bars and chosen cells. Relinked loops are ready to resume.</li>
+              <li>Loop mode, Target BPM, bars, Loop fill and chosen cells. Relinked loops are ready to resume.</li>
               <li>Matrix slicer source metadata, points, segment names, volume/fades and selection state.</li>
               <li>Audio is not stored; Recover opens the relink window. Use Choose Sources there for multiple source folders.</li>
             </ul>
@@ -6457,6 +6437,54 @@ function computeRootHintFromPreset(preset){
 
   // ====== Full-source store for Wave Editor (foundation) ======
   const sourceStore = new Map(); // key -> {L,R,name,peaks}
+  const retiredSourceKeys = new Set();
+  let sourceCleanupTimer = null;
+
+  function collectCachedSourceKeys(root, keys, seen = new Set()){
+    if (typeof root === "string"){
+      if (sourceStore.has(root)) keys.add(root);
+      return;
+    }
+    if (!root || typeof root !== "object" || seen.has(root) || ArrayBuffer.isView(root)) return;
+    seen.add(root);
+    if (root instanceof Map){
+      for (const [key, value] of root){
+        collectCachedSourceKeys(key, keys, seen);
+        collectCachedSourceKeys(value, keys, seen);
+      }
+    }else if (Array.isArray(root) || root instanceof Set){
+      for (const value of root) collectCachedSourceKeys(value, keys, seen);
+    }else if (Object.getPrototypeOf(root) === Object.prototype){
+      for (const value of Object.values(root)) collectCachedSourceKeys(value, keys, seen);
+    }
+  }
+
+  function retireCachedSources(root){
+    collectCachedSourceKeys(root, retiredSourceKeys);
+    scheduleSourceCacheCleanup();
+  }
+
+  function scheduleSourceCacheCleanup(){
+    if (sourceCleanupTimer !== null || !retiredSourceKeys.size || activeCellLoads) return;
+    // Run after the current edit has published its Undo snapshot and editor state.
+    sourceCleanupTimer = setTimeout(() => {
+      sourceCleanupTimer = null;
+      if (activeCellLoads) return;
+      const liveKeys = new Set();
+      collectCachedSourceKeys([
+        state.cells, undoStack, redoStack, pendingSettingsUndo,
+        waveEditor, splitStateByCol, matrixSlicer, _mag, tunerState, pendingOverflowTune,
+        projectRecoveryTitle, quickSavePendingLoopChoices
+      ], liveKeys);
+      for (const key of retiredSourceKeys){
+        if (liveKeys.has(key)) continue;
+        sourceStore.delete(key);
+        safariSmallRandomSources.delete(key);
+        retiredSourceKeys.delete(key);
+      }
+    }, 0);
+  }
+
   function getSourceKeyFromFile(file, fallbackName=""){
     const n0 = (file && file.name) ? file.name : (fallbackName || "");
     const n = (n0 && String(n0).trim()) ? String(n0).trim() : "sample";
@@ -7055,6 +7083,7 @@ function computeRootHintFromPreset(preset){
     if (!snapshot) return;
     const col = snapshot.col|0;
     const row = snapshot.row|0;
+    retireCachedSources(state.cells[col][row]);
     state.cells[col][row] = cloneUndoValue(snapshot.cell);
     if (state.cellNames && state.cellNames[col]) state.cellNames[col][row] = snapshot.cellName ?? null;
     syncRestoredCellState(col, row);
@@ -7062,7 +7091,8 @@ function computeRootHintFromPreset(preset){
   function pushUndoAction(action){
     if (!action) return;
     undoStack.push(action);
-    if (undoStack.length > 60) undoStack.shift();
+    if (undoStack.length > 60) retireCachedSources(undoStack.shift());
+    if (redoStack.length) retireCachedSources(redoStack);
     redoStack.length = 0;
   }
   function pushCellSnapshotsUndo(reason, targets){
@@ -7100,20 +7130,6 @@ function computeRootHintFromPreset(preset){
     touchedCols.forEach(col => { try{ updateColUI(col); }catch(_e){} });
     try{ updateInspector(); }catch(_e){}
     try{ scheduleWaveFlush(); }catch(_e){}
-  }
-  function resetCellEditorMetaForSettings(cell, row){
-    try{
-      cell.origin = null;
-      cell.fullSourceKey = null;
-      cell.editorKey = null;
-      cell.editorUndo = null;
-      cell.editorSelStart = null;
-      cell.editorSelLen = null;
-      cell.trimStartSrcFrames = null;
-      cell.trimLenSrcFrames = null;
-      cell.selStartFrames = 0;
-      cell.selLenFrames   = Math.max(1, getCellFrames(row));
-    }catch(_e){}
   }
   function captureSettingsUndo(){
     if (!state.selected.has) return;
@@ -7362,7 +7378,6 @@ let waveUndoBtnEl = null;
     _len0:0,
   };
   // --- Persistent "back to original" undo support (for both normal cells and slices) ---
-  function _waveCloneF32(a){ return a ? new Float32Array(a) : null; }
   function _waveSnapshotCell(cell){
     if (!cell) return null;
     return {
@@ -7765,6 +7780,7 @@ magHide();
     waveEditor.src = null;
     waveEditor.undo = [];
     waveEditor.open = false;
+    scheduleSourceCacheCleanup();
     try{ if (reverseEl) reverseEl.disabled = false; }catch(_e){}
     waveEditor.dragging = false;
     if (waveOverlayEl){
@@ -10675,9 +10691,7 @@ try{
 
     }, true);
   }
-  const helpCloseBtnEl = document.getElementById("helpCloseBtn");  // Download modal elements are defined after this <script> block in the HTML.
-  // So we query them lazily when needed (prevents null references).
-  let dlModalItems = [];
+  const helpCloseBtnEl = document.getElementById("helpCloseBtn");
 const fileInput = document.getElementById("fileInput");
   // iOS/iPadOS Files picker sometimes greys out WAV when accept is restrictive/ambiguous.
   // For iOS-like devices: remove accept filter and validate extensions ourselves on load.
@@ -10718,9 +10732,11 @@ const fileInput = document.getElementById("fileInput");
     });
     try{ updateRandom64FilterIndicator(); }catch(_e){}
   }
-  function bindHeaderMenu(trigger, menu, choose, render = null, focusAfterChoice = null){
+  function bindHeaderMenu(trigger, menu, choose, render = null, focusAfterChoice = null, anchorElement = trigger){
     const pair = trigger.closest(".headerDropdown");
-    const items = () => Array.from(menu.querySelectorAll('button[role="menuitemradio"]'));
+    const modalBody = pair.closest(".overlay .helpBody");
+    const itemSelector = 'button[role="menuitemradio"], button[role="menuitem"]';
+    const items = () => Array.from(menu.querySelectorAll(itemSelector));
     function close(returnFocus = false){
       menu.hidden = true;
       trigger.setAttribute("aria-expanded", "false");
@@ -10729,11 +10745,14 @@ const fileInput = document.getElementById("fileInput");
     function open(){
       render?.();
       menu.hidden = false;
-      const anchor = pair.getBoundingClientRect();
+      const anchor = (pair.classList.contains("randomFillPair") ? pair : anchorElement).getBoundingClientRect();
       const header = pair.closest("header")?.getBoundingClientRect();
-      const left = Math.max(8, Math.min(anchor.right - menu.offsetWidth, document.documentElement.clientWidth - menu.offsetWidth - 8));
+      menu.style.width = `${anchor.width}px`;
+      const left = Math.max(8, Math.min(anchor.left, document.documentElement.clientWidth - anchor.width - 8));
       menu.style.left = `${left - (header?.left ?? 0)}px`;
-      const top = header ? anchor.bottom - header.top + 5 : Math.max(8, anchor.top - menu.offsetHeight - 5);
+      const below = anchor.bottom + 5;
+      const opensBelow = header || (modalBody && below + menu.offsetHeight <= document.documentElement.clientHeight - 8);
+      const top = opensBelow ? below - (header?.top ?? 0) : Math.max(8, anchor.top - menu.offsetHeight - 5);
       menu.style.top = `${top}px`;
       trigger.setAttribute("aria-expanded", "true");
       (menu.querySelector('[aria-checked="true"]') || items()[0])?.focus({preventScroll:true});
@@ -10750,9 +10769,8 @@ const fileInput = document.getElementById("fileInput");
       open();
     });
     menu.addEventListener("click", (e) => {
-      const item = e.target.closest('button[role="menuitemradio"]');
-      if (!item) return;
-      choose(item);
+      const item = e.target.closest(itemSelector);
+      if (!item || choose(item) === false) return;
       close(!focusAfterChoice);
       focusAfterChoice?.();
     });
@@ -10776,7 +10794,7 @@ const fileInput = document.getElementById("fileInput");
     document.addEventListener("pointerdown", (e) => {
       if (!menu.hidden && !pair.contains(e.target) && !menu.contains(e.target)) close();
     });
-    pair.closest(".actionsWrap")?.addEventListener("scroll", () => { if (!menu.hidden) close(); }, {passive:true});
+    (modalBody || pair.closest(".actionsWrap"))?.addEventListener("scroll", () => { if (!menu.hidden) close(); }, {passive:true});
     window.addEventListener("resize", () => { if (!menu.hidden) close(); });
     return close;
   }
@@ -10786,7 +10804,7 @@ const fileInput = document.getElementById("fileInput");
     updateRandomFillCountUI();
   });
 
-  function bindHeaderSelect(select, buttonId, menuId, label){
+  function bindHeaderSelect(select, buttonId, menuId, label, focusAfterChoice = focusMatrixSelection){
     const trigger = document.getElementById(buttonId);
     const menu = document.getElementById(menuId);
     function refresh(){
@@ -10808,7 +10826,7 @@ const fileInput = document.getElementById("fileInput");
         item.setAttribute("aria-checked", String(option.selected));
         return item;
       }));
-    }, focusMatrixSelection);
+    }, focusAfterChoice);
     select.addEventListener("change", refresh);
     refresh();
     return {refresh, close};
@@ -10855,6 +10873,11 @@ const fileInput = document.getElementById("fileInput");
   const {refresh: refreshBarsMenu} = bindHeaderSelect(barsPerCellEl, "barsMenuBtn", "barsMenu", () => barsMenuLabel.textContent);
   const loopSwitchTimingEl = document.getElementById("loopSwitchTiming");
   const {close: closeLoopSwitchTimingMenu} = bindHeaderSelect(loopSwitchTimingEl, "loopSwitchTimingBtn", "loopSwitchTimingMenu", () => "Solo, Mute and stop timing");
+
+  const loopFillEl = document.getElementById("loopFill");
+  const loopFillControlEl = document.getElementById("loopFillControl");
+  const {refresh: refreshLoopFillMenu, close: closeLoopFillMenu} =
+    bindHeaderSelect(loopFillEl, "loopFillBtn", "loopFillMenu", () => "Loop fill");
 
   function showMatrixTempoControls(){
     timingModeEl.value = tempoModeEl.checked ? "tempo" : "fixed";
@@ -10994,7 +11017,6 @@ const fileInput = document.getElementById("fileInput");
     const next = loadNameTemplateHistory().filter(x => x !== v).slice(0, NAME_TEMPLATE_HISTORY_MAX);
     try{ localStorage.setItem(NAME_TEMPLATE_HISTORY_KEY, JSON.stringify(next)); }catch{}
     renderNameTemplateHistory(next);
-    try{ if (nameTemplateHistoryEl && nameTemplateHistoryEl.classList.contains("open")) positionNameTemplateMenu(); }catch(_e){}
   }
 
   function renderNameTemplateHistory(list){
@@ -11007,178 +11029,74 @@ const fileInput = document.getElementById("fileInput");
       .replace(/>/g,"&gt;")
       .replace(/"/g,"&quot;");
 
-    const defSafe = escTpl(DEFAULT_NAME_TEMPLATE);
-    const parts = [`<div class="tplItem tplDefault" role="option" data-value="${defSafe}"><span class="tplTxt">${defSafe}</span><span class="tplHint">default</span></div>`];
-
-    arr.forEach((t) => {
-      const safe = escTpl(t);
-      parts.push(`<div class="tplItem" role="option" data-value="${safe}"><span class="tplTxt">${safe}</span><span class="tplHint">pick</span><button class="tplDel" type="button" data-value="${safe}" aria-label="Delete name template">×</button></div>`);
-    });
-
-    nameTemplateHistoryEl.innerHTML = parts.join("");
-  }
-
-function positionNameTemplateMenu(){
-    if (!nameTemplateHistoryEl) return;
-    const field = document.querySelector(".field.nameTpl");
-    if (!field) return;
-
-    // Anchor: dropdown button if present, otherwise input+button wrap.
-    const anchorEl = nameTemplateDropBtn || (field.querySelector(".tplWrap") || field);
-    const ar = anchorEl.getBoundingClientRect();
-
-    const margin = 6;
-    const vv = window.visualViewport;
-    const vw = vv ? vv.width : Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
-    const vh = vv ? vv.height : Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
-    const offX = vv ? vv.offsetLeft : 0;
-    const offY = vv ? vv.offsetTop : 0;
-
-    // Measure after layout: offsetWidth/Height are more reliable than rect in some browsers.
-    const mw = nameTemplateHistoryEl.offsetWidth || 320;
-    const mh = nameTemplateHistoryEl.offsetHeight || 240;
-
-    // Prefer left-align to the anchor; flip to right-align if it would overflow.
-    let left = offX + ar.left;
-    if (left + mw > offX + vw - 8) left = offX + ar.right - mw;
-    left = Math.max(offX + 8, Math.min(left, offX + vw - mw - 8));
-
-    // Prefer below; if it doesn't fit, place above.
-    let top = offY + ar.bottom + margin;
-    if (top + mh > offY + vh - 8) top = offY + ar.top - mh - margin;
-    top = Math.max(offY + 8, Math.min(top, offY + vh - mh - 8));
-
-    nameTemplateHistoryEl.style.left = left + "px";
-    nameTemplateHistoryEl.style.top = top + "px";
-  }
-
-
-  function closeNameTemplateMenu(){
-    if (!nameTemplateHistoryEl) return;
-    nameTemplateHistoryEl.classList.remove("open");
-    if (nameTemplateDropBtn) nameTemplateDropBtn.setAttribute("aria-expanded","false");
-  }
-
-  function toggleNameTemplateMenu(){
-    if (!nameTemplateHistoryEl) return;
-    const open = !nameTemplateHistoryEl.classList.contains("open");
-    if (open){
-      renderNameTemplateHistory(loadNameTemplateHistory());
-      nameTemplateHistoryEl.classList.add("open");
-      // Place off-screen first; then position after layout.
-      nameTemplateHistoryEl.style.left = "0px";
-      nameTemplateHistoryEl.style.top = "-9999px";
-      requestAnimationFrame(() => {
-        if (nameTemplateHistoryEl && nameTemplateHistoryEl.classList.contains("open")) positionNameTemplateMenu();
-      });
-      if (nameTemplateDropBtn) nameTemplateDropBtn.setAttribute("aria-expanded","true");
-    } else {
-      closeNameTemplateMenu();
-    }
+    const current = nameTemplateEl.value.trim();
+    nameTemplateHistoryEl.innerHTML = [DEFAULT_NAME_TEMPLATE, ...arr].map((template, index) => {
+      const safe = escTpl(template);
+      const label = index ? safe : `Default · ${safe}`;
+      const remove = index ? `<button class="tplDel" type="button" role="menuitem" tabindex="-1" data-value="${safe}" aria-label="Delete template ${safe}">×</button>` : "";
+      return `<div class="tplItem" role="presentation"><button class="tplPick" type="button" role="menuitemradio" tabindex="-1" aria-checked="${current === template}" data-value="${safe}" data-tip="${safe}">${label}</button>${remove}</div>`;
+    }).join("");
   }
 
   function initNameTemplateHistory(){
     const hist = loadNameTemplateHistory();
+    if (hist.length) nameTemplateEl.value = hist[0];
+    else if (!nameTemplateEl.value.trim()) nameTemplateEl.value = DEFAULT_NAME_TEMPLATE;
+    renderNameTemplateHistory(hist);
 
-    // Show most recent immediately on start.
-    if (hist.length){
-      nameTemplateEl.value = hist[0];
-    } else if (nameTemplateEl && !String(nameTemplateEl.value || "").trim()){
-      nameTemplateEl.value = DEFAULT_NAME_TEMPLATE;
-    }
-    renderNameTemplateHistory(loadNameTemplateHistory());
-
-    // Save on blur / Enter (treat as "made")
-    nameTemplateEl.addEventListener("blur", () => {
+    const close = bindHeaderMenu(nameTemplateDropBtn, nameTemplateHistoryEl, item => {
+      if (item.classList.contains("tplDel")){
+        const rows = Array.from(nameTemplateHistoryEl.querySelectorAll(".tplItem"));
+        const index = rows.indexOf(item.closest(".tplItem"));
+        deleteNameTemplateHistoryValue(item.dataset.value);
+        const picks = nameTemplateHistoryEl.querySelectorAll(".tplPick");
+        picks[Math.min(index, picks.length - 1)]?.focus({preventScroll:true});
+        return false;
+      }
+      nameTemplateEl.value = item.dataset.value;
       saveNameTemplateHistoryValue(nameTemplateEl.value);
-    });
-    nameTemplateEl.addEventListener("keydown", (e) => {
+    }, () => {
+      if (document.activeElement === nameTemplateEl) nameTemplateEl.blur();
+      renderNameTemplateHistory();
+    }, () => {
+      nameTemplateEl.focus({preventScroll:true});
+      const end = nameTemplateEl.value.length;
+      nameTemplateEl.setSelectionRange(end, end);
+    }, nameTemplateDropBtn.closest(".tplWrap"));
+
+    nameTemplateEl.addEventListener("blur", () => saveNameTemplateHistoryValue(nameTemplateEl.value));
+    nameTemplateEl.addEventListener("keydown", e => {
       if (e.key === "Enter"){
         e.preventDefault();
         saveNameTemplateHistoryValue(nameTemplateEl.value);
         nameTemplateEl.blur();
-      }
-      if (e.key === "Escape"){
-        closeNameTemplateMenu();
+      }else if (e.key === "Escape"){
+        close();
       }
     });
+  }
 
-    // Dropdown button: pick from static list (no typeahead)
-    if (nameTemplateDropBtn){
-      nameTemplateDropBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        toggleNameTemplateMenu();
-      });
+  function initLayoutSizing(){
+    const inspector = document.getElementById('inspector');
+    const layoutHeader = document.querySelector('header');
+    // Keep CSS vars for header/inspector heights so main padding matches.
+    function updateLayoutCSSVars(){
+      try{
+        if (layoutHeader) document.documentElement.style.setProperty('--hdrH', layoutHeader.offsetHeight + 'px');
+      }catch(_e){}
+      try{
+        if (inspector) document.documentElement.style.setProperty('--inspH', inspector.offsetHeight + 'px');
+      }catch(_e){}
+    }
+    updateLayoutCSSVars();
+    if (typeof ResizeObserver === "function"){
+      const layoutObserver = new ResizeObserver(updateLayoutCSSVars);
+      if (layoutHeader) layoutObserver.observe(layoutHeader);
+      if (inspector) layoutObserver.observe(inspector);
     }
 
-    // Click an item: replace input value (no append), then bump to top
-    if (nameTemplateHistoryEl){
-      nameTemplateHistoryEl.addEventListener("click", (e) => {
-        const delBtn = e.target.closest(".tplDel[data-value]");
-        if (delBtn){
-          e.preventDefault();
-          e.stopPropagation();
-          deleteNameTemplateHistoryValue(delBtn.dataset.value || "");
-          return;
-        }
-        const item = e.target.closest(".tplItem[data-value]");
-        if (!item) return;
-        const v = String(item.dataset.value || "").trim();
-        if (!v) return;
-        nameTemplateEl.value = v;     // REPLACE (not append)
-        saveNameTemplateHistoryValue(v);
-        closeNameTemplateMenu();
-        nameTemplateEl.focus();
-        try{ nameTemplateEl.setSelectionRange(v.length, v.length); }catch{}
-      });
-    }
-
-    // Reposition on resize/scroll
-    
-  const inspector = document.getElementById('inspector');
-  const layoutHeader = document.querySelector('header');
-  // Keep CSS vars for header/inspector heights so main padding matches.
-  function updateLayoutCSSVars(){
-    try{
-      if (layoutHeader) document.documentElement.style.setProperty('--hdrH', layoutHeader.offsetHeight + 'px');
-    }catch(_e){}
-    try{
-      if (inspector) document.documentElement.style.setProperty('--inspH', inspector.offsetHeight + 'px');
-    }catch(_e){}
+    window.addEventListener("resize", updateLayoutCSSVars);
   }
-  updateLayoutCSSVars();
-  if (typeof ResizeObserver === "function"){
-    const layoutObserver = new ResizeObserver(updateLayoutCSSVars);
-    if (layoutHeader) layoutObserver.observe(layoutHeader);
-    if (inspector) layoutObserver.observe(inspector);
-  }
-
-  if (window.visualViewport){
-    window.visualViewport.addEventListener("resize", () => {
-      if (nameTemplateHistoryEl && nameTemplateHistoryEl.classList.contains("open")) positionNameTemplateMenu();
-    });
-    window.visualViewport.addEventListener("scroll", () => {
-      if (nameTemplateHistoryEl && nameTemplateHistoryEl.classList.contains("open")) positionNameTemplateMenu();
-    });
-  }
-
-window.addEventListener("resize", () => {
-    try{ updateLayoutCSSVars(); }catch(_e){}
-      if (nameTemplateHistoryEl && nameTemplateHistoryEl.classList.contains("open")) positionNameTemplateMenu();
-    });
-    window.addEventListener("scroll", () => {
-      if (nameTemplateHistoryEl && nameTemplateHistoryEl.classList.contains("open")) closeNameTemplateMenu();
-    }, true);
-
-    // Close on outside click
-    document.addEventListener("click", (e) => {
-      if (!nameTemplateHistoryEl || !nameTemplateHistoryEl.classList.contains("open")) return;
-      const within = e.target.closest(".field.nameTpl");
-      if (!within) closeNameTemplateMenu();
-    });
-  }
-
 
   // Keep the draft in the input when a pointer activates a BPM step button.
   bpmControlsEl.addEventListener("pointerdown", (e) => {
@@ -11334,6 +11252,7 @@ const exportAllBtn = document.getElementById("exportAllBtn");
   const pitchValEl = document.getElementById("pitchVal");
   const fitModeEl = document.getElementById("fitMode");
   const loopSoloEl = document.getElementById("loopSolo");
+  const loopCellFillEl = document.getElementById("loopCellFill");
   const cellNameEl = document.getElementById("cellName");
   const muteEl = document.getElementById("mute");
   const reverseEl = document.getElementById("reverse");
@@ -11372,6 +11291,7 @@ const exportAllBtn = document.getElementById("exportAllBtn");
   _bindInspectorNoFocus(lockEl);
   _bindInspectorNoFocus(fitModeEl);
   _bindInspectorNoFocus(loopSoloEl);
+  _bindInspectorNoFocus(loopCellFillEl);
   _bindInspectorNoFocus(inspRemixBtn);
   _bindInspectorNoFocus(inspPrepLoopBtn);
   _bindInspectorNoFocus(inspFitAllBtn);
@@ -11666,17 +11586,6 @@ function tcmRegisterCellEl(cellEl){
     if (!cellEl) return;
     if (!state.activeCellEls) state.activeCellEls = new Set();
     state.activeCellEls.add(cellEl);
-  }catch(_){}
-}
-
-function tcmSetPlaying(cellEl, myGen){
-  try{
-    if (!cellEl) return;
-    if (typeof myGen === 'number' && myGen !== state.playGen) return;
-    tcmRegisterCellEl(cellEl);
-    try{ cellEl.__playingGen = (typeof myGen === "number" ? myGen : state.playGen); }catch(_){}
-    cellEl.classList.add("playing");
-    state.currentCellEl = cellEl;
   }catch(_){}
 }
 
@@ -12410,51 +12319,15 @@ function stopPlayback(){
   }
 
 
-  async function downsampleLR_Offline(prevL, prevR, outLen){
-    try{
-      const prevLen = prevL.length|0;
-      const ratio = prevLen / outLen;
-
-      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      if (!OAC) throw new Error("OfflineAudioContext not supported");
-
-      const oac = new OAC(2, outLen, SR);
-
-      const buf = oac.createBuffer(2, prevLen, SR);
-      buf.copyToChannel(prevL, 0);
-      buf.copyToChannel(prevR, 1);
-
-      const src = oac.createBufferSource();
-      src.buffer = buf;
-      src.playbackRate.value = ratio;
-
-      const lp = oac.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = Math.min((SR*0.5)/ratio*0.98, (SR*0.5)-1);
-      lp.Q.value = 0.707;
-
-      src.connect(lp);
-      lp.connect(oac.destination);
-
-      src.start(0);
-
-      const rendered = await oac.startRendering();
-      const outL = rendered.getChannelData(0);
-      const outR = rendered.getChannelData(1);
-
-      return {L: new Float32Array(outL), R: new Float32Array(outR)};
-    }catch(e){
-      console.warn("Offline mip downsample failed; falling back to linear resample.", e);
-      return {L: resampleToLength(prevL, outLen), R: resampleToLength(prevR, outLen)};
-    }
-  }
-
   async function buildTemperaMipChain(baseLR){
-    const mips = new Array(8);
-    mips[0] = baseLR;
-    for (let m=1;m<8;m++){
+    const inputFrames = baseLR.L.length;
+    const mips = [baseLR];
+    for (let m=1;m<TEMPERA_CANVAS_MIP_SAMPLES.length;m++){
       const target = TEMPERA_CANVAS_MIP_SAMPLES[m];
-      mips[m] = await downsampleLR_Offline(mips[m-1].L, mips[m-1].R, target);
+      // Preserve the full track duration and filter before reducing its sample count.
+      const filter = createBandlimitedResampleFilter(inputFrames, target, 0.96, 64, inputFrames / target);
+      mips.push(resampleStereoBandlimited(baseLR, target, filter));
+      await new Promise(resolve => setTimeout(resolve, 0));
     }
     return mips;
   }
@@ -12765,7 +12638,9 @@ function computePeaks(left, right, points=72){
   const _waveMeta = new WeakMap();    // canvas -> {col,row}
   let _waveObserver = null;
   let _waveRAF = 0;
+  let loopWaveBpmConsensus = null;
   const _waveQueue = new Set();
+  const loopMiniWavePeaksByCell = new WeakMap();
 
   function setupWaveObserver(){
     // Fallback: if IntersectionObserver is unavailable, just draw everything.
@@ -12811,8 +12686,17 @@ function computePeaks(left, right, points=72){
   function scheduleWaveFlush(){
     if (_waveRAF) return;
     _waveRAF = requestAnimationFrame(() => {
+      const bpmCounts = loopPreviewActive ? loopPreviewBpmCounts() : null;
+      const consensus = bpmCounts && Array.from(bpmCounts)
+        .filter(([, count]) => count >= 2).map(([bpm]) => bpm).sort().join(",");
+      if (consensus !== loopWaveBpmConsensus){
+        loopWaveBpmConsensus = consensus;
+        if (bpmCounts){
+          markAllWavesDirty();
+          updateLoopCellFillSwitch();
+        }
+      }
       _waveRAF = 0;
-      const loopFrames = loopPreviewActive ? loopTargetFrames() : 0;
       _waveQueue.forEach(cv => {
         _waveQueue.delete(cv);
         if (!_waveDirty.get(cv)) return;
@@ -12831,12 +12715,19 @@ function computePeaks(left, right, points=72){
 
         {
         // If Apply created a trimmed cell buffer, show THAT in the mini-wave (requested UX)
+        const fillTag = __cellDom[meta.col]?.[meta.row]?.fillTag;
+        if (bpmCounts && fillTag && (!cell.left?.length || !cell.right?.length)) fillTag.classList.remove("on");
         if (cell.left && cell.left.length){
-          if (loopFrames && isTimingAutoSelection(cell)){
-            const total = Math.min(cell.left.length, cell.right.length);
-            const loopLen = Math.min(total, loopFrames);
-            const {gain, mute, reverse} = cell.settings;
-            drawWave(cv, getCellMiniWavePeaks(cell, cv.width), {gain, mute}, total, !!reverse, 0, loopLen, total);
+          if (bpmCounts && cell.right?.length){
+            const region = loopPreviewRegion(cell);
+            const sourceBpm = loopPreviewSourceOverride(cell) ?? detectLoopPreviewBpm(cell, bpmCounts);
+            const sourceFrames = sourceBpm ? loopFramesAtBpm(sourceBpm, loopBars) : region.length;
+            const audibleFrames = Math.min(region.length, sourceFrames);
+            const fill = effectiveCellLoopFill(cell, loopFillEl.value);
+            const repeatBars = loopFillRepeatBars(audibleFrames, sourceFrames, loopBars, fill);
+            fillTag?.classList.toggle("on", repeatBars > 0);
+            const peaks = getLoopMiniWavePeaks(cell, cv.width, region.start, audibleFrames);
+            drawLoopFillWave(cv, peaks, cell.settings, audibleFrames, sourceFrames, sourceBpm ? loopBars : 1, repeatBars);
             return;
           }
           if (!cell._forceCellWave && !cell.scissors){
@@ -12941,6 +12832,84 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
         }
       });
     });
+  }
+
+  function getLoopMiniWavePeaks(cell, width, start, length){
+    const key = `${matrixAudioVersion(cell.left)}:${matrixAudioVersion(cell.right)}:${width}:${start}:${length}`;
+    const cached = loopMiniWavePeaksByCell.get(cell);
+    if (cached?.key === key) return cached.peaks;
+    const peaks = computePeaksRange(cell.left, cell.right, start, length, width);
+    loopMiniWavePeaksByCell.set(cell, {key, peaks});
+    return peaks;
+  }
+
+  function drawLoopFillWave(canvas, peaks, settings, audibleFrames, sourceFrames, bars, repeatBars){
+    const ctx = canvas.getContext("2d");
+    const {width, height} = canvas;
+    const middle = height / 2;
+    const cycleWidth = width * (repeatBars ? repeatBars / bars : audibleFrames / sourceFrames);
+    ctx.clearRect(0, 0, width, height);
+    if (!(cycleWidth > 0)) return;
+    ctx.save();
+    if (!repeatBars && cycleWidth < width){
+      ctx.fillStyle = "rgba(0,0,0,0.26)";
+      ctx.fillRect(cycleWidth, 0, width - cycleWidth, height);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cycleWidth, 0, width - cycleWidth, height);
+      ctx.clip();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.beginPath();
+      for (let x = cycleWidth - height; x < width; x += 8){
+        ctx.moveTo(x, height);
+        ctx.lineTo(x + height, 0);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.beginPath();
+    ctx.moveTo(0, middle + 0.5);
+    ctx.lineTo(width, middle + 0.5);
+    for (let bar = 1; bar < bars; bar++){
+      const x = Math.floor(width * bar / bars) + 0.5;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = matrixMiniWaveColors?.[Number(canvas.dataset.col) % 4] || "rgba(122,167,255,0.85)";
+    const gain = clamp(Number(settings.gain ?? 1), 0, 2);
+    const alpha = settings.mute ? 0.65 : 1;
+    const cycles = repeatBars ? Math.ceil(bars / repeatBars) : 1;
+    for (let cycle = 0; cycle < cycles; cycle++){
+      const start = cycle * cycleWidth;
+      const end = Math.min(width, start + cycleWidth);
+      ctx.globalAlpha = cycle ? alpha * 0.45 : alpha;
+      ctx.beginPath();
+      for (let x = Math.ceil(start - 0.5) + 0.5; x < end; x++){
+        const phase = (x - start) / cycleWidth;
+        const index = Math.min(peaks.length - 1, Math.floor(phase * peaks.length));
+        const peak = peaks[settings.reverse ? peaks.length - 1 - index : index] || 0;
+        const amplitude = Math.min(1, peak * gain) * (middle - 3);
+        ctx.moveTo(x, middle - amplitude);
+        ctx.lineTo(x, middle + amplitude);
+      }
+      ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    for (let x = cycleWidth; x < width; x += repeatBars ? cycleWidth : width){
+      const edge = Math.floor(x) + 0.5;
+      ctx.moveTo(edge, 0);
+      ctx.lineTo(edge, height);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   function getCellMiniWavePeaks(cell, width){
@@ -13374,19 +13343,6 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
     }catch(_e){}
     try{ updateCellUI(col, row); }catch(_e){}
     try{ scheduleWaveFlush(); }catch(_e){}
-  }
-
-  function normalizeCellGain(cell){
-    if (!cell.left || !cell.right){
-      cell.settings.gain = 1.0;
-      return;
-    }
-    const peak = measurePeakStereo(cell.left, cell.right);
-    if (peak > 0){
-      cell.settings.gain = clamp(1/peak, 0, 2);
-    } else {
-      cell.settings.gain = 1.0;
-    }
   }
 
   // ====== Decode + load ======
@@ -13902,6 +13858,7 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
       const partLen = Math.max(0, end - cursor);
       if (partLen <= 0) break;
 
+      retireCachedSources(cell);
       resetCellForOverflowLoad(cell);
       cell.sourceKey = null;
       cell.left = new Float32Array(left.subarray(cursor, end));
@@ -13959,11 +13916,13 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
 
   async function loadFileIntoCell(col, row, file, opts={}){
     activeCellLoads++;
+    retireCachedSources(state.cells[col][row]);
     updateLoopArrangementButtons();
     try{
       return await loadFileIntoCellCore(col, row, file, opts);
     }finally{
       activeCellLoads--;
+      scheduleSourceCacheCleanup();
       updateLoopArrangementButtons();
     }
   }
@@ -14224,6 +14183,7 @@ try{
     // Split into 8 slices => each becomes the cell's source (exact cellFrames)
     for (let r=0;r<ROWS;r++){
       const cell = state.cells[col][r];
+      retireCachedSources(cell);
       cell.sourceKey = _srcKey;
       cell.selLenFrames = Math.max(1, cellFrames);
       cell.selStartFrames = Math.max(0, Math.min((r*cellFrames), Math.max(0, left.length - cellFrames)));
@@ -14322,14 +14282,6 @@ try{
 function getFileNameLower(file){
   const n = (file && (file.webkitRelativePath || file.name)) ? (file.webkitRelativePath || file.name) : "";
   return String(n || "").trim().toLowerCase();
-}
-
-function isAudioFile(file){
-  if (!file) return false;
-  if (file.type && file.type.startsWith('audio/')) return true;
-  const n = getFileNameLower(file);
-  const ext = (n.split('.').pop() || '').trim().toLowerCase();
-  return ['wav','mp3','ogg','flac','aif','aiff','m4a','aac','opus','wma'].includes(ext);
 }
 
 
@@ -14516,63 +14468,6 @@ function isAudioFile(file){
     return dur;
   }
 
-function shuffleInPlace(arr){
-  for (let i = arr.length - 1; i > 0; i--){
-    const j = (Math.random() * (i + 1)) | 0;
-    const t = arr[i];
-    arr[i] = arr[j];
-    arr[j] = t;
-  }
-  return arr;
-}
-
-async function randomFillFromFiles(files){
-  const pool = Array.from(files || []).filter(isAudioFile);
-  if (!pool.length){
-    toast('No audio files found in selection.', 2600);
-    return;
-  }
-
-  const cellTargets = [];
-  for (let c=0;c<COLS;c++) for (let r=0;r<ROWS;r++) cellTargets.push({c,r});
-  shuffleInPlace(cellTargets);
-
-  let chosen = [];
-  if (pool.length >= COLS*ROWS){
-    // unique (no repeats)
-    chosen = shuffleInPlace(pool.slice()).slice(0, COLS*ROWS);
-  } else {
-    // with replacement
-    for (let i=0;i<COLS*ROWS;i++){
-      chosen.push(pool[(Math.random()*pool.length)|0]);
-    }
-    toast(`Only ${pool.length} file(s) available — filling 64 cells with repeats.`, 2600);
-  }
-
-  toast(`Random fill: loading 64 cells from ${pool.length} file(s)...`, 1800);
-
-  // Load sequentially (stable, avoids killing the browser)
-  for (let i=0;i<cellTargets.length;i++){
-    const {c,r} = cellTargets[i];
-    {
-      let attempt = 0;
-      while (attempt < 12){
-        const f = chosen[i] || pool[(Math.random() * pool.length) | 0];
-        try{
-          await loadFileIntoCell(c, r, f, { silent: true, maxSec: MAX_RANDOM_SEC, skipLongerThanMaxSec: true });
-          break;
-        }catch(err){
-          if (err && err.message === 'TCM_SKIP_OVER_MAXSEC'){ attempt++; continue; }
-          throw err;
-        }
-      }
-    }
-    if (i === 31) toast('Random fill: halfway (32/64)...', 1300);
-  }
-
-  updateAllUI();
-  toast('Random fill complete.', 2200);
-}
 async function loadFilesIntoColumnCells(col, files){
   const list = Array.from(files || []).filter(Boolean);
   if (!list.length) return;
@@ -15002,11 +14897,12 @@ const btns = document.createElement("div");
   <div class="cellTop">
     <span class="tag cellId">C${r+1}</span>
     <span class="tag mode fitTag" id="icMode-${c}-${r}">fit</span>
-    <span class="tag mode soloTag" title="Loop Solo">solo</span>
+    <span class="tag mode cellFillTag" title="Loop fill (F)">fill</span>
     <div class="icons">
+      <span class="icon soloTag" title="Loop Solo (S)">S</span>
       <span class="icon" id="icMute-${c}-${r}">M</span>
       <span class="icon" id="icRev-${c}-${r}">R</span>
-      <span class="icon" id="icLock-${c}-${r}">L</span>
+      <span class="icon lockTag" id="icLock-${c}-${r}">L</span>
     </div>
   </div>
 
@@ -15041,6 +14937,7 @@ const btns = document.createElement("div");
           icMute: cellEl.querySelector(`#icMute-${c}-${r}`),
           icRev:  cellEl.querySelector(`#icRev-${c}-${r}`),
           icLock: cellEl.querySelector(`#icLock-${c}-${r}`),
+          fillTag: cellEl.querySelector(".cellFillTag"),
           icMode: cellEl.querySelector(`#icMode-${c}-${r}`)
         };
 
@@ -15053,6 +14950,12 @@ const btns = document.createElement("div");
           const rangeSel = !!e.shiftKey && !toggleSel;
           const selMode = toggleSel ? "toggle" : (rangeSel ? "range" : "single");
 
+          if (loopPreviewActive && e.target.closest(".cellFillTag")){
+            if (e.detail > 1) return;
+            setSelected(c, r, { mode: "single" });
+            toggleCellLoopFill(c, r);
+            return;
+          }
           if (loopPreviewActive && (!actBtn || actBtn.dataset.action === "play")){
             if (e.detail > 1) return;
             setSelected(c, r, { mode: selMode });
@@ -15203,34 +15106,38 @@ const btns = document.createElement("div");
 
   // ====== UI updates ======
   function updateSpecLine(){
+    const sampleRate = `<span class="specGroup"><span class="specMetric"><span class="specIcon" aria-hidden="true">∿</span> ${SR / 1000} kHz</span></span>`;
+    const dot = '<span class="specDot" aria-hidden="true">·</span>';
+    let mode;
+    let timing = "";
+    let durations;
+
     if (loopPreviewActive){
+      mode = "Loop";
       const bpm = validLoopPreviewBpm(loopTargetBpm);
-      const duration = bpm ? `${(240 * loopBars / bpm).toFixed(3)}s per loop` : "Set Target BPM";
-      specLine.innerHTML = `<span class="spec">Loop</span><span class="spec">SR ${SR} Hz</span><span class="spec">${duration}</span>`;
-      return;
-    }
-    const cellFrames = getCellFrames(state.selected.row);
-    const colFrames = getColFrames();
-    const mode = tempoModeEl.checked ? "Tempo" : "Fixed";
-    const bpm = Number(matrixTempo.bpm || 120);
-    const bars = matrixBarsOptions.find(([,value]) => value === matrixTempo.beats)?.[0]
-      || String(Number((Number(matrixTempo.beats) / 4).toPrecision(8)));
-
-    let msg = "";
-    msg += `<span class="spec">${mode}</span>`;
-    msg += `<span class="spec">SR ${SR} Hz</span>`;
-    msg += `<span class="spec">cell ${cellFrames} frames (${seconds(cellFrames).toFixed(6)}s)</span>`;
-    msg += `<span class="spec">col ${colFrames} frames (${seconds(colFrames).toFixed(6)}s)</span>`;
-
-    if (!tempoModeEl.checked){
-      msg += `<span class="spec">2^20 points/col = ${TOTAL_SAMPLE_POINTS}</span>`;
-      msg += `<span class="spec">${(FIXED_COL_FRAMES/SR).toFixed(8)}s/col</span>`;
-    } else {
-      msg += `<span class="spec">${bpm} BPM</span>`;
-      msg += `<span class="spec">${bars} bars/cell</span>`;
+      if (bpm){
+        timing = `${dot}<span class="specMetric"><span class="specIcon" aria-hidden="true">♩</span> ${bpm} BPM</span>${dot}<span class="specMetric">${loopBars} ${loopBars === 1 ? "bar" : "bars"}</span>`;
+      }
+      const duration = bpm ? `${(240 * loopBars / bpm).toFixed(3)} s/loop` : "Set Target BPM";
+      durations = `<span class="specMetric"><span class="specIcon" aria-hidden="true">↻</span> ${duration}</span>`;
+    }else{
+      mode = tempoModeEl.checked ? "Tempo" : "Fixed";
+      if (tempoModeEl.checked){
+        const bpm = Number(matrixTempo.bpm || 120);
+        const bars = matrixBarsOptions.find(([,value]) => value === matrixTempo.beats)?.[0]
+          || String(Number((Number(matrixTempo.beats) / 4).toPrecision(8)));
+        const unit = Number(matrixTempo.beats) <= 4 ? "bar" : "bars";
+        timing = `${dot}<span class="specMetric"><span class="specIcon" aria-hidden="true">♩</span> ${bpm} BPM</span>${dot}<span class="specMetric">${bars} ${unit}/cell</span>`;
+      }
+      const cellDuration = seconds(getCellFrames(state.selected.row)).toFixed(3);
+      const colDuration = seconds(getColFrames()).toFixed(3);
+      durations = `<span class="specMetric"><span class="specIcon" aria-hidden="true">□</span> Cell ${cellDuration} s</span>
+                   <span class="specMetric"><span class="specIcon" aria-hidden="true">▥</span> Col ${colDuration} s</span>`;
     }
 
-    specLine.innerHTML = msg;
+    specLine.innerHTML = `<span class="specGroup"><span class="specMode">${mode}</span>${timing}</span>
+      ${sampleRate}
+      <span class="specGroup">${durations}</span>`;
   }
 
   function updateAllTimeLabels(){
@@ -15333,7 +15240,9 @@ const btns = document.createElement("div");
           pLen, sk, ss, sl, ts, tl2,
           (s.fitMode||""), (s.reverse?1:0), (s.mute?1:0),
           Number(s.gain||0).toFixed(4),
-          Math.round(Number(s.fadeInMs||0)), Math.round(Number(s.fadeOutMs||0))
+          Math.round(Number(s.fadeInMs||0)), Math.round(Number(s.fadeOutMs||0)),
+          loopPreviewActive ? loopPreviewSourceOverride(cell) : "",
+          loopPreviewActive ? effectiveCellLoopFill(cell, loopFillEl.value) : ""
         ].join("|");
         const prev = wave.dataset.wkey || "";
         if (prev !== wKey){
@@ -15972,6 +15881,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
     if (value) cell.settings.loopSourceBpm = { name: loopPreviewFileName(cell), bpm: Number(value) };
     else delete cell.settings.loopSourceBpm;
     commitSettingsUndo();
+    markWaveDirty(state.selected.col, state.selected.row);
     updateInspector();
   }
 
@@ -16717,6 +16627,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
       const partLen = Math.max(1, rowFrames[r]|0);
       const end = Math.min(totalFrames, cursor + partLen);
 
+      retireCachedSources(cell);
       resetCellForOverflowLoad(cell);
       cell.remixDerived = false;
       cell.sourceKey = null;
@@ -17300,6 +17211,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
     const silent = !!(opts && opts.silent);
     const refreshInspector = !opts || opts.refreshInspector !== false;
     if ((!opts || opts.stopPlayback !== false) && !loopPreviewVoices.size) stopPlayback();
+    retireCachedSources(state.cells[col][row]);
     state.cells[col][row] = makeEmptyCell();
     // Reset cell display name back to default (C1..C8)
     if (state.cellNames && state.cellNames[col]) state.cellNames[col][row] = null;
@@ -17343,13 +17255,15 @@ function cellKey(col,row){ return `${col}:${row}`; }
     const refreshInspector = !!(opts && opts.refreshInspector);
     if (!loopPreviewVoices.size) stopPlayback();
     for (let r=0;r<ROWS;r++){
+      retireCachedSources(state.cells[col][r]);
       state.cells[col][r] = makeEmptyCell();
       // Reset cell display name back to default (C1..C8)
       if (state.cellNames && state.cellNames[col]) state.cellNames[col][r] = null;
       updateCellUI(col,r);
     }
-    // Also clear the Load+Slice (Slice Editor) buffer for this column
-    try{ if (typeof splitStateByCol !== 'undefined' && splitStateByCol) splitStateByCol.delete(col); }catch(_e){}
+    // Also clear the Load+Slice (Slice Editor) buffer for this column.
+    retireCachedSources(splitStateByCol.get(col));
+    splitStateByCol.delete(col);
 
     refreshDuplicateLoadedState();
     updateColUI(col);
@@ -17438,15 +17352,96 @@ function cellKey(col,row){ return `${col}:${row}`; }
     return saved?.name === loopPreviewFileName(cell) ? validLoopPreviewBpm(saved.bpm) : null;
   }
 
-  function detectLoopPreviewBpm(cell){
+  function loopPreviewBpmCounts(){
     const names = new Set(getLoadedGridCellRefs().map(({cell}) => loopPreviewFileName(cell)));
-    const counts = megabreakRepeatedBareBpms(names);
+    return megabreakRepeatedBareBpms(names);
+  }
+
+  function detectLoopPreviewBpm(cell, counts = loopPreviewBpmCounts()){
     return megabreakBpmFromName(loopPreviewFileName(cell), NaN, counts)?.bpm ?? null;
+  }
+
+  function loopFramesAtBpm(bpm, bars){
+    return Math.round(240 * bars * SR / bpm);
+  }
+
+  function loopFillRepeatBars(available, sourceFrames, bars, fill){
+    if (fill !== "repeat" || available <= 0 || available >= sourceFrames || bars <= 1) return 0;
+    const framesPerBar = sourceFrames / bars;
+    const count = Math.round(available / framesPerBar);
+    const barBoundary = Math.round(count * framesPerBar);
+    // Allow only a small render/rounding tolerance at a whole-bar boundary.
+    return count >= 1 && count < bars && Math.abs(available - barBoundary) <= Math.round(SR * 0.002) ? count : 0;
+  }
+
+  function fillLoopWithBars(output, left, right, start, available, bars, repeatBars, reverse){
+    const frames = output.L.length;
+    const cycleFrames = Math.round(frames * repeatBars / bars);
+    const cycle = available === cycleFrames
+      ? {L: left.subarray(start, start + available), R: right.subarray(start, start + available)}
+      : megabreakStretchPhrase(left, right, start, available, available, cycleFrames, true);
+    for (let bar = 0; bar < bars; bar += repeatBars){
+      const from = Math.round(frames * bar / bars);
+      const to = Math.round(frames * Math.min(bar + repeatBars, bars) / bars);
+      const length = Math.min(cycleFrames, to - from);
+      if (reverse){
+        for (let i = 0; i < length; i++){
+          output.L[from + i] = cycle.L[cycleFrames - 1 - i];
+          output.R[from + i] = cycle.R[cycleFrames - 1 - i];
+        }
+      }else{
+        output.L.set(cycle.L.subarray(0, length), from);
+        output.R.set(cycle.R.subarray(0, length), from);
+      }
+      // Fractional-tempo rounding can add one frame at a later bar boundary.
+      if (from + length < to){
+        output.L[to - 1] = output.L[to - 2];
+        output.R[to - 1] = output.R[to - 2];
+      }
+      smoothLoopSeam(output, from, to);
+    }
+    return output;
+  }
+
+  function effectiveCellLoopFill(cell, fill){
+    const override = cell.settings.loopFillOverride;
+    if (override === "repeat" || override === "silence") return override;
+    // v2.65 could only override a cell to Silence.
+    return cell.settings.loopFillSilence === true ? "silence" : fill;
+  }
+
+  function cellCanRepeatBars(cell, bpm = null){
+    if (!cell?.left?.length || !cell.right?.length || loopBars < 2) return false;
+    const sourceBpm = bpm ?? loopPreviewSourceOverride(cell) ?? detectLoopPreviewBpm(cell);
+    return sourceBpm !== null && loopFillRepeatBars(loopPreviewRegion(cell).length, loopFramesAtBpm(sourceBpm, loopBars), loopBars, "repeat") > 0;
+  }
+
+  function updateLoopCellFillSwitch(cell = getSelectedCell(), bpm = null){
+    const enabled = loopPreviewActive && cellCanRepeatBars(cell, bpm);
+    loopCellFillEl.disabled = !enabled;
+    loopCellFillEl.checked = enabled && effectiveCellLoopFill(cell, loopFillEl.value) === "repeat";
+  }
+
+  function toggleCellLoopFill(col, row){
+    const cell = state.cells[col][row];
+    if (!loopPreviewActive || !cellCanRepeatBars(cell)) return;
+    const defaultFill = loopFillEl.value;
+    const fill = effectiveCellLoopFill(cell, defaultFill) === "repeat" ? "silence" : "repeat";
+    if (!scheduleLoopFillChange(cellKey(col, row), fill)){
+      updateLoopCellFillSwitch(cell);
+      return;
+    }
+    delete cell.settings.loopFillSilence;
+    if (fill === defaultFill) delete cell.settings.loopFillOverride;
+    else cell.settings.loopFillOverride = fill;
+    updateLoopCellFillSwitch(cell);
+    markWaveDirty(col, row);
+    quickSaveMarkDirty("cell-loop-fill");
   }
 
   function loopTargetFrames(){
     const bpm = validLoopPreviewBpm(loopTargetBpm);
-    return bpm ? Math.round(240 * loopBars * SR / bpm) : 0;
+    return bpm ? loopFramesAtBpm(bpm, loopBars) : 0;
   }
 
   function snapshotLoopSettings(includeChoices = true){
@@ -17454,6 +17449,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
       active: loopPreviewActive,
       targetBpm: validLoopPreviewBpm(loopTargetBpm),
       bars: loopBars,
+      fill: loopFillEl.value,
       chosenCells: includeChoices ? Array.from(loopPreviewChoices, parseCellKey) : [],
     };
   }
@@ -17471,6 +17467,8 @@ function cellKey(col,row){ return `${col}:${row}`; }
     const target = validLoopPreviewBpm(loop?.targetBpm);
     loopTargetBpm = target === null ? null : String(target);
     loopBars = [1,2,4,8].includes(loop?.bars) ? loop.bars : 1;
+    loopFillEl.value = loop?.fill === "repeat" ? "repeat" : "silence";
+    refreshLoopFillMenu();
     setMatrixTimingMode(loop?.active === true ? "loop" : (tempoModeEl.checked ? "tempo" : "fixed"));
     setLoopSolo(null);
   }
@@ -17479,6 +17477,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
     updateSpecLine();
     updateAllTimeLabels();
     markAllWavesDirty();
+    updateLoopCellFillSwitch();
   }
 
   function loopPreviewPan(cell){
@@ -17501,6 +17500,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
     loopPanValEl.textContent = pan === 0 ? "C" : `${pan < 0 ? "L" : "R"}${Math.abs(pan)}`;
     const sourceOverride = cell?.left ? loopPreviewSourceOverride(cell) : null;
     const detected = cell?.left && !sourceOverride ? detectLoopPreviewBpm(cell) : null;
+    updateLoopCellFillSwitch(cell, sourceOverride ?? detected);
     const sourceValue = String(sourceOverride ?? "");
     if (loopSourceBpmEl.value !== sourceValue || loopSourceBpmEl.validity.badInput){
       loopSourceBpmEl.value = sourceValue;
@@ -17539,11 +17539,13 @@ function cellKey(col,row){ return `${col}:${row}`; }
     if (!loopPreviewActive){
       setLoopSolo(null);
       closeLoopSwitchTimingMenu();
+      closeLoopFillMenu();
     }
     document.body.classList.toggle("loopMode", loopPreviewActive);
     loopPanControlEl.hidden = !loopPreviewActive;
     loopSourceControlEl.hidden = !loopPreviewActive;
     loopSwitchTimingControlEl.hidden = !loopPreviewActive;
+    loopFillControlEl.hidden = !loopPreviewActive;
     for (const button of [removeLoopsSelectionBtn, keepLoopsSelectionBtn, reorderLoopsBtn]){
       button.hidden = !loopPreviewActive;
     }
@@ -17567,6 +17569,17 @@ function cellKey(col,row){ return `${col}:${row}`; }
     updateInspector();
   }
   timingModeEl.addEventListener("change", () => setMatrixTimingMode(timingModeEl.value));
+  loopFillEl.addEventListener("change", () => {
+    retimeLoopPreview();
+    markAllWavesDirty();
+    updateLoopCellFillSwitch();
+    quickSaveMarkDirty("loop-fill");
+  });
+  loopCellFillEl.addEventListener("change", () => {
+    const {has, col, row} = state.selected;
+    if (has) toggleCellLoopFill(col, row);
+    focusMatrixSelection();
+  });
 
   function stopLoopPreviewVoice(key){
     const voice = loopPreviewVoices.get(key);
@@ -17574,13 +17587,13 @@ function cellKey(col,row){ return `${col}:${row}`; }
     loopPreviewVoices.delete(key);
     clearTimeout(voice.indicator);
     clearTimeout(voice.stopTimer);
-    if (voice.source){
-      voice.source.onended = null;
-      try{ voice.source.stop(); }catch(_){}
-      voice.source.disconnect();
-      voice.gainNode.disconnect();
-      voice.panNode.disconnect();
+    if (voice.pendingFill){
+      clearTimeout(voice.pendingFill.timer);
+      disposeLoopFillSource(voice.pendingFill);
     }
+    if (voice.source) disposeLoopFillSource(voice);
+    voice.gainNode?.disconnect();
+    voice.panNode?.disconnect();
     voice.cellEl?.classList.remove("loopQueued", "loopStopping", "loopPlaying", "playing");
     syncLoopBorderMotion();
     if (!loopPreviewVoices.size){
@@ -17798,15 +17811,21 @@ function cellKey(col,row){ return `${col}:${row}`; }
     }
   }
 
-  function makeLoopPreviewBuffer(ctx, voice, sourceFrames){
+  function makeLoopPreviewBuffer(ctx, voice, sourceFrames, bars, fill){
     const { left, right, frames, region, reverse } = voice;
     const available = Math.min(sourceFrames, region.length);
     const buffer = ctx.createBuffer(2, frames, SR);
+    const repeatBars = loopFillRepeatBars(available, sourceFrames, bars, fill);
+    if (repeatBars){
+      const output = {L: buffer.getChannelData(0), R: buffer.getChannelData(1)};
+      fillLoopWithBars(output, left, right, region.start, available, bars, repeatBars, reverse);
+      return buffer;
+    }
     const inputL = left.subarray(region.start, region.start + region.length);
     const inputR = right.subarray(region.start, region.start + region.length);
     const phrase = sourceFrames === frames
       ? { L: inputL.subarray(0, available), R: inputR.subarray(0, available) }
-      : megabreakStretchPhrase(inputL, inputR, 0, available, sourceFrames, frames);
+      : megabreakStretchPhrase(inputL, inputR, 0, available, sourceFrames, frames, true);
     if (reverse){
       const audible = Math.min(frames, Math.round(available * frames / sourceFrames));
       const outL = buffer.getChannelData(0);
@@ -17820,6 +17839,88 @@ function cellKey(col,row){ return `${col}:${row}`; }
       buffer.copyToChannel(phrase.R, 1);
     }
     return buffer;
+  }
+
+  function makeLoopFillSource(ctx, voice, fill){
+    const buffer = makeLoopPreviewBuffer(ctx, voice, voice.sourceFrames, voice.bars, fill);
+    const source = ctx.createBufferSource();
+    const sourceGate = ctx.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(sourceGate).connect(voice.gainNode);
+    return {source, sourceGate, fill};
+  }
+
+  function disposeLoopFillSource({source, sourceGate}){
+    source.onended = null;
+    try{ source.stop(); }catch(_){}
+    source.disconnect();
+    sourceGate.disconnect();
+  }
+
+  function finishLoopFillChange(key, voice){
+    const pending = voice.pendingFill;
+    if (!pending || loopPreviewVoices.get(key) !== voice) return;
+    clearTimeout(pending.timer);
+    const remaining = pending.at - state.audioCtx.currentTime;
+    if (remaining > 0){
+      pending.timer = setTimeout(() => finishLoopFillChange(key, voice), Math.max(10, remaining * 1000));
+      return;
+    }
+    disposeLoopFillSource(voice);
+    voice.source = pending.source;
+    voice.sourceGate = pending.sourceGate;
+    voice.source.onended = voice.onended;
+    voice.fill = pending.fill;
+    voice.pendingFill = null;
+  }
+
+  function scheduleLoopFillChange(key, fill){
+    const voice = loopPreviewVoices.get(key);
+    if (!voice?.source) return true;
+    const ctx = state.audioCtx;
+    const pending = voice.pendingFill;
+    if (pending && pending.at <= ctx.currentTime) finishLoopFillChange(key, voice);
+    if (voice.pendingFill){
+      if (voice.pendingFill.fill === fill) return true;
+      voice.sourceGate.gain.cancelScheduledValues(voice.pendingFill.at);
+      clearTimeout(voice.pendingFill.timer);
+      disposeLoopFillSource(voice.pendingFill);
+      voice.pendingFill = null;
+    }
+    if (voice.fill === fill) return true;
+
+    // Keep temporary replacement buffers bounded, even when many voices play.
+    let pendingFrames = 0;
+    for (const other of loopPreviewVoices.values()){
+      if (other.pendingFill) pendingFrames += other.frames;
+    }
+    if (pendingFrames + voice.frames > Math.max(voice.frames, LOOP_PREVIEW_MAX_FRAMES / 4)){
+      toast("Wait for the queued Fill changes to play, then try again.");
+      return false;
+    }
+
+    let replacement;
+    try{
+      replacement = makeLoopFillSource(ctx, voice, fill);
+      const period = voice.frames / SR;
+      const now = ctx.currentTime;
+      const cycles = Math.max(0, Math.floor((now - voice.startAt) / period) + 1);
+      const boundary = voice.startAt + cycles * period;
+      const at = boundary > now ? boundary : boundary + period;
+      replacement.sourceGate.gain.setValueAtTime(0, now);
+      replacement.sourceGate.gain.setValueAtTime(1, at);
+      replacement.source.start(at);
+      voice.sourceGate.gain.setValueAtTime(0, at);
+      voice.pendingFill = {...replacement, at};
+      finishLoopFillChange(key, voice);
+      return true;
+    }catch(error){
+      if (replacement) disposeLoopFillSource(replacement);
+      console.warn("Could not switch Loop fill.", error);
+      toast("Could not switch Loop fill for this cell.");
+      return false;
+    }
   }
 
   function removeLoopChoice(key){
@@ -17928,13 +18029,14 @@ function cellKey(col,row){ return `${col}:${row}`; }
       }
       const voice = {
         left: cell.left, right: cell.right, frames, region: loopPreviewRegion(cell),
+        sourceFrames: loopFramesAtBpm(sourceBpm, bars), bars,
         override, reverse: !!cell.settings.reverse, cellEl: getCellEl(col, row),
         gainStepAt: null
       };
       activeFrames += frames;
       loopPreviewVoices.set(key, voice);
       voice.cellEl?.classList.add("loopQueued");
-      pending.push({key, cell, voice, sourceBpm});
+      pending.push({key, cell, voice});
     }
     if (missingBpm) toast("Set Source BPM for the chosen loops that have no tempo.");
     if (loopSoloKey !== null && !loopPreviewVoices.has(loopSoloKey)) setLoopSolo(null);
@@ -17948,20 +18050,16 @@ function cellKey(col,row){ return `${col}:${row}`; }
       const ctx = state.audioCtx;
       const ready = pending.filter(({key, voice}) => loopPreviewVoices.get(key) === voice);
       if (!ready.length) return;
-      for (const {key, cell, voice, sourceBpm} of ready){
-        const sourceFrames = Math.round(240 * bars * SR / sourceBpm);
-        const buffer = makeLoopPreviewBuffer(ctx, voice, sourceFrames);
-        const source = ctx.createBufferSource();
+      for (const {key, cell, voice} of ready){
         const gainNode = ctx.createGain();
         const panNode = ctx.createStereoPanner();
         voice.gain = loopPreviewGain(cell, key, activeLoopMixStep(ctx.currentTime));
         voice.pan = loopPreviewPan(cell);
         gainNode.gain.value = voice.gain;
         panNode.pan.value = voice.pan;
-        source.buffer = buffer;
-        source.loop = true;
-        source.connect(gainNode).connect(panNode).connect(ctx.destination);
-        Object.assign(voice, { source, gainNode, panNode });
+        Object.assign(voice, {gainNode, panNode});
+        gainNode.connect(panNode).connect(ctx.destination);
+        Object.assign(voice, makeLoopFillSource(ctx, voice, effectiveCellLoopFill(cell, loopFillEl.value)));
         updateLoopPreviewVoiceGain(voice, cell, key);
       }
 
@@ -17972,12 +18070,13 @@ function cellKey(col,row){ return `${col}:${row}`; }
       const barsElapsed = Math.max(0, Math.ceil((readyAt - loopPreviewDownbeat) / barSec));
       const startAt = loopPreviewDownbeat + barsElapsed * barSec;
       for (const {key, voice} of ready){
-        voice.source.onended = () => {
+        voice.onended = () => {
           if (loopPreviewVoices.get(key) !== voice) return;
           stopLoopPreviewVoice(key);
           clearLoopSoloForVoice(key);
           if (!loopPreviewVoices.size && !loopPreviewRestartTimer) stopLoopPreview();
         };
+        voice.source.onended = voice.onended;
         voice.startAt = startAt;
         voice.source.start(startAt);
         const showPlaying = () => {
@@ -18050,6 +18149,7 @@ function cellKey(col,row){ return `${col}:${row}`; }
     if (action.moves) applyLoopReorder(action.moves, forward);
     // Detached cells retain their original buffers for Undo without copying the audio.
     for (const {col, row, cell, cellName} of action.removed || []){
+      retireCachedSources(state.cells[col][row]);
       state.cells[col][row] = forward ? makeEmptyCell() : cell;
       state.cellNames[col][row] = forward ? null : cellName;
     }
@@ -18691,55 +18791,6 @@ src.onended = () => {
 
   
   
-  function showDownloadModal(items){
-    dlModalItems = items || [];
-
-    const dlModal = document.getElementById("dlModal");
-    const dlModalList = document.getElementById("dlModalList");
-    if (!dlModal || !dlModalList){
-      // Modal not available (shouldn't happen), just fall back silently.
-      return;
-    }
-
-    dlModalList.innerHTML = "";
-    const frag = document.createDocumentFragment();
-
-    for (const it of dlModalItems){
-      const div = document.createElement("div");
-      div.className = "dlItem";
-
-      const lab = document.createElement("div");
-      lab.className = "dlLabel";
-      lab.innerHTML = `<div class="a">Sample ${it.col+1}</div><div class="b">${escapeHtml(it.filename)}</div>`;
-
-      const a = document.createElement("a");
-      a.href = it.url;
-      a.download = it.filename;
-      a.textContent = "Download";
-
-      div.appendChild(lab);
-      div.appendChild(a);
-      frag.appendChild(div);
-    }
-
-    dlModalList.appendChild(frag);
-    dlModal.classList.add("show");
-    dlModal.setAttribute("aria-hidden","false");
-  }
-
-  function hideDownloadModal(){
-    const dlModal = document.getElementById("dlModal");
-    if (!dlModal) return;
-    dlModal.classList.remove("show");
-    dlModal.setAttribute("aria-hidden","true");
-  }
-
-  function revokeModalUrls(){
-    for (const it of (dlModalItems || [])){
-      try{ URL.revokeObjectURL(it.url); }catch{}
-    }
-    dlModalItems = [];
-  }
     
 
   function clickDownload(url, filename){
@@ -18876,16 +18927,20 @@ src.onended = () => {
     const rate = (Number(dstRate) || SR)|0;
     if (rate === SR) return { L:gridL, R:gridR, sampleRate: SR, sliceFrames: srcSliceFrames };
     const dstSliceFrames = Math.max(1, Math.round(srcSliceFrames * rate / SR));
+    // Use a narrower transition band for the 48 to 44.1 kHz conversion.
+    const filter = rate === 44100 && dstSliceFrames > 1
+      ? createBandlimitedResampleFilter(srcSliceFrames, dstSliceFrames, 0.955, 40)
+      : null;
     const outL = new Float32Array(dstSliceFrames * gridCount);
     const outR = new Float32Array(dstSliceFrames * gridCount);
     for (let i=0; i<gridCount; i++){
       const a = i * srcSliceFrames;
       const b = a + srcSliceFrames;
-      const l = resampleToLength(gridL.subarray(a, b), dstSliceFrames);
-      const r = resampleToLength(gridR.subarray(a, b), dstSliceFrames);
+      const slice = { L:gridL.subarray(a, b), R:gridR.subarray(a, b) };
+      const { L, R } = resampleStereoBandlimited(slice, dstSliceFrames, filter);
       const o = i * dstSliceFrames;
-      outL.set(l, o);
-      outR.set(r, o);
+      outL.set(L, o);
+      outR.set(R, o);
     }
     return { L:outL, R:outR, sampleRate: rate, sliceFrames: dstSliceFrames };
   }
@@ -19221,7 +19276,10 @@ src.onended = () => {
   const megabreakAutoBpmStatusEl = document.getElementById("megabreakAutoBpmStatus");
   const megabreakBarModeEl = document.getElementById("megabreakBarMode");
   const megabreakFilenameBpmEl = document.getElementById("megabreakFilenameBpm");
-  const megabreakPadShortSamplesEl = document.getElementById("megabreakPadShortSamples");
+  const megabreakLoopFillEl = document.getElementById("megabreakLoopFill");
+  const megabreakLoopFillBtnEl = document.getElementById("megabreakLoopFillBtn");
+  const {refresh: refreshMegabreakLoopFill, close: closeMegabreakLoopFill} =
+    bindHeaderSelect(megabreakLoopFillEl, "megabreakLoopFillBtn", "megabreakLoopFillMenu", () => "Loop fill", null);
   const megabreakCanvasInputEl = document.getElementById("megabreakCanvasInput");
   const megabreakBuiltInCanvasBtnEl = document.getElementById("megabreakBuiltInCanvasBtn");
   const megabreakPickCanvasBtnEl = document.getElementById("megabreakPickCanvasBtn");
@@ -19243,6 +19301,7 @@ src.onended = () => {
   ];
   // Multi-canvas ZIPs can be large; cap the number of complete canvases for Safari.
   const MEGABREAK_MAX_CANVASES_PER_ZIP = 4;
+  const MEGABREAK_CANVAS_GAIN_DB = -4;
   function megabreakSelectedPitchVariants(){
     const checked = new Set(megabreakPitchInputs.filter(el => el.checked).map(el => Number(el.value)));
     return MEGABREAK_PITCH_VARIANTS.filter(v => checked.has(v.semitones));
@@ -19345,7 +19404,8 @@ src.onended = () => {
     if (megabreakTargetBpmEl) megabreakTargetBpmEl.disabled = megabreakBusy || !showTarget;
     if (megabreakAutoBpmBtnEl) megabreakAutoBpmBtnEl.disabled = megabreakBusy || !megabreakMostCommonBpm;
     if (megabreakFilenameBpmEl) megabreakFilenameBpmEl.disabled = megabreakBusy;
-    if (megabreakPadShortSamplesEl) megabreakPadShortSamplesEl.disabled = megabreakBusy;
+    megabreakLoopFillBtnEl.disabled = megabreakBusy || megabreakBarModeEl.value === "whole";
+    if (megabreakLoopFillBtnEl.disabled) closeMegabreakLoopFill();
     if (megabreakBuiltInCanvasBtnEl) megabreakBuiltInCanvasBtnEl.disabled = megabreakBusy;
     if (megabreakPickCanvasBtnEl) megabreakPickCanvasBtnEl.disabled = megabreakBusy;
     if (megabreakClearCanvasBtnEl) megabreakClearCanvasBtnEl.disabled = megabreakBusy;
@@ -19355,6 +19415,7 @@ src.onended = () => {
   }
   function closeMegabreakOverlay(){
     if (megabreakBusy || !megabreakOverlayEl) return;
+    closeMegabreakLoopFill();
     megabreakOverlayEl.classList.remove("show");
     megabreakOverlayEl.setAttribute("aria-hidden", "true");
     megabreakFiles = [];
@@ -19363,9 +19424,10 @@ src.onended = () => {
     megabreakTemplateMode = "builtin";
     if (megabreakBeforeLoop){
       megabreakBarModeEl.value = megabreakBeforeLoop.barMode;
-      megabreakPadShortSamplesEl.checked = megabreakBeforeLoop.padShort;
+      megabreakLoopFillEl.value = megabreakBeforeLoop.fill;
       megabreakFilenameBpmEl.checked = megabreakBeforeLoop.filenameBpm;
       megabreakBeforeLoop = null;
+      refreshMegabreakLoopFill();
     }
     if (megabreakFileInputEl) megabreakFileInputEl.value = "";
     if (megabreakCanvasInputEl) megabreakCanvasInputEl.value = "";
@@ -19379,14 +19441,15 @@ src.onended = () => {
       stopPlayback();
       megabreakBeforeLoop = {
         barMode:megabreakBarModeEl.value,
-        padShort:megabreakPadShortSamplesEl.checked,
+        fill:megabreakLoopFillEl.value,
         filenameBpm:megabreakFilenameBpmEl.checked,
         chosenCells:new Set(loopPreviewChoices),
       };
       megabreakBarModeEl.value = "first";
-      megabreakPadShortSamplesEl.checked = true;
+      megabreakLoopFillEl.value = loopFillEl.value;
       megabreakFilenameBpmEl.checked = true;
     }
+    refreshMegabreakLoopFill();
     // Default pitch stays Original. Prefer an exact matrix count or the selected
     // Random fill count (32/16/8); otherwise retain the validated 64-loop mode.
     for (const el of megabreakPitchInputs) el.checked = el.value === "0";
@@ -19534,7 +19597,8 @@ src.onended = () => {
     if (!megabreakOverlayEl?.classList.contains("show") || e.key !== "Escape") return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    closeMegabreakOverlay();
+    if (megabreakLoopFillBtnEl.getAttribute("aria-expanded") === "true") closeMegabreakLoopFill(true);
+    else closeMegabreakOverlay();
   }, true);
 
   function megabreakBareBpmCandidates(name){
@@ -19674,7 +19738,7 @@ src.onended = () => {
     }
     // Allow 2% tolerance for minor sampler render / rounding differences at the end.
     const fullBars = Math.floor((len + framesPerBar * 0.02) / framesPerBar);
-    if (fullBars < 1) throw new Error(`${name}: only ${(len/SR).toFixed(2)}s; a 4/4 bar at ${bpm} BPM needs ${(framesPerBar/SR).toFixed(2)}s. Enable Pad short samples or select Whole file.`);
+    if (fullBars < 1) throw new Error(`${name}: only ${(len/SR).toFixed(2)}s; a 4/4 bar at ${bpm} BPM needs ${(framesPerBar/SR).toFixed(2)}s.`);
     const tailFrames = Math.max(0, len - fullBars * framesPerBar);
     return {bpm, bpmSource, framesPerBar, fullBars, tailFrames, padded:false};
   }
@@ -19712,32 +19776,92 @@ src.onended = () => {
       R: resampleToLength(right.subarray(start, end), FIXED_CELL_FRAMES)
     };
   }
+  function megabreakFindAttacks(left, right){
+    const blockFrames = Math.round(SR * 0.002);
+    const blocks = Math.floor(left.length / blockFrames);
+    const level = new Float32Array(blocks);
+    const edge = new Float32Array(blocks);
+    let peakLevel = 0, peakEdge = 0, prevL = left[0], prevR = right[0];
+    for (let block = 0; block < blocks; block++){
+      const end = (block + 1) * blockFrames;
+      let energy = 0, change = 0;
+      for (let i = end - blockFrames; i < end; i++){
+        const l = left[i], r = right[i];
+        const dl = l - prevL, dr = r - prevR;
+        energy += l*l + r*r;
+        change += dl*dl + dr*dr;
+        prevL = l;
+        prevR = r;
+      }
+      level[block] = energy;
+      edge[block] = change;
+      peakLevel = Math.max(peakLevel, energy);
+      peakEdge = Math.max(peakEdge, change);
+    }
+
+    // Use both broadband energy and sample-to-sample changes so quiet
+    // high-frequency percussion can stand out over a sustained low end.
+    const rise = (band, peak, i) => {
+      const current = band[i];
+      const recent = (band[i-1] + band[i-2] + band[i-3] + band[i-4]) * 0.25;
+      if (current <= Math.max(peak * 0.006, recent * 5, band[i-1] * 1.8)) return 0;
+      return (current - recent) / peak;
+    };
+    const attacks = [];
+    for (let i = 4; i < blocks; i++){
+      const strength = Math.max(rise(level, peakLevel, i), rise(edge, peakEdge, i));
+      if (strength > 0) attacks.push({ frame: i * blockFrames, strength });
+    }
+    return attacks.sort((a, b) => b.strength - a.strength);
+  }
+
+  function megabreakAttackGrainOffsets(left, right, audioFrames, hop, radius){
+    const window = 2 * hop;
+    const offsets = new Int32Array(Math.ceil(audioFrames / hop)).fill(-1);
+    const scale = audioFrames / left.length;
+    const endAnchor = Math.ceil((audioFrames - window) / hop);
+    const lead = Math.round(SR * 0.006);
+    const release = Math.round(SR * 0.012);
+    for (const {frame} of megabreakFindAttacks(left, right)){
+      const target = Math.round(frame * scale);
+      // Align every overlapping grain to the same attack, including grains
+      // whose normal offset search could copy the attack ahead of its target.
+      const first = Math.ceil(Math.min(target - lead - window,
+        (frame - lead - window - radius - 1) * scale) / hop);
+      const last = Math.floor(Math.max(target + release,
+        (frame + release + radius + 1) * scale) / hop);
+      const shift = frame - target;
+      // Preserve the usual loop edges and prefer the strongest nearby attack.
+      if (first < 1 || last >= endAnchor || last * hop + shift + window > left.length ||
+          first * hop + shift < 0 ||
+          Math.max(Math.abs(first * hop + shift - first * hop / scale),
+            Math.abs(last * hop + shift - last * hop / scale)) > window ||
+          offsets.subarray(first, last + 1).some(offset => offset >= 0)) continue;
+      for (let grain = first; grain <= last; grain++) offsets[grain] = grain * hop + shift;
+    }
+    return offsets;
+  }
+
   // WSOLA: move overlapping stereo windows to change duration, while each
   // window plays at its original sample spacing. Choose one offset for both
   // channels so their phase relationship survives the stretch.
-  function megabreakStretchStereo(left, right, start, inputFrames, audioFrames, outputFrames, completePhrase){
+  function megabreakStretchStereo(left, right, start, inputFrames, audioFrames, outputFrames, completePhrase, preserveAttacks){
     const hop = 960;       // 20 ms at 48 kHz
     const radius = 576;    // search up to 12 ms from the tempo grid
     const window = 2 * hop;
     const end = start + inputFrames;
     const inputL = left.subarray(start, end);
     const inputR = right.subarray(start, end);
-    // Only copy the end of the phrase to make room for the overlap context.
-    // The following bar supplies context, or the start of this phrase at EOF.
+    const attackOffsets = preserveAttacks && completePhrase
+      ? megabreakAttackGrainOffsets(inputL, inputR, audioFrames, hop, radius) : null;
+    // Keep silent overlap context for incomplete phrases. Complete loops
+    // use only samples inside the chosen source range.
     const tailStart = Math.max(0, inputFrames - window - 2 * radius);
     const tailFrames = inputFrames - tailStart;
     const tailL = new Float32Array(tailFrames + window);
     const tailR = new Float32Array(tailFrames + window);
     tailL.set(inputL.subarray(tailStart));
     tailR.set(inputR.subarray(tailStart));
-    if (completePhrase){
-      const contextEnd = Math.min(end + window, left.length, right.length);
-      const following = contextEnd - end;
-      tailL.set(left.subarray(end, contextEnd), tailFrames);
-      tailR.set(right.subarray(end, contextEnd), tailFrames);
-      tailL.set(left.subarray(start, start + window - following), tailFrames + following);
-      tailR.set(right.subarray(start, start + window - following), tailFrames + following);
-    }
     const outL = new Float32Array(outputFrames);
     const outR = new Float32Array(outputFrames);
     const initialFrames = Math.min(window, audioFrames);
@@ -19746,20 +19870,27 @@ src.onended = () => {
 
     for (let dest = hop; dest < audioFrames; dest += hop){
       const overlap = Math.min(hop, audioFrames - dest);
-      const expected = Math.min(inputFrames - 1, Math.round(dest * inputFrames / audioFrames));
+      const tail = Math.min(window, audioFrames - dest);
+      const maxOffset = completePhrase ? Math.max(0, inputFrames - tail) : inputFrames - 1;
+      const expected = Math.min(maxOffset, Math.round(dest * inputFrames / audioFrames));
       const first = Math.max(0, expected - radius);
-      const last = Math.min(inputFrames - 1, expected + radius);
-      const useTail = last + window > inputFrames;
+      const last = Math.min(maxOffset, expected + radius);
+      // Align grains that touch the output seam to the end of the source.
+      // Both overlapping grains then play the same samples at the seam.
+      const fixedOffset = completePhrase && dest + tail === audioFrames
+        ? maxOffset : (attackOffsets?.[dest / hop] ?? -1);
+      const useTail = !completePhrase && last + window > inputFrames;
       const grainL = useTail ? tailL : inputL;
       const grainR = useTail ? tailR : inputR;
       const origin = useTail ? tailStart : 0;
+      let offset = fixedOffset >= 0 ? fixedOffset : expected;
       let refEnergy = 0;
-      for (let j = 0; j < overlap; j += 8){
-        const l = outL[dest+j], r = outR[dest+j];
-        refEnergy += l*l + r*r;
+      if (fixedOffset < 0){
+        for (let j = 0; j < overlap; j += 8){
+          const l = outL[dest+j], r = outR[dest+j];
+          refEnergy += l*l + r*r;
+        }
       }
-
-      let offset = expected;
       if (refEnergy > 1e-10){
         const scoreAt = pos => {
           let dot = 0, energy = 0;
@@ -19790,44 +19921,44 @@ src.onended = () => {
         outL[dest+j] = lerp(outL[dest+j], grainL[grainStart+j], mix);
         outR[dest+j] = lerp(outR[dest+j], grainR[grainStart+j], mix);
       }
-      const tail = Math.min(window, audioFrames - dest);
       outL.set(grainL.subarray(grainStart+hop, grainStart+tail), dest+overlap);
       outR.set(grainR.subarray(grainStart+hop, grainStart+tail), dest+overlap);
     }
     return { L:outL, R:outR };
   }
 
-  function megabreakStretchPhrase(left, right, start, available, sourceFrames, stretchFrames){
+  function megabreakStretchPhrase(left, right, start, available, sourceFrames, stretchFrames, preserveAttacks = false){
     const completePhrase = available >= sourceFrames;
     const audioFrames = completePhrase ? stretchFrames : Math.min(stretchFrames, Math.round(available * stretchFrames / sourceFrames));
-    const phrase = megabreakStretchStereo(left, right, start, available, audioFrames, stretchFrames, completePhrase);
-    if (!completePhrase) return phrase;
+    const phrase = megabreakStretchStereo(left, right, start, available, audioFrames, stretchFrames, completePhrase, preserveAttacks);
+    if (completePhrase) smoothLoopSeam(phrase, 0, stretchFrames);
+    return phrase;
+  }
 
-    // Smooth only a pronounced end-to-start step, over the final 2 ms of the
-    // whole loop. There are no fades at the eight internal slice boundaries.
+  // Smooth a pronounced end-to-start step over the final 2 ms of a loop.
+  // The eight internal Megabreak slice boundaries receive no fades.
+  function smoothLoopSeam({L, R}, start, end){
+    const stepL = L[0] - L[end - 1];
+    const stepR = R[0] - R[end - 1];
+    if (!stepL && !stepR) return;
     let peak = 0;
-    for (let i = 0; i < stretchFrames; i++) peak = Math.max(peak, Math.abs(phrase.L[i]), Math.abs(phrase.R[i]));
-    const stepL = phrase.L[0] - phrase.L[stretchFrames-1];
-    const stepR = phrase.R[0] - phrase.R[stretchFrames-1];
+    for (let i = start; i < end; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
     if (Math.max(Math.abs(stepL), Math.abs(stepR)) > peak * 0.02){
       const length = 96;
       for (let i = 0; i < length; i++){
         const mix = 0.5 - 0.5 * Math.cos(Math.PI * i / (length - 1));
-        const frame = stretchFrames - length + i;
-        phrase.L[frame] += stepL * mix;
-        phrase.R[frame] += stepR * mix;
+        const frame = end - length + i;
+        L[frame] += stepL * mix;
+        R[frame] += stepR * mix;
       }
     }
-    return phrase;
   }
 
-  // Shorter slots need band-limited packing so high percussion frequencies
-  // don't fold into the audible range. Reuse the filter for the whole export.
-  function megabreakPackingFilter(inputFrames, outputFrames){
+  // Precompute a windowed-sinc low-pass filter for reuse across an export.
+  function createBandlimitedResampleFilter(inputFrames, outputFrames, cutoffScale = 0.94, radiusScale = 12, ratio = (inputFrames - 1) / (outputFrames - 1)){
     if (inputFrames <= outputFrames) return null;
-    const ratio = (inputFrames - 1) / (outputFrames - 1);
-    const cutoff = 0.94 / ratio;
-    const radius = Math.ceil(12 * ratio);
+    const cutoff = cutoffScale / ratio;
+    const radius = Math.ceil(radiusScale * ratio);
     const phases = 128;
     const taps = 2 * radius + 1;
     const weights = new Float32Array(phases * taps);
@@ -19850,7 +19981,7 @@ src.onended = () => {
     return { ratio, radius, phases, taps, weights, inputFrames };
   }
 
-  function megabreakPackTargetPhrase(phrase, frames, filter){
+  function resampleStereoBandlimited(phrase, frames, filter){
     if (!filter) return {
       L:resampleToLength(phrase.L, frames),
       R:resampleToLength(phrase.R, frames)
@@ -19858,6 +19989,8 @@ src.onended = () => {
 
     const { ratio, radius, phases, taps, weights, inputFrames } = filter;
     const last = inputFrames - 1;
+    const { L:inputL, R:inputR } = phrase;
+    const inputLength = Math.min(inputFrames, inputL.length, inputR.length);
     const L = new Float32Array(frames), R = new Float32Array(frames);
     for (let frame = 0; frame < frames; frame++){
       const position = frame * ratio;
@@ -19866,11 +19999,19 @@ src.onended = () => {
       const base = phase * taps;
       const start = center - radius;
       let l = 0, r = 0;
-      for (let tap = 0; tap < taps; tap++){
-        const source = Math.max(0, Math.min(last, start + tap));
-        const weight = weights[base+tap];
-        l += (phrase.L[source] ?? 0) * weight;
-        r += (phrase.R[source] ?? 0) * weight;
+      if (start >= 0 && start + taps <= inputLength){
+        for (let tap = 0; tap < taps; tap++){
+          const weight = weights[base+tap];
+          l += (inputL[start+tap] ?? 0) * weight;
+          r += (inputR[start+tap] ?? 0) * weight;
+        }
+      }else{
+        for (let tap = 0; tap < taps; tap++){
+          const source = Math.max(0, Math.min(last, start + tap));
+          const weight = weights[base+tap];
+          l += (inputL[source] ?? 0) * weight;
+          r += (inputR[source] ?? 0) * weight;
+        }
       }
       L[frame] = l;
       R[frame] = r;
@@ -19878,28 +20019,43 @@ src.onended = () => {
     return { L, R };
   }
 
-  function megabreakExtractPreparedPhrase(left, right, len, info, phraseIndex, barsPerLoop, targetFrames, padShortSamples, barMode, stretchFrames = 0, packingFilter = null){
+  function megabreakSourcePhraseFrames(len, info, barsPerLoop, barMode, stretchFrames){
+    if (barMode === "whole") return len;
+    // With Target BPM, round each phrase boundary once, like Loop mode.
+    return (stretchFrames ? 240 * SR / info.bpm : info.framesPerBar) * barsPerLoop;
+  }
+
+  function megabreakExtractPreparedPhrase(left, right, len, info, phraseIndex, barsPerLoop, targetFrames, padShortSamples, barMode, stretchFrames = 0, packingFilter = null, fill = "silence", reverse = false){
     // Retain the legacy 64/1 path outside the opt-in All bars + padding mode.
     const padAllBars = barMode === "all" && padShortSamples;
     if (!stretchFrames && targetFrames === FIXED_CELL_FRAMES && barsPerLoop === 1 && !padAllBars) return megabreakExtractPreparedBar(left, right, len, info, phraseIndex);
-    const phraseFrames = barMode === "whole" ? len : info.framesPerBar * barsPerLoop;
-    const start = barMode === "whole" ? 0 : phraseIndex * phraseFrames;
-    const end = Math.min(len, start + phraseFrames);
+    const nominalFrames = megabreakSourcePhraseFrames(len, info, barsPerLoop, barMode, stretchFrames);
+    const start = barMode === "whole" ? 0 : Math.round(phraseIndex * nominalFrames);
+    const boundary = barMode === "whole" ? len : Math.round((phraseIndex + 1) * nominalFrames);
+    const phraseFrames = boundary - start;
+    const end = Math.min(len, boundary);
     const available = end - start;
     if (padAllBars && available <= 0){
       return { L:new Float32Array(targetFrames), R:new Float32Array(targetFrames) };
     }
-    const short = available < phraseFrames * (padAllBars ? 1 : 0.98);
+    const repeatBars = loopFillRepeatBars(available, phraseFrames, barsPerLoop, fill);
+    if (repeatBars){
+      const frames = stretchFrames || phraseFrames;
+      const output = {L: new Float32Array(frames), R: new Float32Array(frames)};
+      fillLoopWithBars(output, left, right, start, available, barsPerLoop, repeatBars, reverse);
+      return {...resampleStereoBandlimited(output, targetFrames, packingFilter), repeatedBars: repeatBars};
+    }
+    const short = available < phraseFrames * (padAllBars || fill === "repeat" ? 1 : 0.98);
     if ((!padAllBars && available < 16) || (short && !padShortSamples)){
-      throw new Error(`Source loop has no complete ${barsPerLoop}-bar phrase ${phraseIndex+1}; enable Pad short samples to add silence.`);
+      throw new Error(`Source loop has no complete ${barsPerLoop}-bar phrase ${phraseIndex+1}.`);
     }
     // Per-bar rounding can differ from whole-phrase rounding at the same BPM.
     if (stretchFrames && Math.abs(stretchFrames - phraseFrames) > Math.floor(barsPerLoop / 2)){
-      const stretched = megabreakStretchPhrase(left, right, start, available, phraseFrames, stretchFrames);
-      return megabreakPackTargetPhrase(stretched, targetFrames, packingFilter);
+      const stretched = megabreakStretchPhrase(left, right, start, available, phraseFrames, stretchFrames, true);
+      return resampleStereoBandlimited(stretched, targetFrames, packingFilter);
     }
     const srcL = left.subarray(start, end), srcR = right.subarray(start, end);
-    if (packingFilter) return megabreakPackTargetPhrase({ L:srcL, R:srcR }, targetFrames, packingFilter);
+    if (packingFilter) return resampleStereoBandlimited({ L:srcL, R:srcR }, targetFrames, packingFilter);
     return (short && padShortSamples)
       ? { L:megabreakResamplePaddedOneShot(srcL, phraseFrames, targetFrames), R:megabreakResamplePaddedOneShot(srcR, phraseFrames, targetFrames) }
       : { L:resampleToLength(srcL, targetFrames), R:resampleToLength(srcR, targetFrames) };
@@ -20047,9 +20203,16 @@ src.onended = () => {
     }
     const files = [{name:"parameters.txt", data:enc.encode(params.replace(/\n/g, ending))}];
     for (const extra of temperaCollectBaseCanvasExtras(baseCanvas.entries)) files.push(extra);
+    const canvasGain = Math.pow(10, MEGABREAK_CANVAS_GAIN_DB / 20);
     for (let t=0;t<MEGABREAK_SLICE_COUNT;t++){
       megabreakSetProgress(`Building Tempera mipmaps for set ${barIndex+1}, track ${t+1}/8...`);
-      const mip = await buildTemperaMipChain(tracks[t]);
+      // Apply the same playback headroom after the cell mix, before the mipmaps.
+      const track = tracks[t];
+      for (let i=0;i<track.L.length;i++){
+        track.L[i] *= canvasGain;
+        track.R[i] *= canvasGain;
+      }
+      const mip = await buildTemperaMipChain(track);
       for (let m=0;m<8;m++){
         files.push({name:`${t}_${m}.flac`, data:buildFlacVerbatimFromFloatLR(mip[m].L, mip[m].R)});
       }
@@ -20113,7 +20276,8 @@ src.onended = () => {
       return;
     }
     const stretchFrames = targetBpm === null ? 0 : Math.round(240 * SR * barsPerLoop / targetBpm);
-    const packingFilter = megabreakPackingFilter(stretchFrames, preparedFrames);
+    // Sharper low-pass keeps more of the usable high end in shorter slots.
+    const packingFilter = createBandlimitedResampleFilter(stretchFrames, preparedFrames, 0.975, 96);
     const autoFilenameBpm = !!megabreakFilenameBpmEl?.checked;
     const useLoopSettings = mode === "matrix" && !!megabreakBeforeLoop;
     // Name-only consensus; no file reads and no additional audio decoding.
@@ -20123,8 +20287,9 @@ src.onended = () => {
     const bareBpmCounts = autoFilenameBpm && barMode !== "whole" ? megabreakRepeatedBareBpms(sourceNames) : null;
     const exportMostCommon = autoFilenameBpm && barMode !== "whole" ? megabreakMostCommonFilenameBpm(sourceNames) : null;
     const sourceBpmOrigin = megabreakBpmOrigin;
-    const padShortSamples = !!megabreakPadShortSamplesEl?.checked && barMode !== "whole";
-    const padAllBars = barMode === "all" && padShortSamples;
+    const fill = barMode === "whole" ? "silence" : megabreakLoopFillEl.value;
+    const padShortSamples = barMode !== "whole";
+    const padAllBars = barMode === "all";
     const templateMode = megabreakTemplateMode;
     const heldLoopIndexes = [];
     if (useLoopSettings && templateMode === "builtin"){
@@ -20155,11 +20320,10 @@ src.onended = () => {
       let shortestSec = Infinity, longestSec = 0;
       let minBars = Infinity, maxBars = 0;
       let partialTailCount = 0;
-      let paddedOneShotCount = 0;
 
       for (let i=0;i<loopCount;i++){
         let left, right, name;
-        let pan = 0, gain = 1, reverse = false, sourceOverride = null;
+        let pan = 0, gain = 1, reverse = false, sourceOverride = null, cellFill = fill;
         if (mode === "files"){
           const file = inputFiles[i];
           name = String(file?.name || `Loop_${i+1}`);
@@ -20176,6 +20340,7 @@ src.onended = () => {
           left = cell.left;
           right = cell.right;
           name = sourceNames[i];
+          if (barMode !== "whole") cellFill = effectiveCellLoopFill(cell, fill);
           pan = loopPreviewPan(cell);
           gain = clamp(cell.settings.gain, 0, 2);
           if (useLoopSettings){
@@ -20194,7 +20359,7 @@ src.onended = () => {
         const wholeFileLimit = megabreakMatrixSourceLimitSec(mode, loopCount);
         if (len > SR * wholeFileLimit && (mode !== "matrix" || barMode === "whole")) throw new Error(`Loop ${i+1} (${name}) exceeds the ${wholeFileLimit}-second source limit.`);
         const info = megabreakBarSourceInfo(name, len, sourceBpm, autoFilenameBpm, barMode, padShortSamples, bareBpmCounts, sourceOverride);
-        const phraseFrames = barMode === "whole" ? len : info.framesPerBar * barsPerLoop;
+        const phraseFrames = megabreakSourcePhraseFrames(len, info, barsPerLoop, barMode, stretchFrames);
         const phrasePadded = loopCount < 64 && barMode !== "whole"
           ? padShortSamples && len < phraseFrames * 0.98 : info.padded;
         // Padding retains partial final phrases. Keep the existing 2% tolerance
@@ -20204,8 +20369,7 @@ src.onended = () => {
           : loopCount < 64
             ? (barMode === "whole" ? 1 : phrasePadded ? 1 : Math.floor((len + phraseFrames*0.02) / phraseFrames))
             : info.fullBars;
-        if (availablePhrases < 1) throw new Error(`${name}: needs ${barsPerLoop} complete bar(s) at ${info.bpm} BPM. Enable Pad short samples to fill silence.`);
-        if (phrasePadded) paddedOneShotCount++;
+        if (availablePhrases < 1) throw new Error(`${name}: has no usable ${barsPerLoop}-bar phrase at ${info.bpm} BPM.`);
         if (commonSourceBpm === null) commonSourceBpm = info.bpm;
         else if (Math.abs(info.bpm - commonSourceBpm) > 0.01) mixedSourceBpm = true;
         minBars = Math.min(minBars, info.fullBars);
@@ -20214,13 +20378,15 @@ src.onended = () => {
         const lengthSec = len / SR;
         shortestSec = Math.min(shortestSec, lengthSec);
         longestSec = Math.max(longestSec, lengthSec);
-        if (padAllBars) paddedSourceInfo.push({name, len, phraseFrames, availablePhrases:Math.ceil(len / phraseFrames), lengthSec, bpm:info.bpm, bpmSource:info.bpmSource});
+        const sourcePhraseCount = Math.ceil((len - 0.5) / phraseFrames);
+        const repeatedBarsBySet = [];
+        if (padAllBars) paddedSourceInfo.push({name, len, phraseFrames, availablePhrases:sourcePhraseCount, lengthSec, bpm:info.bpm, bpmSource:info.bpmSource, repeatedBarsBySet});
 
         const needed = barMode === "all" ? Math.min(MEGABREAK_MAX_BAR_SETS, availablePhrases) : 1;
         if (padAllBars) paddedSetCount = Math.max(paddedSetCount, needed);
         // Retain tiny tails provisionally, in case a later source needs that set.
         // This keeps audio independent of source order without decoding twice.
-        const renderNeeded = padAllBars ? Math.min(MEGABREAK_MAX_BAR_SETS, Math.ceil(len / phraseFrames)) : needed;
+        const renderNeeded = padAllBars ? Math.min(MEGABREAK_MAX_BAR_SETS, sourcePhraseCount) : needed;
         if (!trackSets.length){
           trackSets = Array.from({length:renderNeeded}, megabreakMakeBlankTrackSet);
           mappings = Array.from({length:renderNeeded}, () => []);
@@ -20231,10 +20397,6 @@ src.onended = () => {
             trackSets.push(megabreakMakeBlankTrackSet());
             mappings.push([]);
           }
-        }else if (barMode === "all" && !padAllBars && needed < trackSets.length){
-          // Without padding, retain only positions available in every source.
-          trackSets.length = needed;
-          mappings.length = needed;
         }
         for (let set=0;set<trackSets.length;set++){
           const barIndex = barMode === "all" ? set
@@ -20243,17 +20405,22 @@ src.onended = () => {
             megabreakSetProgress(`Preparing loop ${i+1}/${loopCount} at ${targetBpm} BPM (set ${set+1}/${trackSets.length})...`);
             await new Promise(resolve => setTimeout(resolve, 0));
           }
-          const prepared = megabreakExtractPreparedPhrase(left, right, len, info, barIndex, barsPerLoop, preparedFrames, padShortSamples, barMode, stretchFrames, packingFilter);
+          const prepared = megabreakExtractPreparedPhrase(left, right, len, info, barIndex, barsPerLoop, preparedFrames, padShortSamples, barMode, stretchFrames, packingFilter, cellFill, reverse);
+          if (prepared.repeatedBars) repeatedBarsBySet[set] = prepared.repeatedBars;
           if (mode === "matrix"){
-            const audible = Math.max(0, Math.min(phraseFrames, len - barIndex * phraseFrames));
-            const reverseFrames = reverse ? Math.round(preparedFrames * audible / phraseFrames) : 0;
+            const start = Math.round(barIndex * phraseFrames);
+            const frames = Math.round((barIndex + 1) * phraseFrames) - start;
+            const audible = Math.max(0, Math.min(frames, len - start));
+            const reverseFrames = reverse && !prepared.repeatedBars ? Math.round(preparedFrames * audible / frames) : 0;
             megabreakMixMatrixPhrase(prepared, pan, gain, reverseFrames);
           }
           megabreakAssignBarToTracks(trackSets[set], prepared, i, slotFrames);
           const segmentLabel = loopCount === 64
             ? `bar ${barIndex+1}/${info.fullBars}`
             : `bars ${barIndex*barsPerLoop+1}-${(barIndex+1)*barsPerLoop} (${availablePhrases} phrase(s))`;
-          if (!padAllBars) mappings[set].push(`${String(i+1).padStart(2,"0")}: ${name} | ${segmentLabel} | ${info.bpm} BPM (${info.bpmSource}) | ${lengthSec.toFixed(3)}s${phrasePadded ? ` | silence-padded to ${(phraseFrames/SR).toFixed(3)}s` : ""}`);
+          const padding = prepared.repeatedBars ? ` | repeated ${prepared.repeatedBars} bar(s)`
+            : phrasePadded ? ` | silence-padded to ${(phraseFrames/SR).toFixed(3)}s` : "";
+          if (!padAllBars) mappings[set].push(`${String(i+1).padStart(2,"0")}: ${name} | ${segmentLabel} | ${info.bpm} BPM (${info.bpmSource}) | ${lengthSec.toFixed(3)}s${padding}`);
         }
         if ((i+1) % 4 === 0){
           megabreakSetProgress(`Arranged ${i+1}/${loopCount} loops...`);
@@ -20263,14 +20430,17 @@ src.onended = () => {
 
       if (padAllBars){
         trackSets.length = paddedSetCount;
-        paddedOneShotCount = paddedSourceInfo.filter(src => src.len < trackSets.length * src.phraseFrames).length;
         // Build complete mappings after the longest source has established the
         // set count, including silent slots in sets created later in the pass.
         mappings = trackSets.map((_, set) => paddedSourceInfo.map((src, i) => {
-          const available = Math.max(0, Math.min(src.phraseFrames, src.len - set * src.phraseFrames));
+          const start = Math.round(set * src.phraseFrames);
+          const frames = Math.round((set + 1) * src.phraseFrames) - start;
+          const available = Math.max(0, Math.min(frames, src.len - start));
           const segment = `bars ${set*barsPerLoop+1}-${(set+1)*barsPerLoop} (${src.availablePhrases} phrase(s))`;
-          const padding = available === 0 ? " | silence-only (source ended)"
-            : available < src.phraseFrames ? ` | silence-padded to ${(src.phraseFrames/SR).toFixed(3)}s` : "";
+          const repeatedBars = src.repeatedBarsBySet[set];
+          const padding = repeatedBars ? ` | repeated ${repeatedBars} bar(s)`
+            : available === 0 ? " | silence-only (source ended)"
+            : available < frames ? ` | silence-padded to ${(frames/SR).toFixed(3)}s` : "";
           return `${String(i+1).padStart(2,"0")}: ${src.name} | ${segment} | ${src.bpm} BPM (${src.bpmSource}) | ${src.lengthSec.toFixed(3)}s${padding}`;
         }));
       }
@@ -20290,6 +20460,7 @@ src.onended = () => {
         "", `${loopCount} source loops -> eight Tempera tracks per selected ${barsPerLoop}-bar phrase set.`,
         "Track 01 contains slice 1 of all loops, Track 02 slice 2, etc.",
         "Every output track: 524288 frames (10.922667 s), 48000 Hz, stereo.",
+        ...(baseCanvas ? [`Automatic Tempera export gain: ${MEGABREAK_CANVAS_GAIN_DB} dB on all tracks, after cell Volume and Pan.`] : []),
         `Every keyed loop position: ${slotFrames} frames (${(slotFrames/SR).toFixed(6)} s).`,
         `Each selected phrase: ${preparedFrames} frames (${(preparedFrames/SR).toFixed(6)} s); ${barsPerLoop} bar(s), 8 equal slices.`,
         `Effective track Base tempo for Original: ${trackBaseBpm.toFixed(5)} BPM. Configured canvas clock: ${baseCanvas ? canvasBpm : "not exported"} BPM.`,
@@ -20302,7 +20473,7 @@ src.onended = () => {
           ? [`For playback, set the Tempera clock to ${targetBpm} BPM and Base tempo to about ${trackBaseBpm.toFixed(2)} BPM on all eight tracks.`]
           : []),
         "Auto bar assumes loops start precisely at a bar boundary; it does not detect transients.",
-        "One-shots (when enabled) play from the start of the bar, once; remaining time is silence, never repeated audio.",
+        "In bar mode, one-shots play once from the start of the phrase. The remaining time is silent.",
         `Source: ${mode === "files" ? "selected audio files in natural order" : "loaded matrix cells in column-major order"}`,
         ...(mode === "matrix" ? ["Cell Volume and Pan are rendered into the stereo tracks.",
           ...(useLoopSettings ? ["Loop mode also applies cell Source BPM, selection, Mute and Reverse."] : [])] : []),
@@ -20313,10 +20484,12 @@ src.onended = () => {
         `Source BPM selection: ${sourceBpmOrigin}; most common filename BPM: ${exportMostCommon ? `${exportMostCommon.bpm} BPM (${exportMostCommon.count}/${loopCount})` : "not clearly detected"}.`,
         "TCM Matrix Tempo has priority when enabled; otherwise Auto BPM uses a clear filename consensus. Source BPM remains manually editable.",
         "Filename priority: explicit BPM tag, single underscore-delimited BPM, matching or repeated number, clear loop filename, then Source BPM.",
-        `Pad short samples with silence: ${padShortSamples ? "yes" : "no"}; padded sources: ${paddedOneShotCount}/${loopCount}.`,
+        padShortSamples
+          ? `Loop fill default: ${fill === "repeat" ? "Repeat bars" : "Silence"}.${mode === "matrix" ? " Per-cell Fill choices take priority." : ""}`
+          : "Loop fill: unavailable in Whole file mode.",
         `Original lengths: ${shortestSec.toFixed(3)}-${longestSec.toFixed(3)} s; bars per source: ${minBars}-${maxBars}.`,
-        `Exported sets: ${trackSets.length}${barMode === "all" ? (padAllBars ? " (longest source; missing audio is silence, max 4)" : " (common bar positions, max 4)") : ""}.`,
-        padAllBars ? "Partial final phrases are silence-padded; tiny rounding tails (up to 2%) do not add sets. Audio beyond the four-set limit is not exported."
+        `Exported sets: ${trackSets.length}${padAllBars ? " (longest source, max 4)" : ""}.`,
+        padAllBars ? "Partial final phrases use Loop fill. Tiny rounding tails (up to 2%) do not add sets. Audio beyond the four-set limit is not exported."
           : partialTailCount ? `WARNING: ${partialTailCount} source(s) have more than 5% leftover audio after complete bar(s); their tails are not used.` : "Source durations align to bar boundaries within 5%.",
         stretchFrames ? `All selected phrases are prepared at Target BPM ${targetBpm}; see the mapping for individual source tempos.`
           : (mixedSourceBpm ? `WARNING: Mixed source BPMs found; canvas uses ${canvasBpm} BPM. A single track tempo cannot restore every source's original pitch.` : "All loops use a common source BPM."),
@@ -21935,6 +22108,39 @@ const _flacCrc8Table = (() => {
   }
   stopBtn.addEventListener("click", togglePlayback);
 
+
+  const shortcutsBtn = document.getElementById("shortcutsBtn");
+  const shortcutsOverlay = document.getElementById("shortcutsOverlay");
+  const shortcutsCloseBtn = document.getElementById("shortcutsCloseBtn");
+
+  function closeShortcuts(){
+    shortcutsOverlay.classList.remove("show");
+    shortcutsOverlay.setAttribute("aria-hidden", "true");
+    focusMatrixSelection();
+  }
+
+  for (const button of [shortcutsBtn, helpBtn]){
+    button.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") e.stopPropagation();
+    });
+  }
+
+  shortcutsBtn.addEventListener("click", () => {
+    shortcutsOverlay.classList.add("show");
+    shortcutsOverlay.setAttribute("aria-hidden", "false");
+    focusOverlayElement(shortcutsCloseBtn);
+  });
+  shortcutsCloseBtn.addEventListener("click", closeShortcuts);
+  shortcutsOverlay.addEventListener("click", e => {
+    if (e.target === shortcutsOverlay) closeShortcuts();
+  });
+  shortcutsOverlay.addEventListener("keydown", e => {
+    if (e.key === "Escape" || e.key === "Tab"){
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === "Escape") closeShortcuts();
+    }
+  });
 
   function openHelp(opts){
     if (!helpOverlayEl) return;
@@ -24091,9 +24297,10 @@ if (Array.isArray(preset.cellNames)){
           openWaveEditor(col, row);
           return;
         }
-        if (!loopPreviewActive && (e.key === 'f' || e.key === 'F')){
+        if (e.key === 'f' || e.key === 'F'){
           e.preventDefault();
-          toggleSelectedFitMode();
+          if (!loopPreviewActive) toggleSelectedFitMode();
+          else if (!e.repeat) toggleCellLoopFill(state.selected.col, state.selected.row);
           return;
         }
         if (!loopPreviewActive && (e.key === 't' || e.key === 'T')){
@@ -24350,6 +24557,7 @@ const bd = (typeof APP_BUILD_DATE !== "undefined" && APP_BUILD_DATE) ? APP_BUILD
   }
 
   initNameTemplateHistory();
+  initLayoutSizing();
 
   build();
 
