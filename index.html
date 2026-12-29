@@ -1232,6 +1232,10 @@
       font-weight: 850;
       letter-spacing: 0.15px;
     }
+    #helpOverlay .helpLicense{ margin-top:10px; }
+    #helpOverlay .helpLicense a{ color:var(--text); text-decoration:underline; text-underline-offset:2px; }
+    #helpOverlay .helpLicense details[open] > summary{ margin-bottom:6px; }
+    #helpOverlay .helpLicense p:last-child{ margin-bottom:0; }
     .helpCard p{
       margin: 0 0 6px;
       color: rgba(155,176,203,0.95);
@@ -3883,6 +3887,22 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
           <div class="helpTip">
             Tip: TCM unlocks audio automatically. If previews stay silent and <b>Enable audio</b> appears, click it.
           </div>
+
+          <section class="helpCard helpLicense" aria-labelledby="helpLicenseTitle">
+            <h3 id="helpLicenseTitle">TCM Software License</h3>
+            <p>© 2026 Patronix-music</p>
+            <p>TCM is free to use, including for commercial music production. You can sell or monetize your own music and audio if you have the rights to the material. Selling TCM or modified versions, or charging for access, requires written permission.</p>
+            <p><a href="https://github.com/Patronix-music/tempera-cell-matrix/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Read LICENSE on GitHub</a></p>
+            <details>
+              <summary>Full license text</summary>
+              <p>Copyright (c) 2026 Patronix-music</p>
+              <p>Permission is granted free of charge to use, copy, and modify Tempera Cell Matrix and its accompanying documentation (the “Software”) for any purpose, including commercial music and audio production.</p>
+              <p>You may redistribute the Software and modified versions free of charge under these same terms. Every copy containing all or a substantial portion of the Software must include the copyright notice and this license.</p>
+              <p>Without prior written permission from Patronix-music, you may not sell, rent, or charge for copies of or access to the Software or a modified version. This includes offering it as part of a paid bundle, subscription, or hosted service.</p>
+              <p>You may release, sell, license, and otherwise monetize your own music and audio created or processed with the Software, provided you have the necessary rights in that material. You may charge for production work performed using the Software when you deliver the resulting work to your client. Third-party components and content remain subject to their own terms.</p>
+              <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+            </details>
+          </section>
         </div>
       </div>
     </div>
@@ -4032,7 +4052,7 @@ const MAX_SPLIT_LOAD_SEC = 300; // seconds
 
 
   // Single source of truth for version text
-const APP_VERSION = '2.70';
+const APP_VERSION = '2.71';
 
   // Disable native browser tooltips (title=) because they can appear on top of overlays/modals.
   // We keep the text in data-native-title for potential future custom tooltips.
@@ -4198,6 +4218,7 @@ const APP_VERSION = '2.70';
 
   const APP_BUILD_DATE = '2026-12-29';
   const CHANGELOG = [
+  '2.71 - Help includes the TCM Software License.',
   '2.70 - Clearer dashed bar guides in Loop mini-waves.',
   '2.69 - Compact status line for Fixed, Tempo and Loop.',
   '2.67 - Matched filename menu and added a Matrix shortcuts window.',
