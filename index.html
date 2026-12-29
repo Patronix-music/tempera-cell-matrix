@@ -4032,7 +4032,7 @@ const MAX_SPLIT_LOAD_SEC = 300; // seconds
 
 
   // Single source of truth for version text
-const APP_VERSION = '2.69';
+const APP_VERSION = '2.70';
 
   // Disable native browser tooltips (title=) because they can appear on top of overlays/modals.
   // We keep the text in data-native-title for potential future custom tooltips.
@@ -4196,51 +4196,26 @@ const APP_VERSION = '2.69';
   }
 
 
-  const APP_BUILD_DATE = '2026-12-28';
+  const APP_BUILD_DATE = '2026-12-29';
   const CHANGELOG = [
+  '2.70 - Clearer dashed bar guides in Loop mini-waves.',
   '2.69 - Compact status line for Fixed, Tempo and Loop.',
-  '2.68 - Closing Shortcuts returns focus to the selected cell.',
   '2.67 - Matched filename menu and added a Matrix shortcuts window.',
   '2.66 - Either Fill per cell, with a unified Loop mini-wave.',
-  '2.65 - Per-cell Loop fill switches on the next loop boundary.',
-  '2.64 - Megabreak Loop fill replaces the separate padding switch.',
   '2.63 - Loop fill shows gaps and can repeat whole bars.',
   '2.62 - Megabreak canvases apply an automatic -4 dB gain.',
-  '2.61 - Canvas mipmaps use the full track directly. Removed Megabreak Dry A/B.',
+  '2.61 - Canvas mipmaps use the full track directly.',
   '2.60 - Megabreak preserves more high frequencies when packing loops.',
-  '2.59 - Megabreak can include a dry canvas for A/B comparison.',
   '2.58 - Loop mode preserves clear attacks when stretching to Target BPM.',
-  '2.57 - Stretched loops stay within the source range shown in mini-waves.',
-  '2.56 - Megabreak Target BPM preserves clear attacks.',
   '2.55 - Grid WAV uses anti-alias filtering at 44.1 kHz.',
-  '2.54 - Unused audio sources are released and old code is cleaned up.',
-  '2.53 - The Loop mode Inspector has a simpler button layout.',
   '2.52 - Loops stop on the timing grid and gain Undoable selection tools.',
-  '2.51 - Clearer Loop controls and automatic cell names on sample load.',
-  '2.50 - Timing has its own Inspector block and muted waves stay visible.',
-  '2.49 - Loop Solo and Mute timing can use a sixteenth, beat or bar.',
-  '2.48 - Loop Solo and Mute switch on the next sixteenth note.',
-  '2.47 - Solo in Loop mode stays set through Stop and Resume.',
-  '2.46 - Better loop BPM detection, sample durations and cell naming.',
-  '2.45 - Aligned the header text and tightened toolbar spacing.',
-  '2.44 - Compact header, darker palettes and subtle cell accents.',
-  '2.43 - Refined BPM entry, filename detection and palette accents.',
   '2.42 - Header gradients and Inspector colors follow all ten palettes.',
-  '2.41 - Holiday mini-waves use the same background as Logo 4.',
   '2.40 - Kerstboom, Gingerbread and IJsgrot palettes join the TCM logo.',
-  '2.39 - Enter applies typed BPM and returns focus to the matrix.',
-  '2.38 - P stops or resumes loops and row eight stays in view.',
-  '2.36 - Timing menus return matrix focus and paused loops keep dashes.',
-  '2.34 - Loop borders pulse while queued and move during playback.',
   '2.33 - Preset ZIPs restore Loop settings and selected cells.',
-  '2.32 - Quick Save restores Loop settings and chosen cells.',
   '2.29 - Loop choices survive Stop and open as held keys on Tempera.',
-  '2.26 - Shared Tempo/Loop controls and Megabreak stereo mix.',
   '2.25 - Loop mode adds synced, pitch-preserving preview with Pan.',
-  '2.24 - Megabreak Target BPM supports all loop layouts with pitch preserved.',
+  '2.24 - Megabreak Target BPM supports every loop layout.',
   '2.21 - Recovery keeps the project name and the TCM tab is shorter.',
-  '2.20 - Exports remember the project name and the tab marks edits.',
-  '2.19 - Wave Editor Reset reconnects the selection to Tempo.',
   '2.17 - Matrix tempo now uses a Bars/cell menu with six steps.',
   '2.16 - Fixed Reverse editing, mini-waves and overflow recovery.',
   '2.15 - All bars + padding follows the longest source; gaps stay silent.',
@@ -4248,11 +4223,6 @@ const APP_VERSION = '2.69';
   '2.13.66 - Megabreak maps 64 loops onto 8 Tempera tracks.',
   '2.13.52 - Export WT creates cycle-scan wavetables.',
   '2.13.01 - Matrix Slicer adds point-based matrix slicing.',
-  '2.12.55 - Both editors offer remembered zero-cross snap.',
-  '2.12.05 - Cell Pitch and Tuner support fine pitch steps.',
-  '2.11.78 - Export grid supports 48 kHz and 44.1 kHz WAV.',
-  '2.11.73 - Overflow exports stay seamless without boundary fades.',
-  '2.10.74 - Template presets save settings without audio.',
   '2.10.36 - Tempera .canvas export added.',
 ];
 function renderReleaseNotes(){
@@ -12900,8 +12870,27 @@ drawWave(cv, peaks, cell.settings, drawTargetFrames, !!cell.settings.reverse, dr
     }
 
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.setLineDash([3, 3]);
+
+    // Keep measure marks legible over dense peaks, and leave silent areas subdued.
+    const audibleEnd = repeatBars ? width : Math.floor(cycleWidth);
+    if (bars > 1){
+      ctx.beginPath();
+      for (let bar = 1; bar < bars; bar++){
+        const x = Math.floor(width * bar / bars);
+        if (x >= audibleEnd) break;
+        ctx.moveTo(x + 0.5, 2);
+        ctx.lineTo(x + 0.5, height - 2);
+      }
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "rgba(20,14,24,0.82)";
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(245,235,241,0.82)";
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.beginPath();
     for (let x = cycleWidth; x < width; x += repeatBars ? cycleWidth : width){
       const edge = Math.floor(x) + 0.5;
