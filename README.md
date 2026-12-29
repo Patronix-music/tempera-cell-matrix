@@ -143,7 +143,14 @@ TCM gives you an **8 × 8 sample matrix** for preparing individual sounds, build
 ![TCM Wave Editor](./screenshots/wave-editor.png)
 
 ---
-
 ## 📄 License
-MIT License  
-© 2026 Patronix
+
+© 2026 Patronix-music
+
+TCM is free to use, including for commercial music production. You can release, sell, or monetize your own music and audio made with TCM, provided you have the rights to the material you use.
+
+You can share TCM and modified versions for free under the [TCM Software License](LICENSE). Selling the app, selling a modified version, or charging for access requires written permission from Patronix-music.
+
+Versions originally released under the MIT License retain their original terms.
+
+[![License: TCM Software License](https://img.shields.io/badge/license-TCM%20Software%20License-97ca00?style=flat)](LICENSE)
