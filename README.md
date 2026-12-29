@@ -1,7 +1,7 @@
 # Tempera Cell Matrix (TCM)
 
-![version](https://img.shields.io/badge/version-2.69-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-2.71-blue)
+[![License: TCM Software License](https://img.shields.io/badge/license-TCM%20Software%20License-green)](https://github.com/Patronix-music/tempera-cell-matrix/blob/v2.71/LICENSE)
 ![platform](https://img.shields.io/badge/platform-Web%20Audio-orange)
 
 TCM is a fast browser-based sample matrix for building **Beetlecrab Tempera-ready** `.canvas` files. Slice and tune samples, bring loops with different tempos to one BPM while keeping their pitch, and shape your mix with Volume and Pan. Export WAV files and ZIP presets directly from TCM.
@@ -12,9 +12,9 @@ https://patronix-music.github.io/tempera-cell-matrix/
 ![TCM Wave Editor](./screenshots/matrix-overview.png)
 ---
 
-## 🎄 TCM v2.69 · Christmas Update 🎄
+## 🎄 TCM v2.71 · Christmas Update 🎄
 
-A festive roundup of the biggest changes from **v2.22 to v2.69**.
+A festive roundup of the biggest changes from **v2.22 to v2.71**.
 
 - 🔁 **Loop mode** — Preview loops in sync with pitch preserved, mix with Volume and Pan, and press `P` to stop or resume. Dashed borders show queued, playing and paused loops.
 
