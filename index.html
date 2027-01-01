@@ -1081,6 +1081,35 @@
     }
     .chk input{ transform: translateY(1px); }
 
+    .inspectorSwitches{ container:inspector-switches / inline-size; }
+    .inspectorSwitches .lbl{ line-height:14px; }
+    .inspectorSwitches .switchesRow{
+      display:grid;
+      grid-template-columns:repeat(2, max-content);
+      justify-content:space-between;
+      align-items:center;
+      align-content:center;
+      gap:2px 6px;
+      min-height:30px;
+    }
+    .inspectorSwitches .chk{ gap:3px; line-height:14px; white-space:nowrap; }
+    .inspectorSwitches .chk input{
+      flex:0 0 12px;
+      width:12px;
+      height:12px;
+      margin:0;
+      transform:none;
+    }
+    @container inspector-switches (min-width:178px){
+      .loopMode .inspectorSwitches .switchesRow{ grid-template-columns:repeat(4, max-content); }
+    }
+    @container inspector-switches (min-width:200px){
+      .inspectorSwitches .switchesRow{ grid-template-columns:repeat(4, max-content); }
+    }
+    @container inspector-switches (max-width:102px){
+      .inspectorSwitches .switchesRow{ grid-template-columns:max-content; }
+    }
+
     /* Exports */
 
     .toast{
@@ -3152,16 +3181,16 @@ html[data-holiday-palette] :is(#vol, #loopPan, #fadeIn, #fadeOut, #pitch)::-webk
             <input id="pitch" type="range" min="-24" max="24" step="0.01" value="0" tabindex="0" title="Cell Pitch. Use + / - on the selected cell: ±1.0 st, Shift = ±0.1 st, Alt/Option = ±0.01 st. Mouse drag uses the active modifier step and retriggers the selected sample once.">
           </div>
 
-          <div class="ctrl">
+          <div class="ctrl inspectorSwitches">
             <div class="lbl"><span>Switches</span><b>&nbsp;</b></div>
-            <div class="ctrlRow" style="gap:1px;">
+            <div class="switchesRow">
               <label class="chk"><input id="mute" type="checkbox"> Mute</label>
               <label class="chk"><input id="reverse" type="checkbox"> Reverse</label>
               <label class="chk"><input id="lockCell" type="checkbox"> Lock</label>
               <label class="chk"><input id="loopCellFill" type="checkbox" disabled aria-label="Repeat bars for this cell"> Fill</label>
               <label class="chk"><input id="fitMode" type="checkbox"> Trim/Fit</label>
               <label class="chk"><input id="loopSolo" type="checkbox" disabled> Solo</label>
-</div>
+            </div>
           </div>
         </div>
       </div>
@@ -4052,7 +4081,7 @@ const MAX_SPLIT_LOAD_SEC = 300; // seconds
 
 
   // Single source of truth for version text
-const APP_VERSION = '2.71';
+const APP_VERSION = '2.72';
 
   // Disable native browser tooltips (title=) because they can appear on top of overlays/modals.
   // We keep the text in data-native-title for potential future custom tooltips.
@@ -4216,8 +4245,9 @@ const APP_VERSION = '2.71';
   }
 
 
-  const APP_BUILD_DATE = '2026-12-29';
+  const APP_BUILD_DATE = '2027-01-01';
   const CHANGELOG = [
+  '2.72 - Stabilized the Inspector switch layout across browsers.',
   '2.71 - Help includes the TCM Software License.',
   '2.70 - Clearer dashed bar guides in Loop mini-waves.',
   '2.69 - Compact status line for Fixed, Tempo and Loop.',
